@@ -169,21 +169,21 @@ export const RECEITAS = [
     subtipo: "light", raridade: "incomum",
     ingredientes: { couro_lobo: 3, fibra_cipo: 2, poeira_estelar: 1 },
     stats: { def: 3.5, hpMax: 18, vel: 26, crit: 0.04 },
-    sprite: "assets/armors/light/manto_lobo.png", ativo: false
+    sprite: "assets/armors/light/manto_lobo.png", ativo: true
   },
   {
     id: "amuleto_madeira", nome: "Amuleto de Raiz", bancada: "carpintaria", tipo: "acessorio", slot: "acessorio",
     subtipo: "accessory", raridade: "comum",
     ingredientes: { graveto_antigo: 2, raiz_amarga: 2 },
     stats: { hpMax: 5, def: 0.8 },
-    sprite: "assets/items/accessories/amuleto_madeira.png", ativo: false
+    sprite: "assets/items/accessories/amuleto_madeira.png", ativo: true
   },
   {
     id: "anel_floresta", nome: "Anel da Clareira", bancada: "carpintaria", tipo: "acessorio", slot: "acessorio",
     subtipo: "accessory", raridade: "lendario",
     ingredientes: { casca_ancestral: 1, ambar_floresta: 3, coracao_floresta: 1 },
     stats: { hpMax: 55, atk: 18, def: 10, crit: 0.12 },
-    sprite: "assets/items/accessories/anel_floresta.png", ativo: false
+    sprite: "assets/items/accessories/anel_floresta.png", ativo: true
   },
 
   // ================= ALQUIMIA (11 receitas) =================
@@ -192,21 +192,21 @@ export const RECEITAS = [
     subtipo: "potion", raridade: "comum",
     ingredientes: { erva_floresta: 2, gosma_verde: 1 },
     efeito: { tipo: "cura", valor: 18, desc: "Recupera 18 HP (escalado pela qualidade)." },
-    sprite: "assets/items/potions/pocao_cura_menor.png", ativo: false
+    sprite: "assets/items/potions/pocao_cura_menor.png", ativo: true
   },
   {
     id: "pocao_cura_media", nome: "Poção de Cura", bancada: "alquimia", tipo: "consumivel",
     subtipo: "potion", raridade: "incomum",
     ingredientes: { erva_floresta: 3, nucleo_gelatinoso: 1, raiz_amarga: 1 },
     efeito: { tipo: "cura", valor: 55, desc: "Recupera 55 HP imediatamente." },
-    sprite: "assets/items/potions/pocao_cura_media.png", ativo: false
+    sprite: "assets/items/potions/pocao_cura_media.png", ativo: true
   },
   {
     id: "elixir_lunar", nome: "Elixir Lunar", bancada: "alquimia", tipo: "consumivel",
     subtipo: "potion", raridade: "raro",
     ingredientes: { flor_lunar: 2, esporo_cogumelo: 2, poeira_estelar: 1 },
     efeito: { tipo: "cura", valor: 130, desc: "Recupera 130 HP e acalma os sentidos." },
-    sprite: "assets/items/potions/elixir_lunar.png", ativo: false
+    sprite: "assets/items/potions/elixir_lunar.png", ativo: true
   },
   {
     id: "tonico_pele", nome: "Tônico de Casca", bancada: "alquimia", tipo: "consumivel",
@@ -255,7 +255,7 @@ export const RECEITAS = [
     subtipo: "accessory", raridade: "raro",
     ingredientes: { cristal_arcano: 2, poeira_estelar: 2, flor_lunar: 1 },
     stats: { hpMax: 24, atk: 5, crit: 0.06 },
-    sprite: "assets/items/accessories/amuleto_cristal.png", ativo: false
+    sprite: "assets/items/accessories/amuleto_cristal.png", ativo: true
   },
   {
     id: "elixir_anciao", nome: "Elixir Ancião", bancada: "alquimia", tipo: "consumivel",

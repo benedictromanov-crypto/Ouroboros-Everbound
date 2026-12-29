@@ -139,23 +139,23 @@ Exemplo para a `espada_cobre`:
 | `cajado_floresta` | Cajado da Floresta | Arma (Cajado) | Épico | 2 Casca Ancestral, 2 Âmbar, 2 Cristal | ATQ +24, HP +45, CRIT +10% | `assets/weapons/staves/cajado_floresta.png` |
 | `broquel_madeira` | Broquel de Madeira | Escudo | Comum | 2 Carvalho, 1 Cipó | DEF +1.5, HP +4 | `assets/shields/broquel_madeira.png` |
 | `tunica_leve` | Túnica de Caçadora | Armadura Leve | Comum | 3 Cipó, 1 Gosma | DEF +1, HP +6, VEL +16 | `assets/armors/light/tunica_leve.png` |
-| `manto_lobo` | Manto de Lobo | Armadura Leve | Incomum | 3 Couro, 2 Cipó, 1 Poeira | DEF +3.5, HP +18, VEL +26, CRIT +4% | `assets/armors/light/manto_lobo.png` |
-| `amuleto_madeira` | Amuleto de Raiz | Acessório | Comum | 2 Graveto, 2 Raiz Amarga | HP +5, DEF +0.8 | `assets/items/accessories/amuleto_madeira.png` |
-| `anel_floresta` | Anel da Clareira | Acessório | Lendário | 1 Casca, 3 Âmbar, 1 Coração da Floresta | HP +55, ATQ +18, DEF +10, CRIT +12% | `assets/items/accessories/anel_floresta.png` |
+| `manto_lobo` | Manto de Lobo (**ATIVO** — faltam `_horrivel.png` e `_meia_boca.png`) | Armadura Leve | Incomum | 3 Couro, 2 Cipó, 1 Poeira | DEF +3.5, HP +18, VEL +26, CRIT +4% | `assets/armors/light/manto_lobo.png` |
+| `amuleto_madeira` | Amuleto de Raiz (**ATIVO**) | Acessório | Comum | 2 Graveto, 2 Raiz Amarga | HP +5, DEF +0.8 | `assets/items/accessories/amuleto_madeira.png` |
+| `anel_floresta` | Anel da Clareira (**ATIVO**) | Acessório | Lendário | 1 Casca, 3 Âmbar, 1 Coração da Floresta | HP +55, ATQ +18, DEF +10, CRIT +12% | `assets/items/accessories/anel_floresta.png` |
 
 ### 4.3 Alquimia / Caldeirão (11 receitas) — QTE: Controle Térmico
 | ID | Nome | Tipo | Raridade | Ingredientes | Efeito / Status Base (1,00×) | Caminho |
 |---|---|---|---|---|---|---|
-| `pocao_cura_menor` | Poção de Cura Menor | Consumível | Comum | 2 Erva, 1 Gosma | Cura 18 HP | `assets/items/potions/pocao_cura_menor.png` |
-| `pocao_cura_media` | Poção de Cura | Consumível | Incomum | 3 Erva, 1 Núcleo Gel., 1 Raiz | Cura 55 HP | `assets/items/potions/pocao_cura_media.png` |
-| `elixir_lunar` | Elixir Lunar | Consumível | Raro | 2 Flor Lunar, 2 Esporo, 1 Poeira | Cura 130 HP | `assets/items/potions/elixir_lunar.png` |
-| `tonico_pele` | Tônico de Casca (**ATIVO** — falta `_horrivel.png`) | Consumível | Comum | 2 Gosma, 1 Raiz | +4 DEF por 25s | `assets/items/consumables/tonico_pele.png` |
+| `pocao_cura_menor` | Poção de Cura Menor (**ATIVO**) | Consumível | Comum | 2 Erva, 1 Gosma | Cura 18 HP | `assets/items/potions/pocao_cura_menor.png` |
+| `pocao_cura_media` | Poção de Cura (**ATIVO**) | Consumível | Incomum | 3 Erva, 1 Núcleo Gel., 1 Raiz | Cura 55 HP | `assets/items/potions/pocao_cura_media.png` |
+| `elixir_lunar` | Elixir Lunar (**ATIVO**) | Consumível | Raro | 2 Flor Lunar, 2 Esporo, 1 Poeira | Cura 130 HP | `assets/items/potions/elixir_lunar.png` |
+| `tonico_pele` | Tônico de Casca (**ATIVO**) | Consumível | Comum | 2 Gosma, 1 Raiz | +4 DEF por 25s | `assets/items/consumables/tonico_pele.png` |
 | `oleo_lamina` | Óleo de Lâmina (**ATIVO**) | Consumível | Incomum | 1 Carvão, 2 Gosma, 1 Poeira | +6 ATQ por 30s | `assets/items/consumables/oleo_lamina.png` |
 | `pocao_velocidade` | Poção do Vento (**ATIVO**) | Consumível | Incomum | 2 Cipó, 2 Erva, 1 Poeira | +80 VEL por 22s | `assets/items/consumables/pocao_velocidade.png` |
 | `soro_roubo` | Soro do Sifão (**ATIVO**) | Consumível | Raro | 2 Esporo, 1 Âmbar, 1 Núcleo Gel. | ×2 Roubo de Status por 60s | `assets/items/consumables/soro_roubo.png` |
 | `nectar_vital` | Néctar Vital (**ATIVO**) | Consumível | Épico | 1 Néctar, 2 Flor Lunar, 3 Erva | Cura 100% HP + 2s invulnerável | `assets/items/potions/nectar_vital.png` |
 | `frasco_retorno` | Frasco de Retorno (**ATIVO**) | Consumível | Raro | 1 Âmbar, 2 Poeira, 1 Erva | Volta à Vila salvando a mochila | `assets/items/consumables/frasco_retorno.png` |
-| `amuleto_cristal` | Pingente Arcano | Acessório | Raro | 2 Cristal, 2 Poeira, 1 Flor Lunar | HP +24, ATQ +5, CRIT +6% | `assets/items/accessories/amuleto_cristal.png` |
+| `amuleto_cristal` | Pingente Arcano (**ATIVO**) | Acessório | Raro | 2 Cristal, 2 Poeira, 1 Flor Lunar | HP +24, ATQ +5, CRIT +6% | `assets/items/accessories/amuleto_cristal.png` |
 | `elixir_anciao` | Elixir Ancião (**ATIVO**) | Consumível | Lendário | 1 Seiva Anciã, 1 Néctar, 2 Âmbar | ×10 Roubo de Status por 120s | `assets/items/potions/elixir_anciao.png` |
 
 ---
