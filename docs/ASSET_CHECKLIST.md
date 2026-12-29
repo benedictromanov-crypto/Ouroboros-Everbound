@@ -34,30 +34,30 @@ Este documento lista **exatamente** tudo o que já está ativo no jogo e tudo o 
 
 ---
 
-## 3. Materiais — Área 1: Floresta (32 total, zero Ouroboros — **20 ativos / 12 pendentes**)
+## 3. Materiais — Área 1: Floresta (32 total, zero Ouroboros — **31 ativos / 1 pendente**)
 
-**Tamanho recomendado:** `256×256` ou `512×512` PNG transparente. *(Os 20 ativos abaixo já estão na pasta com `ativo: true` em `js/data/materials.js`; falta apenas conectar o carregador de imagem em `desenharIconeMaterial` para exibi-los no Canvas.)*
+**Tamanho recomendado:** `256×256` ou `512×512` PNG transparente. *(Os 31 ativos abaixo já estão na pasta com `ativo: true` em `js/data/materials.js`; falta apenas conectar o carregador de imagem em `desenharIconeMaterial` para exibi-los no Canvas.)*
 
-### Drops de Inimigos (8) — `assets/items/materials/drops/`
+### Drops de Inimigos (8) — `assets/items/materials/drops/` (8/8 ativos)
 | ID | Nome | Raridade | Origem | Caminho |
 |---|---|---|---|---|
-| `gosma_verde` | Gosma Verde | Comum | Slime Verde / Estrada | `assets/items/materials/drops/gosma_verde.png` |
-| `nucleo_gelatinoso` | Núcleo Gelatinoso | Incomum | Slime Verde (raro) | `assets/items/materials/drops/nucleo_gelatinoso.png` |
-| `chifre_pequeno` | Chifre de Coelho | Comum | Coelho Chifrudo | `assets/items/materials/drops/chifre_pequeno.png` |
-| `carapaca_besouro` | Carapaça de Besouro | Incomum | Besouro da Floresta | `assets/items/materials/drops/carapaca_besouro.png` |
-| `couro_lobo` | Couro de Lobo | Incomum | Lobo da Floresta | `assets/items/materials/drops/couro_lobo.png` |
-| `presa_sombria` | Presa Sombria | Raro | Lobo da Floresta (raro) | `assets/items/materials/drops/presa_sombria.png` |
-| `tecido_goblin` | Trapo de Goblin | Comum | Goblin Batedor | `assets/items/materials/drops/tecido_goblin.png` |
+| `gosma_verde` | Gosma Verde (**ATIVO**) | Comum | Slime Verde / Estrada | `assets/items/materials/drops/gosma_verde.png` |
+| `nucleo_gelatinoso` | Núcleo Gelatinoso (**ATIVO**) | Incomum | Slime Verde (raro) | `assets/items/materials/drops/nucleo_gelatinoso.png` |
+| `chifre_pequeno` | Chifre de Coelho (**ATIVO**) | Comum | Coelho Chifrudo | `assets/items/materials/drops/chifre_pequeno.png` |
+| `carapaca_besouro` | Carapaça de Besouro (**ATIVO**) | Incomum | Besouro da Floresta | `assets/items/materials/drops/carapaca_besouro.png` |
+| `couro_lobo` | Couro de Lobo (**ATIVO**) | Incomum | Lobo da Floresta | `assets/items/materials/drops/couro_lobo.png` |
+| `presa_sombria` | Presa Sombria (**ATIVO**) | Raro | Lobo da Floresta (raro) | `assets/items/materials/drops/presa_sombria.png` |
+| `tecido_goblin` | Trapo de Goblin (**ATIVO**) | Comum | Goblin Batedor | `assets/items/materials/drops/tecido_goblin.png` |
 | `pluma_coruja` | Pena de Coruja (**ATIVO**) | Incomum | Arbustos / Clareira | `assets/items/materials/drops/pluma_coruja.png` |
 
-### Ervas & Fungos (6) — `assets/items/materials/herbs/`
+### Ervas & Fungos (6) — `assets/items/materials/herbs/` (6/6 ativos)
 | ID | Nome | Raridade | Origem | Caminho |
 |---|---|---|---|---|
-| `erva_floresta` | Erva da Floresta | Comum | Coleta na Floresta | `assets/items/materials/herbs/erva_floresta.png` |
+| `erva_floresta` | Erva da Floresta (**ATIVO**) | Comum | Coleta na Floresta | `assets/items/materials/herbs/erva_floresta.png` |
 | `cogumelo_vermelho` | Cogumelo Vermelho (**ATIVO**) | Comum | Troncos Úmidos / Cogumelo | `assets/items/materials/herbs/cogumelo_vermelho.png` |
-| `esporo_cogumelo` | Esporo Luminoso | Incomum | Cogumelo Andarilho | `assets/items/materials/herbs/esporo_cogumelo.png` |
-| `flor_lunar` | Flor Lunar | Raro | Clareiras / Xamã Goblin | `assets/items/materials/herbs/flor_lunar.png` |
-| `raiz_amarga` | Raiz Amarga | Comum | Coleta na Floresta | `assets/items/materials/herbs/raiz_amarga.png` |
+| `esporo_cogumelo` | Esporo Luminoso (**ATIVO**) | Incomum | Cogumelo Andarilho | `assets/items/materials/herbs/esporo_cogumelo.png` |
+| `flor_lunar` | Flor Lunar (**ATIVO**) | Raro | Clareiras / Xamã Goblin | `assets/items/materials/herbs/flor_lunar.png` |
+| `raiz_amarga` | Raiz Amarga (**ATIVO**) | Comum | Coleta na Floresta | `assets/items/materials/herbs/raiz_amarga.png` |
 | `nectar_dourado` | Néctar Dourado (**ATIVO**) | Épico | Brotos Antigos / Clareira Dourada | `assets/items/materials/herbs/nectar_dourado.png` |
 
 ### Madeiras & Fibras (6) — `assets/items/materials/woods/` (6/6 ativos)

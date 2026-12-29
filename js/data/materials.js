@@ -1,6 +1,6 @@
 // ===== CATÁLOGO DE MATERIAIS — ÁREA 1: FLORESTA (32 MATERIAIS) =====
 // Nenhum material envolve Ouroboros ou áreas futuras — tudo é da 1ª área (Floresta/Vila).
-// 20/32 sprites estão ativos com PNGs no caminho indicado; os 12 restantes seguem ativo: false.
+// 31/32 sprites estão ativos com PNGs no caminho indicado; apenas poeira_estelar segue ativo: false.
 // (Observação: desenharIconeMaterial ainda desenha ícones procedurais até conectar o carregador de imagens de materiais.)
 
 export const RARIDADES = {
@@ -16,43 +16,43 @@ export const MATERIAIS = {
   gosma_verde: {
     id: "gosma_verde", nome: "Gosma Verde", categoria: "drops", raridade: "comum",
     cor: "#6ec94b", brilho: "#c4f7a3", origem: "Slime Verde / Estrada da Floresta",
-    qteMod: { vel: 0.95, zona: 1.05 }, ativo: false,
+    qteMod: { vel: 0.95, zona: 1.05 }, ativo: true,
     sprite: "assets/items/materials/drops/gosma_verde.png"
   },
   nucleo_gelatinoso: {
     id: "nucleo_gelatinoso", nome: "Núcleo Gelatinoso", categoria: "drops", raridade: "incomum",
     cor: "#3fb87a", brilho: "#9ff5c8", origem: "Slime Verde (drop raro)",
-    qteMod: { vel: 1.15, zona: 0.9 }, ativo: false,
+    qteMod: { vel: 1.15, zona: 0.9 }, ativo: true,
     sprite: "assets/items/materials/drops/nucleo_gelatinoso.png"
   },
   chifre_pequeno: {
     id: "chifre_pequeno", nome: "Chifre de Coelho", categoria: "drops", raridade: "comum",
     cor: "#d8c7a6", brilho: "#fff3d8", origem: "Coelho Chifrudo",
-    qteMod: { vel: 1.05, zona: 0.98 }, ativo: false,
+    qteMod: { vel: 1.05, zona: 0.98 }, ativo: true,
     sprite: "assets/items/materials/drops/chifre_pequeno.png"
   },
   carapaca_besouro: {
     id: "carapaca_besouro", nome: "Carapaça de Besouro", categoria: "drops", raridade: "incomum",
     cor: "#385745", brilho: "#7eb092", origem: "Besouro da Floresta",
-    qteMod: { vel: 1.22, zona: 0.85 }, ativo: false,
+    qteMod: { vel: 1.22, zona: 0.85 }, ativo: true,
     sprite: "assets/items/materials/drops/carapaca_besouro.png"
   },
   couro_lobo: {
     id: "couro_lobo", nome: "Couro de Lobo", categoria: "drops", raridade: "incomum",
     cor: "#7a5b46", brilho: "#c7a387", origem: "Lobo da Floresta",
-    qteMod: { vel: 1.10, zona: 0.92 }, ativo: false,
+    qteMod: { vel: 1.10, zona: 0.92 }, ativo: true,
     sprite: "assets/items/materials/drops/couro_lobo.png"
   },
   presa_sombria: {
     id: "presa_sombria", nome: "Presa Sombria", categoria: "drops", raridade: "raro",
     cor: "#4d385e", brilho: "#b896d6", origem: "Lobo da Floresta (drop raro)",
-    qteMod: { vel: 1.32, zona: 0.78 }, ativo: false,
+    qteMod: { vel: 1.32, zona: 0.78 }, ativo: true,
     sprite: "assets/items/materials/drops/presa_sombria.png"
   },
   tecido_goblin: {
     id: "tecido_goblin", nome: "Trapo de Goblin", categoria: "drops", raridade: "comum",
     cor: "#8b6d52", brilho: "#cfb092", origem: "Goblin Batedor",
-    qteMod: { vel: 1.0, zona: 1.0 }, ativo: false,
+    qteMod: { vel: 1.0, zona: 1.0 }, ativo: true,
     sprite: "assets/items/materials/drops/tecido_goblin.png"
   },
   pluma_coruja: {
@@ -66,7 +66,7 @@ export const MATERIAIS = {
   erva_floresta: {
     id: "erva_floresta", nome: "Erva da Floresta", categoria: "herbs", raridade: "comum",
     cor: "#3da368", brilho: "#a6f0c6", origem: "Coleta na Floresta",
-    qteMod: { vel: 0.95, zona: 1.05 }, ativo: false,
+    qteMod: { vel: 0.95, zona: 1.05 }, ativo: true,
     sprite: "assets/items/materials/herbs/erva_floresta.png"
   },
   cogumelo_vermelho: {
@@ -78,19 +78,19 @@ export const MATERIAIS = {
   esporo_cogumelo: {
     id: "esporo_cogumelo", nome: "Esporo Luminoso", categoria: "herbs", raridade: "incomum",
     cor: "#9d66d4", brilho: "#e0c2ff", origem: "Cogumelo Andarilho",
-    qteMod: { vel: 1.25, zona: 0.84 }, ativo: false,
+    qteMod: { vel: 1.25, zona: 0.84 }, ativo: true,
     sprite: "assets/items/materials/herbs/esporo_cogumelo.png"
   },
   flor_lunar: {
     id: "flor_lunar", nome: "Flor Lunar", categoria: "herbs", raridade: "raro",
     cor: "#6ab6e8", brilho: "#c9e9ff", origem: "Clareiras Noturnas / Xamã Goblin",
-    qteMod: { vel: 1.38, zona: 0.74 }, ativo: false,
+    qteMod: { vel: 1.38, zona: 0.74 }, ativo: true,
     sprite: "assets/items/materials/herbs/flor_lunar.png"
   },
   raiz_amarga: {
     id: "raiz_amarga", nome: "Raiz Amarga", categoria: "herbs", raridade: "comum",
     cor: "#6e4e35", brilho: "#b8906e", origem: "Coleta na Floresta",
-    qteMod: { vel: 1.08, zona: 0.94 }, ativo: false,
+    qteMod: { vel: 1.08, zona: 0.94 }, ativo: true,
     sprite: "assets/items/materials/herbs/raiz_amarga.png"
   },
   nectar_dourado: {
