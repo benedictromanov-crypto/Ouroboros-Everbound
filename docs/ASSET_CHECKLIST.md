@@ -131,7 +131,7 @@ Exemplo para a `espada_cobre`:
 ### 4.2 Carpintaria / Marcenaria (11 receitas) — QTE: Anel Contraindo
 | ID | Nome | Tipo | Raridade | Ingredientes | Status Base (1,00×) | Caminho |
 |---|---|---|---|---|---|---|
-| `porrete_madeira` | Bastão de Carvalho (**ATIVO** — falta `_horrivel.png`) | Arma (Cajado) | Comum | 2 Graveto, 1 Carvalho | ATQ +2.2, HP +2 | `assets/weapons/staves/porrete_madeira.png` |
+| `porrete_madeira` | Bastão de Carvalho (**ATIVO**) | Arma (Cajado) | Comum | 2 Graveto, 1 Carvalho | ATQ +2.2, HP +2 | `assets/weapons/staves/porrete_madeira.png` |
 | `arco_cipo` | Arco de Cipó (**ATIVO**) | Arma (Arco) | Comum | 2 Graveto, 3 Cipó | ATQ +3.5, CRIT +5% | `assets/weapons/bows/arco_cipo.png` |
 | `arco_chifre` | Arco de Chifre (**ATIVO**) | Arma (Arco) | Incomum | 2 Chifre, 2 Carvalho, 2 Cipó | ATQ +7.5, CRIT +9% | `assets/weapons/bows/arco_chifre.png` |
 | `cajado_esporo` | Cajado de Esporos (**ATIVO**) | Arma (Cajado) | Incomum | 2 Carvalho, 2 Esporo, 1 Poeira | ATQ +8, HP +10 | `assets/weapons/staves/cajado_esporo.png` |
