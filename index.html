@@ -115,7 +115,12 @@ const ARQUIVOS = {
   vilaAlquimia:    "assets/props/village/alchemy.jpg",
   vilaFerreiro:    "assets/props/village/blacksmith.jpg",
   vilaCarpintaria: "assets/props/village/carpentry.jpg",
-  vilaGuilda:      "assets/props/village/adventurer_guild.jpg"
+  vilaGuilda:      "assets/props/village/adventurer_guild.jpg",
+  skillTreeBg:     "assets/ui/skills/background/skill_tree_bg.jpg",
+  lineUnlocked:    "assets/ui/skills/connectors/line_unlocked.png",
+  lineLocked:      "assets/ui/skills/connectors/line_locked.png",
+  noduleUnlocked:  "assets/ui/skills/nodes/nodule_unlocked.png",
+  noduleLocked:    "assets/ui/skills/nodes/nodule_locked.png"
 };
 
 // ===== VILA (ZONA SEGURA) =====
@@ -2196,87 +2201,110 @@ function desenharIconeNo(tipo, x, y, r, cor) {
 }
 
 function desenharCenaArvore() {
-  // Fundo místico escuro com brilho quente central
-  const grad = ctx.createRadialGradient(LARGURA / 2, 520, 40, LARGURA / 2, 520, 620);
-  grad.addColorStop(0, "#3d2616");
-  grad.addColorStop(1, "#180f09");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, LARGURA, ALTURA);
+  // Fundo celestial sem emendas com leve paralaxe ao arrastar a árvore
+  const bg = imagens.skillTreeBg;
+  const tile = 512;
+  const offX = ((arvorePanX * 0.35) % tile + tile) % tile - tile;
+  const offY = ((arvorePanY * 0.35) % tile + tile) % tile - tile;
 
-  // Área navegável da constelação
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, ARVORE_TOP_H, LARGURA, ARVORE_BOTTOM_Y - ARVORE_TOP_H);
   ctx.clip();
 
+  for (let y = ARVORE_TOP_H + offY; y < ARVORE_BOTTOM_Y; y += tile) {
+    for (let x = offX; x < LARGURA; x += tile) {
+      ctx.drawImage(bg, x, y, tile + 1, tile + 1);
+    }
+  }
+
+  // Leve vinheta escura nas bordas para destacar os nós dourados e esmeralda
+  const vig = ctx.createRadialGradient(LARGURA / 2, 520, 120, LARGURA / 2, 520, 560);
+  vig.addColorStop(0, "rgba(0, 0, 0, 0)");
+  vig.addColorStop(1, "rgba(10, 14, 22, 0.55)");
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, ARVORE_TOP_H, LARGURA, ARVORE_BOTTOM_Y - ARVORE_TOP_H);
+
   ctx.translate(centroArvoreX(), centroArvoreY());
   ctx.scale(arvoreZoom, arvoreZoom);
 
-  // Anéis concêntricos Ouroboros
-  ctx.strokeStyle = "rgba(242, 193, 78, 0.10)";
-  ctx.lineWidth = 2;
-  for (const r of [165, 330, 495, 620]) {
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  // Conexões entre nós
+  // Conexões entre nós usando os trilhos customizados (line_unlocked / line_locked)
   for (const no of NOS_ARVORE) {
     for (const pid of no.pais) {
       const pai = NO_POR_ID[pid];
       if (!pai) continue;
       const ambosLiberados = temNo(no.id) && temNo(pai.id);
       const disponivel = !temNo(no.id) && temNo(pai.id);
-      ctx.beginPath();
-      ctx.moveTo(pai.x, pai.y);
-      ctx.lineTo(no.x, no.y);
-      ctx.lineWidth = ambosLiberados ? 8 : (disponivel ? 5 : 4);
-      ctx.strokeStyle = ambosLiberados ? COR_RAMO[no.ramo] : (disponivel ? "rgba(242, 193, 78, 0.65)" : "rgba(120, 90, 62, 0.45)");
-      ctx.stroke();
+      const dx = no.x - pai.x;
+      const dy = no.y - pai.y;
+      const dist = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+      const imgLinha = ambosLiberados ? imagens.lineUnlocked : imagens.lineLocked;
+      const altLinha = ambosLiberados ? 44 : 38;
+
+      ctx.save();
+      ctx.translate(pai.x, pai.y);
+      ctx.rotate(ang);
+      if (disponivel) {
+        ctx.shadowColor = "rgba(242, 193, 78, 0.75)";
+        ctx.shadowBlur = 14;
+      }
+      ctx.drawImage(imgLinha, 0, -altLinha / 2, dist, altLinha);
+      ctx.restore();
     }
   }
 
-  // Nós da árvore
+  // Nós da árvore usando os medalhões Ouroboros (nodule_unlocked / nodule_locked)
   for (const no of NOS_ARVORE) {
     const liberado = temNo(no.id);
     const disp = noDisponivel(no);
     const sel = no.id === noSelecionadoId;
-    const r = no.id === "loop_temporal" ? 48 : 37;
-    const corRamo = COR_RAMO[no.ramo];
+    const r = no.id === "loop_temporal" ? 50 : 39;
 
+    // Aura dourada pulsante para nós disponíveis para compra
+    if (disp && progresso.pontosLoop >= no.custo) {
+      const pulso = 0.55 + Math.sin(performance.now() * 0.005) * 0.35;
+      ctx.beginPath();
+      ctx.arc(no.x, no.y, r + 9, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(242, 193, 78, ${pulso.toFixed(2)})`;
+      ctx.lineWidth = 5;
+      ctx.stroke();
+    }
+
+    // Anel de seleção
     if (sel) {
       ctx.beginPath();
-      ctx.arc(no.x, no.y, r + 11, 0, Math.PI * 2);
+      ctx.arc(no.x, no.y, r + 13, 0, Math.PI * 2);
       ctx.strokeStyle = "#f2c14e";
       ctx.lineWidth = 4;
       ctx.stroke();
     }
 
-    if (liberado) {
+    // Desenha o medalhão compensando o respiro transparente medido em cada PNG
+    const imgNo = liberado ? imagens.noduleUnlocked : imagens.noduleLocked;
+    const fatorPreenchimento = liberado ? 0.786 : 0.70;
+    const tam = (r * 2) / fatorPreenchimento;
+    ctx.drawImage(imgNo, no.x - tam / 2, no.y - tam / 2, tam, tam);
+
+    // Pequeno ponto colorido do ramo no topo quando liberado (ajuda a identificar os 4 ramos)
+    if (no.id !== "loop_temporal") {
       ctx.beginPath();
-      ctx.arc(no.x, no.y, r + 6, 0, Math.PI * 2);
-      ctx.fillStyle = corRamo + "33";
+      ctx.arc(no.x, no.y - r + 2, 6, 0, Math.PI * 2);
+      ctx.fillStyle = liberado ? COR_RAMO[no.ramo] : (disp ? "#f2c14e" : "#4b5563");
       ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#180f09";
+      ctx.stroke();
     }
 
-    circulo(
-      no.x, no.y, r,
-      liberado ? "#4a2e1a" : (disp ? "#2d1d12" : "#1c130c"),
-      liberado ? corRamo : (disp ? "#d9a230" : "#5e432c"),
-      liberado ? 6 : 4
-    );
-
-    desenharIconeNo(
-      no.icone, no.x, no.y, r * 0.9,
-      liberado ? corRamo : (disp ? "#f0d8a8" : "#705740")
-    );
-
-    // Etiqueta curta sob o nó
+    // Etiqueta curta com contorno escuro para máxima leitura
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
     ctx.font = no.id === "loop_temporal" ? "bold 17px sans-serif" : "bold 14px sans-serif";
-    ctx.fillStyle = liberado ? "#fff2c6" : (disp ? "#f0d8a8" : "#9c8064");
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#0e131b";
+    ctx.strokeText(no.nome, no.x, no.y + r + 8);
+    ctx.fillStyle = liberado ? "#d9ffca" : (disp ? "#ffe9a8" : "#b8c0cc");
     ctx.fillText(no.nome, no.x, no.y + r + 8);
   }
 
