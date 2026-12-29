@@ -55,14 +55,14 @@ export const RECEITAS = [
     subtipo: "sword", raridade: "epico",
     ingredientes: { minerio_ferro: 3, minerio_estanho: 2, cristal_arcano: 2 },
     stats: { atk: 28, crit: 0.12 },
-    sprite: "assets/weapons/swords/espada_sombria.png", ativo: false
+    sprite: "assets/weapons/swords/espada_sombria.png", ativo: true
   },
   {
     id: "lamina_floresta", nome: "Lâmina da Floresta", bancada: "ferreiro", tipo: "arma", slot: "arma",
     subtipo: "sword", raridade: "lendario",
     ingredientes: { minerio_ferro: 4, seiva_ancia: 1, coracao_floresta: 1 },
     stats: { atk: 65, hpMax: 40, crit: 0.20 },
-    sprite: "assets/weapons/swords/lamina_floresta.png", ativo: false
+    sprite: "assets/weapons/swords/lamina_floresta.png", ativo: true
   },
   {
     id: "peitoral_cobre", nome: "Peitoral de Cobre", bancada: "ferreiro", tipo: "armadura", slot: "armadura",
@@ -113,35 +113,35 @@ export const RECEITAS = [
     subtipo: "staff", raridade: "comum",
     ingredientes: { graveto_antigo: 2, madeira_carvalho: 1 },
     stats: { atk: 2.2, hpMax: 2 },
-    sprite: "assets/weapons/staves/porrete_madeira.png", ativo: false
+    sprite: "assets/weapons/staves/porrete_madeira.png", ativo: true
   },
   {
     id: "arco_cipo", nome: "Arco de Cipó", bancada: "carpintaria", tipo: "arma", slot: "arma",
     subtipo: "bow", raridade: "comum",
     ingredientes: { graveto_antigo: 2, fibra_cipo: 3 },
     stats: { atk: 3.5, crit: 0.05 },
-    sprite: "assets/weapons/bows/arco_cipo.png", ativo: false
+    sprite: "assets/weapons/bows/arco_cipo.png", ativo: true
   },
   {
     id: "arco_chifre", nome: "Arco de Chifre", bancada: "carpintaria", tipo: "arma", slot: "arma",
     subtipo: "bow", raridade: "incomum",
     ingredientes: { chifre_pequeno: 2, madeira_carvalho: 2, fibra_cipo: 2 },
     stats: { atk: 7.5, crit: 0.09 },
-    sprite: "assets/weapons/bows/arco_chifre.png", ativo: false
+    sprite: "assets/weapons/bows/arco_chifre.png", ativo: true
   },
   {
     id: "cajado_esporo", nome: "Cajado de Esporos", bancada: "carpintaria", tipo: "arma", slot: "arma",
     subtipo: "staff", raridade: "incomum",
     ingredientes: { madeira_carvalho: 2, esporo_cogumelo: 2, poeira_estelar: 1 },
     stats: { atk: 8, hpMax: 10 },
-    sprite: "assets/weapons/staves/cajado_esporo.png", ativo: false
+    sprite: "assets/weapons/staves/cajado_esporo.png", ativo: true
   },
   {
     id: "arco_ferro_vivo", nome: "Arco de Madeira-Ferro", bancada: "carpintaria", tipo: "arma", slot: "arma",
     subtipo: "bow", raridade: "raro",
     ingredientes: { madeira_ferro: 3, fibra_cipo: 3, presa_sombria: 1 },
     stats: { atk: 16, crit: 0.14, vel: 10 },
-    sprite: "assets/weapons/bows/arco_ferro_vivo.png", ativo: false
+    sprite: "assets/weapons/bows/arco_ferro_vivo.png", ativo: true
   },
   {
     id: "cajado_floresta", nome: "Cajado da Floresta", bancada: "carpintaria", tipo: "arma", slot: "arma",

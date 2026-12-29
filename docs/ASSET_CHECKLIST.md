@@ -119,8 +119,8 @@ Exemplo para a `espada_cobre`:
 | `espada_ferro` | Espada de Ferro | Arma (Espada) | Incomum | 3 Ferro, 2 Carvão, 1 Carvalho | ATQ +9, CRIT +4% | `assets/weapons/swords/espada_ferro.png` |
 | `adaga_presa` | Adaga de Presa | Arma (Adaga) | Raro | 2 Presa, 2 Ferro, 1 Couro | ATQ +12, CRIT +14%, VEL +18 | `assets/weapons/daggers/adaga_presa.png` |
 | `machado_besouro` | Machado Quitinoso | Arma (Machado) | Incomum | 2 Carapaça, 2 Ferro, 2 Carvalho | ATQ +13, DEF +1 | `assets/weapons/axes/machado_besouro.png` |
-| `espada_sombria` | Lâmina Sombria | Arma (Espada) | Épico | 3 Ferro, 2 Estanho, 2 Cristal | ATQ +28, CRIT +12% | `assets/weapons/swords/espada_sombria.png` |
-| `lamina_floresta` | Lâmina da Floresta | Arma (Espada) | Lendário | 4 Ferro, 1 Seiva Anciã, 1 Coração da Floresta | ATQ +65, HP +40, CRIT +20% | `assets/weapons/swords/lamina_floresta.png` |
+| `espada_sombria` | Lâmina Sombria (**ATIVO** — faltam `_horrivel.png` e `_meia_boca.png`) | Arma (Espada) | Épico | 3 Ferro, 2 Estanho, 2 Cristal | ATQ +28, CRIT +12% | `assets/weapons/swords/espada_sombria.png` |
+| `lamina_floresta` | Lâmina da Floresta (**ATIVO**) | Arma (Espada) | Lendário | 4 Ferro, 1 Seiva Anciã, 1 Coração da Floresta | ATQ +65, HP +40, CRIT +20% | `assets/weapons/swords/lamina_floresta.png` |
 | `peitoral_cobre` | Peitoral de Cobre (**ATIVO**) | Armadura Média | Comum | 4 Cobre, 2 Trapo Goblin | DEF +2.5, HP +8 | `assets/armors/medium/peitoral_cobre.png` |
 | `couraca_besouro` | Couraça de Besouro (**ATIVO**) | Armadura Média | Incomum | 3 Carapaça, 2 Couro, 2 Cobre | DEF +5.5, HP +22 | `assets/armors/medium/couraca_besouro.png` |
 | `armadura_ferro` | Armadura de Ferro (**ATIVO**) | Armadura Pesada | Raro | 5 Ferro, 3 Carvão, 2 Couro | DEF +10, HP +45, VEL -10 | `assets/armors/heavy/armadura_ferro.png` |
@@ -131,12 +131,12 @@ Exemplo para a `espada_cobre`:
 ### 4.2 Carpintaria / Marcenaria (11 receitas) — QTE: Anel Contraindo
 | ID | Nome | Tipo | Raridade | Ingredientes | Status Base (1,00×) | Caminho |
 |---|---|---|---|---|---|---|
-| `porrete_madeira` | Bastão de Carvalho | Arma (Cajado) | Comum | 2 Graveto, 1 Carvalho | ATQ +2.2, HP +2 | `assets/weapons/staves/porrete_madeira.png` |
-| `arco_cipo` | Arco de Cipó | Arma (Arco) | Comum | 2 Graveto, 3 Cipó | ATQ +3.5, CRIT +5% | `assets/weapons/bows/arco_cipo.png` |
-| `arco_chifre` | Arco de Chifre | Arma (Arco) | Incomum | 2 Chifre, 2 Carvalho, 2 Cipó | ATQ +7.5, CRIT +9% | `assets/weapons/bows/arco_chifre.png` |
-| `cajado_esporo` | Cajado de Esporos | Arma (Cajado) | Incomum | 2 Carvalho, 2 Esporo, 1 Poeira | ATQ +8, HP +10 | `assets/weapons/staves/cajado_esporo.png` |
-| `arco_ferro_vivo` | Arco de Madeira-Ferro | Arma (Arco) | Raro | 3 Madeira-Ferro, 3 Cipó, 1 Presa | ATQ +16, CRIT +14%, VEL +10 | `assets/weapons/bows/arco_ferro_vivo.png` |
-| `cajado_floresta` | Cajado da Floresta (**ATIVO** — falta `_horrivel.png`) | Arma (Cajado) | Épico | 2 Casca Ancestral, 2 Âmbar, 2 Cristal | ATQ +24, HP +45, CRIT +10% | `assets/weapons/staves/cajado_floresta.png` |
+| `porrete_madeira` | Bastão de Carvalho (**ATIVO** — falta `_horrivel.png`) | Arma (Cajado) | Comum | 2 Graveto, 1 Carvalho | ATQ +2.2, HP +2 | `assets/weapons/staves/porrete_madeira.png` |
+| `arco_cipo` | Arco de Cipó (**ATIVO**) | Arma (Arco) | Comum | 2 Graveto, 3 Cipó | ATQ +3.5, CRIT +5% | `assets/weapons/bows/arco_cipo.png` |
+| `arco_chifre` | Arco de Chifre (**ATIVO**) | Arma (Arco) | Incomum | 2 Chifre, 2 Carvalho, 2 Cipó | ATQ +7.5, CRIT +9% | `assets/weapons/bows/arco_chifre.png` |
+| `cajado_esporo` | Cajado de Esporos (**ATIVO**) | Arma (Cajado) | Incomum | 2 Carvalho, 2 Esporo, 1 Poeira | ATQ +8, HP +10 | `assets/weapons/staves/cajado_esporo.png` |
+| `arco_ferro_vivo` | Arco de Madeira-Ferro (**ATIVO**) | Arma (Arco) | Raro | 3 Madeira-Ferro, 3 Cipó, 1 Presa | ATQ +16, CRIT +14%, VEL +10 | `assets/weapons/bows/arco_ferro_vivo.png` |
+| `cajado_floresta` | Cajado da Floresta (**ATIVO**) | Arma (Cajado) | Épico | 2 Casca Ancestral, 2 Âmbar, 2 Cristal | ATQ +24, HP +45, CRIT +10% | `assets/weapons/staves/cajado_floresta.png` |
 | `broquel_madeira` | Broquel de Madeira (**ATIVO**) | Escudo | Comum | 2 Carvalho, 1 Cipó | DEF +1.5, HP +4 | `assets/shields/broquel_madeira.png` |
 | `tunica_leve` | Túnica de Caçadora (**ATIVO**) | Armadura Leve | Comum | 3 Cipó, 1 Gosma | DEF +1, HP +6, VEL +16 | `assets/armors/light/tunica_leve.png` |
 | `manto_lobo` | Manto de Lobo (**ATIVO**) | Armadura Leve | Incomum | 3 Couro, 2 Cipó, 1 Poeira | DEF +3.5, HP +18, VEL +26, CRIT +4% | `assets/armors/light/manto_lobo.png` |
