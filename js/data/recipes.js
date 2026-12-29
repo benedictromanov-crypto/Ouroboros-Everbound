@@ -13,42 +13,42 @@ export const RECEITAS = [
     subtipo: "sword", raridade: "comum",
     ingredientes: { minerio_cobre: 3, graveto_antigo: 1 },
     stats: { atk: 4, crit: 0.02 },
-    sprite: "assets/weapons/swords/espada_cobre.png", ativo: false
+    sprite: "assets/weapons/swords/espada_cobre.png", ativo: true
   },
   {
     id: "adaga_pedra", nome: "Adaga Lascada", bancada: "ferreiro", tipo: "arma", slot: "arma",
     subtipo: "dagger", raridade: "comum",
     ingredientes: { pedra_bruta: 2, fibra_cipo: 1 },
     stats: { atk: 2.5, crit: 0.08, vel: 12 },
-    sprite: "assets/weapons/daggers/adaga_pedra.png", ativo: false
+    sprite: "assets/weapons/daggers/adaga_pedra.png", ativo: true
   },
   {
     id: "machado_cobre", nome: "Machado de Cobre", bancada: "ferreiro", tipo: "arma", slot: "arma",
     subtipo: "axe", raridade: "comum",
     ingredientes: { minerio_cobre: 3, madeira_carvalho: 2 },
     stats: { atk: 5.5, crit: 0.01 },
-    sprite: "assets/weapons/axes/machado_cobre.png", ativo: false
+    sprite: "assets/weapons/axes/machado_cobre.png", ativo: true
   },
   {
     id: "espada_ferro", nome: "Espada de Ferro", bancada: "ferreiro", tipo: "arma", slot: "arma",
     subtipo: "sword", raridade: "incomum",
     ingredientes: { minerio_ferro: 3, carvao_brasa: 2, madeira_carvalho: 1 },
     stats: { atk: 9, crit: 0.04 },
-    sprite: "assets/weapons/swords/espada_ferro.png", ativo: false
+    sprite: "assets/weapons/swords/espada_ferro.png", ativo: true
   },
   {
     id: "adaga_presa", nome: "Adaga de Presa", bancada: "ferreiro", tipo: "arma", slot: "arma",
     subtipo: "dagger", raridade: "raro",
     ingredientes: { presa_sombria: 2, minerio_ferro: 2, couro_lobo: 1 },
     stats: { atk: 12, crit: 0.14, vel: 18 },
-    sprite: "assets/weapons/daggers/adaga_presa.png", ativo: false
+    sprite: "assets/weapons/daggers/adaga_presa.png", ativo: true
   },
   {
     id: "machado_besouro", nome: "Machado Quitinoso", bancada: "ferreiro", tipo: "arma", slot: "arma",
     subtipo: "axe", raridade: "incomum",
     ingredientes: { carapaca_besouro: 2, minerio_ferro: 2, madeira_carvalho: 2 },
     stats: { atk: 13, def: 1 },
-    sprite: "assets/weapons/axes/machado_besouro.png", ativo: false
+    sprite: "assets/weapons/axes/machado_besouro.png", ativo: true
   },
   {
     id: "espada_sombria", nome: "Lâmina Sombria", bancada: "ferreiro", tipo: "arma", slot: "arma",

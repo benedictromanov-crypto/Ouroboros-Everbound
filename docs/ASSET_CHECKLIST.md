@@ -113,13 +113,13 @@ Exemplo para a `espada_cobre`:
 ### 4.1 Ferreiro / Forja (14 receitas) — QTE: Barra da Bigorna
 | ID | Nome | Tipo | Raridade | Ingredientes | Status Base (1,00×) | Caminho |
 |---|---|---|---|---|---|---|
-| `espada_cobre` | Espada de Cobre | Arma (Espada) | Comum | 3 Cobre, 1 Graveto | ATQ +4, CRIT +2% | `assets/weapons/swords/espada_cobre.png` |
-| `adaga_pedra` | Adaga Lascada | Arma (Adaga) | Comum | 2 Pedra, 1 Cipó | ATQ +2.5, CRIT +8%, VEL +12 | `assets/weapons/daggers/adaga_pedra.png` |
-| `machado_cobre` | Machado de Cobre | Arma (Machado) | Comum | 3 Cobre, 2 Carvalho | ATQ +5.5, CRIT +1% | `assets/weapons/axes/machado_cobre.png` |
-| `espada_ferro` | Espada de Ferro | Arma (Espada) | Incomum | 3 Ferro, 2 Carvão, 1 Carvalho | ATQ +9, CRIT +4% | `assets/weapons/swords/espada_ferro.png` |
-| `adaga_presa` | Adaga de Presa | Arma (Adaga) | Raro | 2 Presa, 2 Ferro, 1 Couro | ATQ +12, CRIT +14%, VEL +18 | `assets/weapons/daggers/adaga_presa.png` |
-| `machado_besouro` | Machado Quitinoso | Arma (Machado) | Incomum | 2 Carapaça, 2 Ferro, 2 Carvalho | ATQ +13, DEF +1 | `assets/weapons/axes/machado_besouro.png` |
-| `espada_sombria` | Lâmina Sombria (**ATIVO** — faltam `_horrivel.png` e `_meia_boca.png`) | Arma (Espada) | Épico | 3 Ferro, 2 Estanho, 2 Cristal | ATQ +28, CRIT +12% | `assets/weapons/swords/espada_sombria.png` |
+| `espada_cobre` | Espada de Cobre (**ATIVO**) | Arma (Espada) | Comum | 3 Cobre, 1 Graveto | ATQ +4, CRIT +2% | `assets/weapons/swords/espada_cobre.png` |
+| `adaga_pedra` | Adaga Lascada (**ATIVO**) | Arma (Adaga) | Comum | 2 Pedra, 1 Cipó | ATQ +2.5, CRIT +8%, VEL +12 | `assets/weapons/daggers/adaga_pedra.png` |
+| `machado_cobre` | Machado de Cobre (**ATIVO**) | Arma (Machado) | Comum | 3 Cobre, 2 Carvalho | ATQ +5.5, CRIT +1% | `assets/weapons/axes/machado_cobre.png` |
+| `espada_ferro` | Espada de Ferro (**ATIVO**) | Arma (Espada) | Incomum | 3 Ferro, 2 Carvão, 1 Carvalho | ATQ +9, CRIT +4% | `assets/weapons/swords/espada_ferro.png` |
+| `adaga_presa` | Adaga de Presa (**ATIVO**) | Arma (Adaga) | Raro | 2 Presa, 2 Ferro, 1 Couro | ATQ +12, CRIT +14%, VEL +18 | `assets/weapons/daggers/adaga_presa.png` |
+| `machado_besouro` | Machado Quitinoso (**ATIVO**) | Arma (Machado) | Incomum | 2 Carapaça, 2 Ferro, 2 Carvalho | ATQ +13, DEF +1 | `assets/weapons/axes/machado_besouro.png` |
+| `espada_sombria` | Lâmina Sombria (**ATIVO**) | Arma (Espada) | Épico | 3 Ferro, 2 Estanho, 2 Cristal | ATQ +28, CRIT +12% | `assets/weapons/swords/espada_sombria.png` |
 | `lamina_floresta` | Lâmina da Floresta (**ATIVO**) | Arma (Espada) | Lendário | 4 Ferro, 1 Seiva Anciã, 1 Coração da Floresta | ATQ +65, HP +40, CRIT +20% | `assets/weapons/swords/lamina_floresta.png` |
 | `peitoral_cobre` | Peitoral de Cobre (**ATIVO**) | Armadura Média | Comum | 4 Cobre, 2 Trapo Goblin | DEF +2.5, HP +8 | `assets/armors/medium/peitoral_cobre.png` |
 | `couraca_besouro` | Couraça de Besouro (**ATIVO**) | Armadura Média | Incomum | 3 Carapaça, 2 Couro, 2 Cobre | DEF +5.5, HP +22 | `assets/armors/medium/couraca_besouro.png` |
