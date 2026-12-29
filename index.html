@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b120c">
+<title>Ouroboros: Everbound</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden; background: #1b120c;
+    touch-action: none; overscroll-behavior: none;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script>
+"use strict";
+
+// ===== CONFIGURAÇÃO (mexa aqui para ajustar) =====
+const LARGURA = 720, ALTURA = 1280;   // resolução lógica 9:16
+const MUNDO_H = 742;                  // ~58% da tela; o resto é o HUD
+
+const VELOCIDADE = 320;               // pixels por segundo com o joystick no máximo
+const PASSO = 0.14;                   // segundos entre os quadros da caminhada
+
+const HEROI = {
+  telaX: 300,       // posição fixa do herói na tela
+  peY: 650,         // altura dos pés na estrada
+  escala: 0.27,
+  ancoraX: 511,     // centro do personagem dentro do PNG
+  ancoraY: 953      // sola das botas dentro do PNG
+};
+
+// fator: quanto a camada anda em relação à câmera | y: topo na tela
+// espelhar: inverte um bloco sim, outro não (esconde a emenda)
+const CAMADAS = [
+  { img: "sky",    fator: 0.05, y: 0,   escala: 1.0,   espelhar: false },
+  { img: "far",    fator: 0.2,  y: -62, escala: 0.75,  espelhar: false },
+  { img: "mid",    fator: 0.5,  y: 0,   escala: 0.71,  espelhar: true  },
+  { img: "ground", fator: 1.0,  y: 314, escala: 0.6,   espelhar: false }
+];
+
+const ARQUIVOS = {
+  sky:       "assets/forest/sky.png",
+  far:       "assets/forest/far.png",
+  mid:       "assets/forest/mid.png",
+  ground:    "assets/forest/ground.png",
+  idle:      "assets/player/player_idle.png",
+  walk:      "assets/player/player_walk.png",
+  pergaminho:"assets/ui/parchment_bg.png"
+};
+
+const JOY = { x: 150, y: 1090, raio: 95, botao: 46, zonaMorta: 0.15 };
+
+// ===== ESTADO =====
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const imagens = {};
+
+let heroiX = 0;           // posição no mundo
+let direcao = 1;          // 1 = direita, -1 = esquerda
+let tempoAndando = 0;
+let joyPointer = null;    // id do dedo que controla o joystick
+let joyDX = 0;            // -1 a 1
+const teclas = new Set();
+
+// ===== TELA =====
+function redimensionar() {
+  const escala = Math.min(innerWidth / LARGURA, innerHeight / ALTURA);
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.style.width  = LARGURA * escala + "px";
+  canvas.style.height = ALTURA * escala + "px";
+  canvas.width  = Math.round(LARGURA * escala * dpr);
+  canvas.height = Math.round(ALTURA * escala * dpr);
+  ctx.setTransform(canvas.width / LARGURA, 0, 0, canvas.height / ALTURA, 0, 0);
+  ctx.imageSmoothingQuality = "high";
+}
+addEventListener("resize", redimensionar);
+
+// ===== CONTROLES =====
+function posicaoNoJogo(e) {
+  const r = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - r.left) * LARGURA / r.width,
+    y: (e.clientY - r.top) * ALTURA / r.height
+  };
+}
+
+function moverJoystick(e) {
+  const p = posicaoNoJogo(e);
+  joyDX = Math.max(-1, Math.min(1, (p.x - JOY.x) / JOY.raio));
+}
+
+function soltarJoystick(e) {
+  if (e.pointerId !== joyPointer) return;
+  joyPointer = null;
+  joyDX = 0;
+}
+
+canvas.addEventListener("pointerdown", e => {
+  const p = posicaoNoJogo(e);
+  // área de toque generosa: canto inferior esquerdo do HUD
+  if (joyPointer === null && p.x < LARGURA / 2 && p.y > MUNDO_H) {
+    joyPointer = e.pointerId;
+    canvas.setPointerCapture(e.pointerId);
+    moverJoystick(e);
+  }
+});
+canvas.addEventListener("pointermove", e => { if (e.pointerId === joyPointer) moverJoystick(e); });
+canvas.addEventListener("pointerup", soltarJoystick);
+canvas.addEventListener("pointercancel", soltarJoystick);
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+
+// teclado (testes no PC)
+addEventListener("keydown", e => teclas.add(e.code));
+addEventListener("keyup", e => teclas.delete(e.code));
+addEventListener("blur", () => { teclas.clear(); joyPointer = null; joyDX = 0; });
+
+function lerEixo() {
+  if (teclas.has("ArrowRight") || teclas.has("KeyD")) return 1;
+  if (teclas.has("ArrowLeft")  || teclas.has("KeyA")) return -1;
+  return Math.abs(joyDX) < JOY.zonaMorta ? 0 : joyDX;
+}
+
+// ===== LÓGICA =====
+function atualizar(dt) {
+  const eixo = lerEixo();
+  if (eixo !== 0) {
+    heroiX += eixo * VELOCIDADE * dt;
+    direcao = eixo > 0 ? 1 : -1;
+    tempoAndando += dt;
+  } else {
+    tempoAndando = 0;
+  }
+}
+
+// ===== DESENHO =====
+function desenharCamada(c) {
+  const img = imagens[c.img];
+  const w = img.width * c.escala, h = img.height * c.escala;
+  const rolagem = heroiX * c.fator;
+  const primeiro = Math.floor(rolagem / w);
+  for (let i = primeiro; i * w - rolagem < LARGURA; i++) {
+    const x = i * w - rolagem;
+    if (c.espelhar && i % 2 !== 0) {
+      ctx.save();
+      ctx.translate(x + w, c.y);
+      ctx.scale(-1, 1);
+      ctx.drawImage(img, 0, 0, w + 1, h);
+      ctx.restore();
+    } else {
+      ctx.drawImage(img, x, c.y, w + 1, h);   // +1 evita risco entre blocos
+    }
+  }
+}
+
+function desenharHeroi() {
+  const andando = tempoAndando > 0;
+  const quadro = Math.floor(tempoAndando / PASSO) % 2;
+  const img = imagens[andando && quadro === 0 ? "walk" : "idle"];
+  const pulo = andando ? Math.abs(Math.sin(tempoAndando / PASSO * Math.PI)) * 7 : 0;
+
+  // sombra
+  ctx.fillStyle = "rgba(60, 35, 10, 0.25)";
+  ctx.beginPath();
+  ctx.ellipse(HEROI.telaX, HEROI.peY, 55, 13, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(HEROI.telaX, HEROI.peY - pulo);
+  ctx.scale(direcao * HEROI.escala, HEROI.escala);
+  ctx.drawImage(img, -HEROI.ancoraX, -HEROI.ancoraY);
+  ctx.restore();
+}
+
+function caixa(x, y, w, h, raio, cor) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, raio);
+  ctx.fillStyle = cor;
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = "#41220f";
+  ctx.stroke();
+}
+
+function circulo(x, y, r, cor) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = cor;
+  ctx.fill();
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = "#41220f";
+  ctx.stroke();
+}
+
+function desenharHUD() {
+  // pergaminho: mantém a proporção e corta as laterais
+  const img = imagens.pergaminho;
+  const h = ALTURA - MUNDO_H;
+  const larguraOrigem = LARGURA * img.height / h;
+  ctx.drawImage(img, (img.width - larguraOrigem) / 2, 0, larguraOrigem, img.height,
+                0, MUNDO_H, LARGURA, h);
+
+  // selo de nível, nome e vida (valores fixos por enquanto)
+  circulo(92, 882, 46, "#f2c14e");
+  ctx.fillStyle = "#41220f";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "bold 20px sans-serif";
+  ctx.fillText("LV", 92, 866);
+  ctx.font = "bold 34px sans-serif";
+  ctx.fillText("1", 92, 895);
+
+  ctx.textAlign = "left";
+  ctx.font = "bold 34px sans-serif";
+  ctx.fillText("Aventureiro", 160, 860);
+  caixa(160, 886, 500, 36, 18, "#c93a32");
+  ctx.fillStyle = "#fff";
+  ctx.textAlign = "center";
+  ctx.font = "bold 22px sans-serif";
+  ctx.fillText("100 / 100", 410, 905);
+
+  // joystick
+  circulo(JOY.x, JOY.y, JOY.raio, "rgba(116, 73, 34, 0.35)");
+  circulo(JOY.x + joyDX * (JOY.raio - JOY.botao), JOY.y, JOY.botao, "#8a5a2b");
+  ctx.fillStyle = "#f6e6c4";
+  ctx.font = "bold 30px sans-serif";
+  ctx.fillText("◀ ▶", JOY.x + joyDX * (JOY.raio - JOY.botao), JOY.y + 2);
+}
+
+function desenhar() {
+  ctx.clearRect(0, 0, LARGURA, ALTURA);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, LARGURA, MUNDO_H);
+  ctx.clip();
+  CAMADAS.forEach(desenharCamada);
+  desenharHeroi();
+  ctx.restore();
+  desenharHUD();
+}
+
+// ===== INÍCIO =====
+let anterior = 0;
+function loop(agora) {
+  const dt = Math.min((agora - anterior) / 1000, 0.05);
+  anterior = agora;
+  atualizar(dt);
+  desenhar();
+  requestAnimationFrame(loop);
+}
+
+function aviso(texto) {
+  ctx.fillStyle = "#1b120c";
+  ctx.fillRect(0, 0, LARGURA, ALTURA);
+  ctx.fillStyle = "#f6e6c4";
+  ctx.textAlign = "center";
+  ctx.font = "30px sans-serif";
+  ctx.fillText(texto, LARGURA / 2, ALTURA / 2);
+}
+
+function carregar(nome, caminho) {
+  return new Promise((ok, erro) => {
+    const img = new Image();
+    img.onload = () => { imagens[nome] = img; ok(); };
+    img.onerror = () => erro(caminho);
+    img.src = caminho;
+  });
+}
+
+redimensionar();
+aviso("Carregando...");
+Promise.all(Object.entries(ARQUIVOS).map(([nome, caminho]) => carregar(nome, caminho)))
+  .then(() => requestAnimationFrame(agora => { anterior = agora; requestAnimationFrame(loop); }))
+  .catch(caminho => aviso("Não encontrei: " + caminho));
+</script>
+</body>
+</html>
