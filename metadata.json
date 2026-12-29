@@ -1,0 +1,5 @@
+{
+  "name": "Ouroboros: Everbound",
+  "description": "RPG 2D mobile (9:16) em HTML5 Canvas com parallax e controle por joystick.",
+  "requestFramePermissions": []
+}
