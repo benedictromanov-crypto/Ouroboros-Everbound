@@ -69,42 +69,42 @@ export const RECEITAS = [
     subtipo: "medium", raridade: "comum",
     ingredientes: { minerio_cobre: 4, tecido_goblin: 2 },
     stats: { def: 2.5, hpMax: 8 },
-    sprite: "assets/armors/medium/peitoral_cobre.png", ativo: false
+    sprite: "assets/armors/medium/peitoral_cobre.png", ativo: true
   },
   {
     id: "couraca_besouro", nome: "Couraça de Besouro", bancada: "ferreiro", tipo: "armadura", slot: "armadura",
     subtipo: "medium", raridade: "incomum",
     ingredientes: { carapaca_besouro: 3, couro_lobo: 2, minerio_cobre: 2 },
     stats: { def: 5.5, hpMax: 22 },
-    sprite: "assets/armors/medium/couraca_besouro.png", ativo: false
+    sprite: "assets/armors/medium/couraca_besouro.png", ativo: true
   },
   {
     id: "armadura_ferro", nome: "Armadura de Ferro", bancada: "ferreiro", tipo: "armadura", slot: "armadura",
     subtipo: "heavy", raridade: "raro",
     ingredientes: { minerio_ferro: 5, carvao_brasa: 3, couro_lobo: 2 },
     stats: { def: 10, hpMax: 45, vel: -10 },
-    sprite: "assets/armors/heavy/armadura_ferro.png", ativo: false
+    sprite: "assets/armors/heavy/armadura_ferro.png", ativo: true
   },
   {
     id: "armadura_sombria", nome: "Placa Sombria", bancada: "ferreiro", tipo: "armadura", slot: "armadura",
     subtipo: "heavy", raridade: "epico",
     ingredientes: { minerio_ferro: 5, minerio_estanho: 3, nucleo_treant: 1 },
     stats: { def: 22, hpMax: 95 },
-    sprite: "assets/armors/heavy/armadura_sombria.png", ativo: false
+    sprite: "assets/armors/heavy/armadura_sombria.png", ativo: true
   },
   {
     id: "escudo_cobre", nome: "Escudo de Cobre", bancada: "ferreiro", tipo: "escudo", slot: "escudo",
     subtipo: "shield", raridade: "comum",
     ingredientes: { minerio_cobre: 2, madeira_carvalho: 2 },
     stats: { def: 2, hpMax: 6 },
-    sprite: "assets/shields/escudo_cobre.png", ativo: false
+    sprite: "assets/shields/escudo_cobre.png", ativo: true
   },
   {
     id: "escudo_treant", nome: "Égide de Treant", bancada: "ferreiro", tipo: "escudo", slot: "escudo",
     subtipo: "shield", raridade: "epico",
     ingredientes: { nucleo_treant: 1, minerio_estanho: 3, madeira_ferro: 2 },
     stats: { def: 18, hpMax: 70 },
-    sprite: "assets/shields/escudo_treant.png", ativo: false
+    sprite: "assets/shields/escudo_treant.png", ativo: true
   },
 
   // ================= CARPINTARIA (11 receitas) =================
@@ -148,7 +148,7 @@ export const RECEITAS = [
     subtipo: "staff", raridade: "epico",
     ingredientes: { casca_ancestral: 2, ambar_floresta: 2, cristal_arcano: 2 },
     stats: { atk: 24, hpMax: 45, crit: 0.10 },
-    sprite: "assets/weapons/staves/cajado_floresta.png", ativo: false
+    sprite: "assets/weapons/staves/cajado_floresta.png", ativo: true
   },
   {
     id: "broquel_madeira", nome: "Broquel de Madeira", bancada: "carpintaria", tipo: "escudo", slot: "escudo",
