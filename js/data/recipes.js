@@ -155,14 +155,14 @@ export const RECEITAS = [
     subtipo: "shield", raridade: "comum",
     ingredientes: { madeira_carvalho: 2, fibra_cipo: 1 },
     stats: { def: 1.5, hpMax: 4 },
-    sprite: "assets/shields/broquel_madeira.png", ativo: false
+    sprite: "assets/shields/broquel_madeira.png", ativo: true
   },
   {
     id: "tunica_leve", nome: "Túnica de Caçadora", bancada: "carpintaria", tipo: "armadura", slot: "armadura",
     subtipo: "light", raridade: "comum",
     ingredientes: { fibra_cipo: 3, gosma_verde: 1 },
     stats: { def: 1, hpMax: 6, vel: 16 },
-    sprite: "assets/armors/light/tunica_leve.png", ativo: false
+    sprite: "assets/armors/light/tunica_leve.png", ativo: true
   },
   {
     id: "manto_lobo", nome: "Manto de Lobo", bancada: "carpintaria", tipo: "armadura", slot: "armadura",

@@ -137,9 +137,9 @@ Exemplo para a `espada_cobre`:
 | `cajado_esporo` | Cajado de Esporos | Arma (Cajado) | Incomum | 2 Carvalho, 2 Esporo, 1 Poeira | ATQ +8, HP +10 | `assets/weapons/staves/cajado_esporo.png` |
 | `arco_ferro_vivo` | Arco de Madeira-Ferro | Arma (Arco) | Raro | 3 Madeira-Ferro, 3 Cipó, 1 Presa | ATQ +16, CRIT +14%, VEL +10 | `assets/weapons/bows/arco_ferro_vivo.png` |
 | `cajado_floresta` | Cajado da Floresta | Arma (Cajado) | Épico | 2 Casca Ancestral, 2 Âmbar, 2 Cristal | ATQ +24, HP +45, CRIT +10% | `assets/weapons/staves/cajado_floresta.png` |
-| `broquel_madeira` | Broquel de Madeira | Escudo | Comum | 2 Carvalho, 1 Cipó | DEF +1.5, HP +4 | `assets/shields/broquel_madeira.png` |
-| `tunica_leve` | Túnica de Caçadora | Armadura Leve | Comum | 3 Cipó, 1 Gosma | DEF +1, HP +6, VEL +16 | `assets/armors/light/tunica_leve.png` |
-| `manto_lobo` | Manto de Lobo (**ATIVO** — faltam `_horrivel.png` e `_meia_boca.png`) | Armadura Leve | Incomum | 3 Couro, 2 Cipó, 1 Poeira | DEF +3.5, HP +18, VEL +26, CRIT +4% | `assets/armors/light/manto_lobo.png` |
+| `broquel_madeira` | Broquel de Madeira (**ATIVO**) | Escudo | Comum | 2 Carvalho, 1 Cipó | DEF +1.5, HP +4 | `assets/shields/broquel_madeira.png` |
+| `tunica_leve` | Túnica de Caçadora (**ATIVO**) | Armadura Leve | Comum | 3 Cipó, 1 Gosma | DEF +1, HP +6, VEL +16 | `assets/armors/light/tunica_leve.png` |
+| `manto_lobo` | Manto de Lobo (**ATIVO**) | Armadura Leve | Incomum | 3 Couro, 2 Cipó, 1 Poeira | DEF +3.5, HP +18, VEL +26, CRIT +4% | `assets/armors/light/manto_lobo.png` |
 | `amuleto_madeira` | Amuleto de Raiz (**ATIVO**) | Acessório | Comum | 2 Graveto, 2 Raiz Amarga | HP +5, DEF +0.8 | `assets/items/accessories/amuleto_madeira.png` |
 | `anel_floresta` | Anel da Clareira (**ATIVO**) | Acessório | Lendário | 1 Casca, 3 Âmbar, 1 Coração da Floresta | HP +55, ATQ +18, DEF +10, CRIT +12% | `assets/items/accessories/anel_floresta.png` |
 
