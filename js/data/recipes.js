@@ -213,7 +213,7 @@ export const RECEITAS = [
     subtipo: "potion", raridade: "comum",
     ingredientes: { gosma_verde: 2, raiz_amarga: 1 },
     efeito: { tipo: "buff_def", valor: 4, duracao: 25, desc: "+4 DEF por 25s na floresta." },
-    sprite: "assets/items/consumables/tonico_pele.png", ativo: false
+    sprite: "assets/items/consumables/tonico_pele.png", ativo: true
   },
   {
     id: "oleo_lamina", nome: "Óleo de Lâmina", bancada: "alquimia", tipo: "consumivel",

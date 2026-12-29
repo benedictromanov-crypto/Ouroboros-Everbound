@@ -24,8 +24,10 @@ Este documento lista **exatamente** tudo o que já está ativo no jogo e tudo o 
 
 | Categoria | Caminho sugerido | Observação |
 |---|---|---|
-| Soco / Melee | `assets/characters/player/attacks/melee/player_punch.png` | Gancho já reservado na tecla `Espaço` e canto inferior direito da HUD da Floresta |
-| Ataque à distância | `assets/characters/player/attacks/ranged/` | Para arcos/cajados futuros (`bow_shot.png`, `staff_cast.png`) |
+| Soco / Melee | `assets/characters/player/attacks/melee/player_punch.png` | **Já na pasta** (falta ligar ao ataque) |
+| Corte / Melee | `assets/characters/player/attacks/melee/player_slash.png` | **Já na pasta** (falta ligar ao ataque) |
+| Conjuração / Ranged | `assets/characters/player/attacks/ranged/player_cast.png` | **Já na pasta** (falta ligar ao ataque) |
+| Tiro / Ranged | `assets/characters/player/attacks/ranged/player_shoot.png` | **Já na pasta** (falta ligar ao ataque) |
 | Animações de Skill | `assets/characters/player/skills/animations/` | Animações ativas da personagem |
 | Efeitos de Skill | `assets/characters/player/skills/effects/` | VFX (slashes, auras, explosão temporal) |
 | Ícones de Skill | `assets/characters/player/skills/icons/` | Ícones de habilidades equipáveis |
@@ -147,14 +149,14 @@ Exemplo para a `espada_cobre`:
 | `pocao_cura_menor` | Poção de Cura Menor | Consumível | Comum | 2 Erva, 1 Gosma | Cura 18 HP | `assets/items/potions/pocao_cura_menor.png` |
 | `pocao_cura_media` | Poção de Cura | Consumível | Incomum | 3 Erva, 1 Núcleo Gel., 1 Raiz | Cura 55 HP | `assets/items/potions/pocao_cura_media.png` |
 | `elixir_lunar` | Elixir Lunar | Consumível | Raro | 2 Flor Lunar, 2 Esporo, 1 Poeira | Cura 130 HP | `assets/items/potions/elixir_lunar.png` |
-| `tonico_pele` | Tônico de Casca | Consumível | Comum | 2 Gosma, 1 Raiz | +4 DEF por 25s | `assets/items/consumables/tonico_pele.png` |
-| `oleo_lamina` | Óleo de Lâmina | Consumível | Incomum | 1 Carvão, 2 Gosma, 1 Poeira | +6 ATQ por 30s | `assets/items/consumables/oleo_lamina.png` |
-| `pocao_velocidade` | Poção do Vento | Consumível | Incomum | 2 Cipó, 2 Erva, 1 Poeira | +80 VEL por 22s | `assets/items/consumables/pocao_velocidade.png` |
-| `soro_roubo` | Soro do Sifão | Consumível | Raro | 2 Esporo, 1 Âmbar, 1 Núcleo Gel. | ×2 Roubo de Status por 60s | `assets/items/consumables/soro_roubo.png` |
-| `nectar_vital` | Néctar Vital | Consumível | Épico | 1 Néctar, 2 Flor Lunar, 3 Erva | Cura 100% HP + 2s invulnerável | `assets/items/potions/nectar_vital.png` |
-| `frasco_retorno` | Frasco de Retorno | Consumível | Raro | 1 Âmbar, 2 Poeira, 1 Erva | Volta à Vila salvando a mochila | `assets/items/consumables/frasco_retorno.png` |
+| `tonico_pele` | Tônico de Casca (**ATIVO** — falta `_horrivel.png`) | Consumível | Comum | 2 Gosma, 1 Raiz | +4 DEF por 25s | `assets/items/consumables/tonico_pele.png` |
+| `oleo_lamina` | Óleo de Lâmina (**ATIVO**) | Consumível | Incomum | 1 Carvão, 2 Gosma, 1 Poeira | +6 ATQ por 30s | `assets/items/consumables/oleo_lamina.png` |
+| `pocao_velocidade` | Poção do Vento (**ATIVO**) | Consumível | Incomum | 2 Cipó, 2 Erva, 1 Poeira | +80 VEL por 22s | `assets/items/consumables/pocao_velocidade.png` |
+| `soro_roubo` | Soro do Sifão (**ATIVO**) | Consumível | Raro | 2 Esporo, 1 Âmbar, 1 Núcleo Gel. | ×2 Roubo de Status por 60s | `assets/items/consumables/soro_roubo.png` |
+| `nectar_vital` | Néctar Vital (**ATIVO**) | Consumível | Épico | 1 Néctar, 2 Flor Lunar, 3 Erva | Cura 100% HP + 2s invulnerável | `assets/items/potions/nectar_vital.png` |
+| `frasco_retorno` | Frasco de Retorno (**ATIVO**) | Consumível | Raro | 1 Âmbar, 2 Poeira, 1 Erva | Volta à Vila salvando a mochila | `assets/items/consumables/frasco_retorno.png` |
 | `amuleto_cristal` | Pingente Arcano | Acessório | Raro | 2 Cristal, 2 Poeira, 1 Flor Lunar | HP +24, ATQ +5, CRIT +6% | `assets/items/accessories/amuleto_cristal.png` |
-| `elixir_anciao` | Elixir Ancião | Consumível | Lendário | 1 Seiva Anciã, 1 Néctar, 2 Âmbar | ×10 Roubo de Status por 120s | `assets/items/potions/elixir_anciao.png` |
+| `elixir_anciao` | Elixir Ancião (**ATIVO**) | Consumível | Lendário | 1 Seiva Anciã, 1 Néctar, 2 Âmbar | ×10 Roubo de Status por 120s | `assets/items/potions/elixir_anciao.png` |
 
 ---
 
