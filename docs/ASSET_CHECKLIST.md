@@ -1,6 +1,6 @@
 # Checklist Completo de Assets e Estados — Ouroboros: Everbound
 
-Este documento lista **exatamente** tudo o que já está ativo no jogo e tudo o que você precisa criar/subir (caminhos, estados de sprite e status) para ativar 100% dos **28 materiais**, **36 receitas de craft**, **12 inimigos/boss** e **combate da personagem**.
+Este documento lista **exatamente** tudo o que já está ativo no jogo e tudo o que você precisa criar/subir (caminhos, estados de sprite e status) para ativar 100% dos **32 materiais**, **36 receitas de craft**, **12 inimigos/boss** e **combate da personagem**.
 
 > Todos os itens marcados como `ativo: false` nos arquivos `js/data/` já funcionam mecanicamente com ícones procedurais temporários. Quando você adicionar o PNG no caminho indicado, basta trocar `ativo: false` para `ativo: true` no arquivo correspondente (e conectar o desenho do sprite no carregador se for inimigo novo).
 
@@ -34,9 +34,9 @@ Este documento lista **exatamente** tudo o que já está ativo no jogo e tudo o 
 
 ---
 
-## 3. Materiais — Área 1: Floresta (32 total, zero Ouroboros — todos `ativo: false`)
+## 3. Materiais — Área 1: Floresta (32 total, zero Ouroboros — **20 ativos / 12 pendentes**)
 
-**Tamanho recomendado:** `256×256` ou `512×512` PNG transparente.
+**Tamanho recomendado:** `256×256` ou `512×512` PNG transparente. *(Os 20 ativos abaixo já estão na pasta com `ativo: true` em `js/data/materials.js`; falta apenas conectar o carregador de imagem em `desenharIconeMaterial` para exibi-los no Canvas.)*
 
 ### Drops de Inimigos (8) — `assets/items/materials/drops/`
 | ID | Nome | Raridade | Origem | Caminho |
@@ -48,47 +48,47 @@ Este documento lista **exatamente** tudo o que já está ativo no jogo e tudo o 
 | `couro_lobo` | Couro de Lobo | Incomum | Lobo da Floresta | `assets/items/materials/drops/couro_lobo.png` |
 | `presa_sombria` | Presa Sombria | Raro | Lobo da Floresta (raro) | `assets/items/materials/drops/presa_sombria.png` |
 | `tecido_goblin` | Trapo de Goblin | Comum | Goblin Batedor | `assets/items/materials/drops/tecido_goblin.png` |
-| `pluma_coruja` | Pena de Coruja | Incomum | Arbustos / Clareira | `assets/items/materials/drops/pluma_coruja.png` |
+| `pluma_coruja` | Pena de Coruja (**ATIVO**) | Incomum | Arbustos / Clareira | `assets/items/materials/drops/pluma_coruja.png` |
 
 ### Ervas & Fungos (6) — `assets/items/materials/herbs/`
 | ID | Nome | Raridade | Origem | Caminho |
 |---|---|---|---|---|
 | `erva_floresta` | Erva da Floresta | Comum | Coleta na Floresta | `assets/items/materials/herbs/erva_floresta.png` |
-| `cogumelo_vermelho` | Cogumelo Vermelho | Comum | Troncos Úmidos / Cogumelo | `assets/items/materials/herbs/cogumelo_vermelho.png` |
+| `cogumelo_vermelho` | Cogumelo Vermelho (**ATIVO**) | Comum | Troncos Úmidos / Cogumelo | `assets/items/materials/herbs/cogumelo_vermelho.png` |
 | `esporo_cogumelo` | Esporo Luminoso | Incomum | Cogumelo Andarilho | `assets/items/materials/herbs/esporo_cogumelo.png` |
 | `flor_lunar` | Flor Lunar | Raro | Clareiras / Xamã Goblin | `assets/items/materials/herbs/flor_lunar.png` |
 | `raiz_amarga` | Raiz Amarga | Comum | Coleta na Floresta | `assets/items/materials/herbs/raiz_amarga.png` |
-| `nectar_dourado` | Néctar Dourado | Épico | Brotos Antigos / Clareira Dourada | `assets/items/materials/herbs/nectar_dourado.png` |
+| `nectar_dourado` | Néctar Dourado (**ATIVO**) | Épico | Brotos Antigos / Clareira Dourada | `assets/items/materials/herbs/nectar_dourado.png` |
 
-### Madeiras & Fibras (6) — `assets/items/materials/woods/`
+### Madeiras & Fibras (6) — `assets/items/materials/woods/` (6/6 ativos)
 | ID | Nome | Raridade | Origem | Caminho |
 |---|---|---|---|---|
-| `graveto_antigo` | Graveto Antigo | Comum | Coleta na Floresta | `assets/items/materials/woods/graveto_antigo.png` |
-| `madeira_carvalho` | Madeira de Carvalho | Comum | Coleta / Floresta Profunda | `assets/items/materials/woods/madeira_carvalho.png` |
-| `fibra_cipo` | Fibra de Cipó | Comum | Coleta na Floresta | `assets/items/materials/woods/fibra_cipo.png` |
-| `resina_pinho` | Resina de Pinho | Comum | Pinheiros / Estrada | `assets/items/materials/woods/resina_pinho.png` |
-| `madeira_ferro` | Madeira-Ferro | Raro | Broto de Treant | `assets/items/materials/woods/madeira_ferro.png` |
-| `casca_ancestral` | Casca Ancestral | Épico | Broto de Treant / Árvore Velha | `assets/items/materials/woods/casca_ancestral.png` |
+| `graveto_antigo` | Graveto Antigo (**ATIVO**) | Comum | Coleta na Floresta | `assets/items/materials/woods/graveto_antigo.png` |
+| `madeira_carvalho` | Madeira de Carvalho (**ATIVO**) | Comum | Coleta / Floresta Profunda | `assets/items/materials/woods/madeira_carvalho.png` |
+| `fibra_cipo` | Fibra de Cipó (**ATIVO**) | Comum | Coleta na Floresta | `assets/items/materials/woods/fibra_cipo.png` |
+| `resina_pinho` | Resina de Pinho (**ATIVO**) | Comum | Pinheiros / Estrada | `assets/items/materials/woods/resina_pinho.png` |
+| `madeira_ferro` | Madeira-Ferro (**ATIVO**) | Raro | Broto de Treant | `assets/items/materials/woods/madeira_ferro.png` |
+| `casca_ancestral` | Casca Ancestral (**ATIVO**) | Épico | Broto de Treant / Árvore Velha | `assets/items/materials/woods/casca_ancestral.png` |
 
-### Minérios & Pedras (7) — `assets/items/materials/ores/`
+### Minérios & Pedras (7) — `assets/items/materials/ores/` (7/7 ativos)
 | ID | Nome | Raridade | Origem | Caminho |
 |---|---|---|---|---|
-| `pedra_bruta` | Pedra Bruta | Comum | Coleta na Estrada | `assets/items/materials/ores/pedra_bruta.png` |
-| `argila_rio` | Argila de Rio | Comum | Margens do Riacho | `assets/items/materials/ores/argila_rio.png` |
-| `minerio_cobre` | Minério de Cobre | Comum | Floresta / Goblin Batedor | `assets/items/materials/ores/minerio_cobre.png` |
-| `minerio_estanho` | Minério de Estanho | Incomum | Veios da Clareira / Goblin | `assets/items/materials/ores/minerio_estanho.png` |
-| `minerio_ferro` | Minério de Ferro | Incomum | Veios Rochosos / Goblin | `assets/items/materials/ores/minerio_ferro.png` |
-| `carvao_brasa` | Carvão de Brasa | Incomum | Troncos Queimados / Acampamento | `assets/items/materials/ores/carvao_brasa.png` |
-| `cristal_arcano` | Cristal Arcano | Raro | Clareira Antiga / Xamã | `assets/items/materials/ores/cristal_arcano.png` |
+| `pedra_bruta` | Pedra Bruta (**ATIVO**) | Comum | Coleta na Estrada | `assets/items/materials/ores/pedra_bruta.png` |
+| `argila_rio` | Argila de Rio (**ATIVO**) | Comum | Margens do Riacho | `assets/items/materials/ores/argila_rio.png` |
+| `minerio_cobre` | Minério de Cobre (**ATIVO**) | Comum | Floresta / Goblin Batedor | `assets/items/materials/ores/minerio_cobre.png` |
+| `minerio_estanho` | Minério de Estanho (**ATIVO**) | Incomum | Veios da Clareira / Goblin | `assets/items/materials/ores/minerio_estanho.png` |
+| `minerio_ferro` | Minério de Ferro (**ATIVO**) | Incomum | Veios Rochosos / Goblin | `assets/items/materials/ores/minerio_ferro.png` |
+| `carvao_brasa` | Carvão de Brasa (**ATIVO**) | Incomum | Troncos Queimados / Acampamento | `assets/items/materials/ores/carvao_brasa.png` |
+| `cristal_arcano` | Cristal Arcano (**ATIVO**) | Raro | Clareira Antiga / Xamã | `assets/items/materials/ores/cristal_arcano.png` |
 
-### Essências Naturais da Floresta (5) — `assets/items/materials/arcane/`
+### Essências Naturais da Floresta (5) — `assets/items/materials/arcane/` (4/5 ativos)
 | ID | Nome | Raridade | Origem | Caminho |
 |---|---|---|---|---|
 | `poeira_estelar` | Poeira Estelar | Incomum | Clareiras / Xamã Goblin | `assets/items/materials/arcane/poeira_estelar.png` |
-| `ambar_floresta` | Âmbar da Floresta | Raro | Seiva Antiga / Broto de Treant | `assets/items/materials/arcane/ambar_floresta.png` |
-| `nucleo_treant` | Núcleo de Treant | Épico | Broto de Treant (raro) | `assets/items/materials/arcane/nucleo_treant.png` |
-| `seiva_ancia` | Seiva Anciã | Lendário | Árvore Anciã / Xamã (raro) | `assets/items/materials/arcane/seiva_ancia.png` |
-| `coracao_floresta` | Coração da Floresta | Lendário | Clareira Sagrada da Floresta | `assets/items/materials/arcane/coracao_floresta.png` |
+| `ambar_floresta` | Âmbar da Floresta (**ATIVO**) | Raro | Seiva Antiga / Broto de Treant | `assets/items/materials/arcane/ambar_floresta.png` |
+| `nucleo_treant` | Núcleo de Treant (**ATIVO**) | Épico | Broto de Treant (raro) | `assets/items/materials/arcane/nucleo_treant.png` |
+| `seiva_ancia` | Seiva Anciã (**ATIVO**) | Lendário | Árvore Anciã / Xamã (raro) | `assets/items/materials/arcane/seiva_ancia.png` |
+| `coracao_floresta` | Coração da Floresta (**ATIVO**) | Lendário | Clareira Sagrada da Floresta | `assets/items/materials/arcane/coracao_floresta.png` |
 
 ---
 

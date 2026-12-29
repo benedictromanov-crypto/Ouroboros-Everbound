@@ -1,7 +1,7 @@
 // ===== CATÁLOGO DE MATERIAIS — ÁREA 1: FLORESTA (32 MATERIAIS) =====
 // Nenhum material envolve Ouroboros ou áreas futuras — tudo é da 1ª área (Floresta/Vila).
-// Todos os sprites estão marcados com ativo: false até você adicionar o PNG no caminho indicado.
-// Enquanto isso, o jogo desenha um ícone estilizado automaticamente.
+// 20/32 sprites estão ativos com PNGs no caminho indicado; os 12 restantes seguem ativo: false.
+// (Observação: desenharIconeMaterial ainda desenha ícones procedurais até conectar o carregador de imagens de materiais.)
 
 export const RARIDADES = {
   comum:    { id: "comum",    nome: "Comum",    cor: "#b8b0a0", qteVel: 1.00, qteZona: 1.00, rodadas: 2 },
@@ -58,7 +58,7 @@ export const MATERIAIS = {
   pluma_coruja: {
     id: "pluma_coruja", nome: "Pena de Coruja", categoria: "drops", raridade: "incomum",
     cor: "#8f7e6a", brilho: "#e8dccb", origem: "Arbustos / Clareira da Floresta",
-    qteMod: { vel: 1.12, zona: 0.90 }, ativo: false,
+    qteMod: { vel: 1.12, zona: 0.90 }, ativo: true,
     sprite: "assets/items/materials/drops/pluma_coruja.png"
   },
 
@@ -72,7 +72,7 @@ export const MATERIAIS = {
   cogumelo_vermelho: {
     id: "cogumelo_vermelho", nome: "Cogumelo Vermelho", categoria: "herbs", raridade: "comum",
     cor: "#c94338", brilho: "#ffd2cc", origem: "Troncos Úmidos / Cogumelo Andarilho",
-    qteMod: { vel: 1.02, zona: 0.98 }, ativo: false,
+    qteMod: { vel: 1.02, zona: 0.98 }, ativo: true,
     sprite: "assets/items/materials/herbs/cogumelo_vermelho.png"
   },
   esporo_cogumelo: {
@@ -96,7 +96,7 @@ export const MATERIAIS = {
   nectar_dourado: {
     id: "nectar_dourado", nome: "Néctar Dourado", categoria: "herbs", raridade: "epico",
     cor: "#e8b339", brilho: "#fff0b3", origem: "Brotos Antigos / Clareira Dourada",
-    qteMod: { vel: 1.52, zona: 0.66 }, ativo: false,
+    qteMod: { vel: 1.52, zona: 0.66 }, ativo: true,
     sprite: "assets/items/materials/herbs/nectar_dourado.png"
   },
 
@@ -104,37 +104,37 @@ export const MATERIAIS = {
   graveto_antigo: {
     id: "graveto_antigo", nome: "Graveto Antigo", categoria: "woods", raridade: "comum",
     cor: "#9c6639", brilho: "#e3b98b", origem: "Coleta na Floresta",
-    qteMod: { vel: 0.95, zona: 1.05 }, ativo: false,
+    qteMod: { vel: 0.95, zona: 1.05 }, ativo: true,
     sprite: "assets/items/materials/woods/graveto_antigo.png"
   },
   madeira_carvalho: {
     id: "madeira_carvalho", nome: "Madeira de Carvalho", categoria: "woods", raridade: "comum",
     cor: "#824e2b", brilho: "#c99065", origem: "Coleta / Floresta Profunda",
-    qteMod: { vel: 1.05, zona: 0.96 }, ativo: false,
+    qteMod: { vel: 1.05, zona: 0.96 }, ativo: true,
     sprite: "assets/items/materials/woods/madeira_carvalho.png"
   },
   fibra_cipo: {
     id: "fibra_cipo", nome: "Fibra de Cipó", categoria: "woods", raridade: "comum",
     cor: "#5c8c42", brilho: "#b0e092", origem: "Coleta na Floresta",
-    qteMod: { vel: 1.0, zona: 1.02 }, ativo: false,
+    qteMod: { vel: 1.0, zona: 1.02 }, ativo: true,
     sprite: "assets/items/materials/woods/fibra_cipo.png"
   },
   resina_pinho: {
     id: "resina_pinho", nome: "Resina de Pinho", categoria: "woods", raridade: "comum",
     cor: "#d49a3a", brilho: "#ffe5a8", origem: "Pinheiros / Coleta na Estrada",
-    qteMod: { vel: 1.04, zona: 0.97 }, ativo: false,
+    qteMod: { vel: 1.04, zona: 0.97 }, ativo: true,
     sprite: "assets/items/materials/woods/resina_pinho.png"
   },
   madeira_ferro: {
     id: "madeira_ferro", nome: "Madeira-Ferro", categoria: "woods", raridade: "raro",
     cor: "#4c4a47", brilho: "#a39f98", origem: "Broto de Treant",
-    qteMod: { vel: 1.4, zona: 0.72 }, ativo: false,
+    qteMod: { vel: 1.4, zona: 0.72 }, ativo: true,
     sprite: "assets/items/materials/woods/madeira_ferro.png"
   },
   casca_ancestral: {
     id: "casca_ancestral", nome: "Casca Ancestral", categoria: "woods", raridade: "epico",
     cor: "#4e6346", brilho: "#a8c99b", origem: "Broto de Treant / Árvore Velha",
-    qteMod: { vel: 1.5, zona: 0.68 }, ativo: false,
+    qteMod: { vel: 1.5, zona: 0.68 }, ativo: true,
     sprite: "assets/items/materials/woods/casca_ancestral.png"
   },
 
@@ -142,43 +142,43 @@ export const MATERIAIS = {
   pedra_bruta: {
     id: "pedra_bruta", nome: "Pedra Bruta", categoria: "ores", raridade: "comum",
     cor: "#7d7b78", brilho: "#cfccc8", origem: "Coleta na Estrada",
-    qteMod: { vel: 1.0, zona: 1.0 }, ativo: false,
+    qteMod: { vel: 1.0, zona: 1.0 }, ativo: true,
     sprite: "assets/items/materials/ores/pedra_bruta.png"
   },
   argila_rio: {
     id: "argila_rio", nome: "Argila de Rio", categoria: "ores", raridade: "comum",
     cor: "#a86b4c", brilho: "#e6b89e", origem: "Margens do Riacho da Floresta",
-    qteMod: { vel: 0.98, zona: 1.02 }, ativo: false,
+    qteMod: { vel: 0.98, zona: 1.02 }, ativo: true,
     sprite: "assets/items/materials/ores/argila_rio.png"
   },
   minerio_cobre: {
     id: "minerio_cobre", nome: "Minério de Cobre", categoria: "ores", raridade: "comum",
     cor: "#c47141", brilho: "#f2b28a", origem: "Floresta / Goblin Batedor",
-    qteMod: { vel: 1.12, zona: 0.92 }, ativo: false,
+    qteMod: { vel: 1.12, zona: 0.92 }, ativo: true,
     sprite: "assets/items/materials/ores/minerio_cobre.png"
   },
   minerio_estanho: {
     id: "minerio_estanho", nome: "Minério de Estanho", categoria: "ores", raridade: "incomum",
     cor: "#9aa6ad", brilho: "#e0ecf2", origem: "Veios da Clareira / Goblin Batedor",
-    qteMod: { vel: 1.16, zona: 0.88 }, ativo: false,
+    qteMod: { vel: 1.16, zona: 0.88 }, ativo: true,
     sprite: "assets/items/materials/ores/minerio_estanho.png"
   },
   minerio_ferro: {
     id: "minerio_ferro", nome: "Minério de Ferro", categoria: "ores", raridade: "incomum",
     cor: "#6e7c8a", brilho: "#b8c8d9", origem: "Veios Rochosos da Floresta / Goblin Batedor",
-    qteMod: { vel: 1.24, zona: 0.84 }, ativo: false,
+    qteMod: { vel: 1.24, zona: 0.84 }, ativo: true,
     sprite: "assets/items/materials/ores/minerio_ferro.png"
   },
   carvao_brasa: {
     id: "carvao_brasa", nome: "Carvão de Brasa", categoria: "ores", raridade: "incomum",
     cor: "#3b2c2a", brilho: "#f08546", origem: "Troncos Queimados / Acampamento Goblin",
-    qteMod: { vel: 1.18, zona: 0.88 }, ativo: false,
+    qteMod: { vel: 1.18, zona: 0.88 }, ativo: true,
     sprite: "assets/items/materials/ores/carvao_brasa.png"
   },
   cristal_arcano: {
     id: "cristal_arcano", nome: "Cristal Arcano", categoria: "ores", raridade: "raro",
     cor: "#4fa7e8", brilho: "#b8e3ff", origem: "Clareira Antiga / Xamã Goblin",
-    qteMod: { vel: 1.38, zona: 0.74 }, ativo: false,
+    qteMod: { vel: 1.38, zona: 0.74 }, ativo: true,
     sprite: "assets/items/materials/ores/cristal_arcano.png"
   },
 
@@ -192,25 +192,25 @@ export const MATERIAIS = {
   ambar_floresta: {
     id: "ambar_floresta", nome: "Âmbar da Floresta", categoria: "arcane", raridade: "raro",
     cor: "#d98926", brilho: "#ffe0a3", origem: "Seiva Antiga / Broto de Treant",
-    qteMod: { vel: 1.36, zona: 0.74 }, ativo: false,
+    qteMod: { vel: 1.36, zona: 0.74 }, ativo: true,
     sprite: "assets/items/materials/arcane/ambar_floresta.png"
   },
   nucleo_treant: {
     id: "nucleo_treant", nome: "Núcleo de Treant", categoria: "arcane", raridade: "epico",
     cor: "#4f8c4a", brilho: "#bdf2b8", origem: "Broto de Treant (drop raro)",
-    qteMod: { vel: 1.54, zona: 0.65 }, ativo: false,
+    qteMod: { vel: 1.54, zona: 0.65 }, ativo: true,
     sprite: "assets/items/materials/arcane/nucleo_treant.png"
   },
   seiva_ancia: {
     id: "seiva_ancia", nome: "Seiva Anciã", categoria: "arcane", raridade: "lendario",
     cor: "#2eb872", brilho: "#baffdc", origem: "Árvore Anciã / Xamã Goblin (raro)",
-    qteMod: { vel: 1.68, zona: 0.58 }, ativo: false,
+    qteMod: { vel: 1.68, zona: 0.58 }, ativo: true,
     sprite: "assets/items/materials/arcane/seiva_ancia.png"
   },
   coracao_floresta: {
     id: "coracao_floresta", nome: "Coração da Floresta", categoria: "arcane", raridade: "lendario",
     cor: "#62cf58", brilho: "#e0ffbd", origem: "Clareira Sagrada da Floresta",
-    qteMod: { vel: 1.74, zona: 0.55 }, ativo: false,
+    qteMod: { vel: 1.74, zona: 0.55 }, ativo: true,
     sprite: "assets/items/materials/arcane/coracao_floresta.png"
   }
 };
