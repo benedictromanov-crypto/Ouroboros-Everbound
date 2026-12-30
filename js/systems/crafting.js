@@ -28,8 +28,9 @@ export function consumirIngredientes(bau, receita) {
   }
 }
 
-export function criarSessaoQTE(receita, eff) {
+export function criarSessaoQTE(receita, eff, opts = {}) {
   const rar = RARIDADES[receita.raridade] || RARIDADES.comum;
+  const qd = Boolean(opts?.quebraDimensional);
 
   // Calcula modificador médio dos materiais usados na receita
   let velMat = 0, zonaMat = 0, n = 0;
@@ -56,12 +57,19 @@ export function criarSessaoQTE(receita, eff) {
     bonusLento = eff.qteLentoAlquimia || 0;
   }
 
-  const vel = Math.max(0.70, rar.qteVel * 1.18 * velMat * Math.max(0.48, 1 - bonusLento));
-  const zonaBase = Math.min(0.38, Math.max(0.09, 0.20 * rar.qteZona * zonaMat * (1 + bonusZona)));
-  const zonaPerf = Math.min(0.20, Math.max(0.04, zonaBase * 0.38));
+  let vel = Math.max(0.70, rar.qteVel * 1.18 * velMat * Math.max(0.48, 1 - bonusLento));
+  let zonaBase = Math.min(0.38, Math.max(0.09, 0.20 * rar.qteZona * zonaMat * (1 + bonusZona)));
+  let zonaPerf = Math.min(0.20, Math.max(0.04, zonaBase * 0.38));
+
+  if (qd) {
+    vel *= 1.68;
+    zonaBase = Math.max(0.055, zonaBase * 0.50);
+    zonaPerf = Math.max(0.022, zonaBase * 0.32);
+  }
 
   return {
     receita,
+    quebraDimensional: qd,
     bancada: receita.bancada, // ferreiro | carpintaria | alquimia
     rodada: 0,
     totalRodadas: rar.rodadas,

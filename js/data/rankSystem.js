@@ -210,6 +210,35 @@ export function obterProximoRank(idx = 0) {
   return i < RANK_MAX_INDEX ? RANKS[i + 1] : null;
 }
 
+export function obterBuffsRank(rank, quebraDimensional = false) {
+  const r = rank || RANKS[0];
+  if (!quebraDimensional || r.index === 0) {
+    return {
+      hpMult: r.hpMult,
+      atkMult: r.atkMult,
+      defMult: r.defMult,
+      xpMult: r.xpMult,
+      ouroMult: r.ouroMult,
+      habMult: r.habMult,
+      critAdd: r.critAdd,
+      velAdd: r.velAdd
+    };
+  }
+  const i = r.index;
+  const qdMult = Number((1 + Math.pow(r.atkMult, 1.85) * 1.8 + i * 1.5).toFixed(2));
+  const qdDef = Number((1 + (qdMult - 1) * 0.9).toFixed(2));
+  return {
+    hpMult: qdMult,
+    atkMult: qdMult,
+    defMult: qdDef,
+    xpMult: Number((r.xpMult * (1 + i * 0.35)).toFixed(2)),
+    ouroMult: Number((r.ouroMult * (1 + i * 0.35)).toFixed(2)),
+    habMult: Number((r.habMult * (1 + i * 0.5)).toFixed(2)),
+    critAdd: Math.min(0.65, Number((r.critAdd * 1.8 + i * 0.01).toFixed(3))),
+    velAdd: Math.round(r.velAdd * 4 + i * 20)
+  };
+}
+
 export function checarRequisitosRankUp(progresso) {
   const atual = obterRankPorIndex(progresso.rankIndex || 0);
   const prox = obterProximoRank(progresso.rankIndex || 0);

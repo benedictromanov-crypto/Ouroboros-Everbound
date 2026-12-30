@@ -8,25 +8,202 @@
 <meta name="description" content="RPG 2D mobile (9:16) em HTML5 Canvas com Loop Temporal, Árvore de Habilidades com 10.000 nós, vila segura, forja, marcenaria e alquimia com QTE.">
 <meta property="og:title" content="Ouroboros: Everbound">
 <meta property="og:description" content="RPG 2D mobile (9:16) em HTML5 Canvas com Loop Temporal, Árvore de Habilidades com 10.000 nós, vila segura, forja, marcenaria e alquimia com QTE.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Metal+Mania&family=Nosifer&family=Rubik+Glitch&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
     width: 100%; height: 100%; overflow: hidden; background: #1b120c;
     touch-action: none; overscroll-behavior: none;
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    font-family: system-ui, -apple-system, sans-serif;
   }
-  body { display: flex; align-items: center; justify-content: center; }
+  body { display: flex; align-items: center; justify-content: center; position: relative; }
   canvas { display: block; touch-action: none; }
+
+  .overlay-modal {
+    position: fixed; inset: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+    background: radial-gradient(circle at center, rgba(42, 24, 15, 0.94), rgba(14, 8, 5, 0.98));
+    touch-action: auto;
+  }
+  .overlay-modal.oculto { display: none; }
+
+  .criacao-card {
+    width: 100%; max-width: 440px;
+    background: linear-gradient(180deg, #f3dca8 0%, #dfc082 100%);
+    border: 4px solid #41220f;
+    box-shadow: 0 0 0 3px #f2c14e, 0 24px 60px rgba(0, 0, 0, 0.78);
+    border-radius: 20px;
+    padding: 22px 20px;
+    color: #2b190e;
+  }
+  .criacao-titulo {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 24px; font-weight: 900; text-align: center;
+    color: #41220f; letter-spacing: 0.5px; margin-bottom: 4px;
+  }
+  .criacao-sub {
+    text-align: center; font-size: 13px; font-weight: 600;
+    color: #6e4726; margin-bottom: 16px;
+  }
+  .criacao-label {
+    display: block; font-size: 13px; font-weight: 800;
+    color: #41220f; text-transform: uppercase; letter-spacing: 0.6px;
+    margin-bottom: 6px;
+  }
+  .criacao-input {
+    width: 100%; min-height: 48px; padding: 10px 14px;
+    border-radius: 12px; border: 3px solid #6e4726;
+    background: #fff8e8; color: #2b190e;
+    font-size: 16px; font-weight: 700; outline: none;
+    user-select: text; -webkit-user-select: text;
+    margin-bottom: 16px;
+  }
+  .criacao-input:focus { border-color: #c93a32; box-shadow: 0 0 0 3px rgba(201,58,50,0.22); }
+  .armas-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .arma-card {
+    min-height: 126px; padding: 12px 10px;
+    border-radius: 14px; border: 3px solid #6e4726;
+    background: #ebd09b; color: #2b190e;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; cursor: pointer; text-align: center;
+    transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+  }
+  .arma-card img { width: 48px; height: 48px; object-fit: contain; pointer-events: none; }
+  .arma-card strong { font-size: 16px; color: #41220f; }
+  .arma-card span { font-size: 11px; font-weight: 700; color: #5e3c20; line-height: 1.25; }
+  .arma-card.selecionada {
+    background: #41220f; border-color: #f2c14e;
+    box-shadow: 0 0 0 2px #c93a32; transform: translateY(-2px);
+  }
+  .arma-card.selecionada strong { color: #f2c14e; }
+  .arma-card.selecionada span { color: #e6cfa3; }
+  .criacao-nota {
+    font-size: 12px; font-weight: 600; color: #5e3c20;
+    text-align: center; margin-bottom: 14px; line-height: 1.35;
+  }
+  .criacao-erro {
+    min-height: 18px; font-size: 12px; font-weight: 800;
+    color: #b51b1b; text-align: center; margin-bottom: 8px;
+  }
+  .criacao-btn {
+    width: 100%; min-height: 52px; border-radius: 14px;
+    border: 3px solid #41220f;
+    background: linear-gradient(180deg, #d6453a 0%, #a3251e 100%);
+    color: #fff8e8; font-size: 17px; font-weight: 900;
+    letter-spacing: 0.6px; cursor: pointer;
+    box-shadow: 0 4px 0 #41220f;
+  }
+  .criacao-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #41220f; }
+
+  /* ===== INTRO AGRESSIVA QUEBRA DIMENSIONAL ===== */
+  .quebra-overlay {
+    position: fixed; inset: 0; z-index: 60;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; overflow: hidden;
+    background:
+      radial-gradient(circle at center, rgba(110, 4, 14, 0.92) 0%, rgba(16, 0, 4, 0.99) 70%),
+      #050002;
+    box-shadow: inset 0 0 120px #ff001e;
+  }
+  .quebra-overlay.oculto { display: none; }
+  .quebra-overlay.tremor { animation: qd-shake 0.14s infinite; }
+  .quebra-titulo {
+    font-family: 'Rubik Glitch', 'Metal Mania', Impact, sans-serif;
+    font-size: clamp(22px, 5.2vw, 44px);
+    line-height: 1.25; letter-spacing: 2px;
+    color: #ff1e2d;
+    text-shadow: 0 0 18px #ff0019, 4px 4px 0 #000, -2px -2px 0 #66000c;
+    max-width: 780px; margin-bottom: 34px;
+    animation: qd-glitch 1.1s infinite alternate;
+  }
+  .quebra-contador {
+    font-family: 'Nosifer', 'Rubik Glitch', Impact, sans-serif;
+    font-size: clamp(78px, 19vw, 150px);
+    line-height: 1.1; color: #ff081c;
+    text-shadow: 0 0 36px #ff0019, 0 8px 0 #1f0004;
+    animation: qd-pulse 1s ease-in-out infinite;
+  }
+  .quebra-sofra {
+    display: none;
+    font-family: 'Nosifer', 'Rubik Glitch', Impact, sans-serif;
+    font-size: clamp(58px, 16vw, 134px);
+    letter-spacing: 6px;
+    color: #ff0019;
+    text-shadow: 0 0 42px #ff0019, 0 0 90px #b80012, 6px 6px 0 #000;
+    animation: qd-slam 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+  }
+  .quebra-sofra.ativo { display: block; }
+
+  @keyframes qd-shake {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(-5px, 3px) rotate(-0.5deg); }
+    50% { transform: translate(5px, -4px) rotate(0.5deg); }
+    75% { transform: translate(-4px, -2px) rotate(-0.3deg); }
+    100% { transform: translate(4px, 4px) rotate(0.3deg); }
+  }
+  @keyframes qd-glitch {
+    0% { transform: skewX(0deg); filter: brightness(1); }
+    48% { transform: skewX(0deg); filter: brightness(1.1); }
+    50% { transform: skewX(-4deg); filter: brightness(1.5) contrast(1.4); }
+    52% { transform: skewX(3deg); filter: brightness(1); }
+    100% { transform: skewX(0deg); filter: brightness(1.15); }
+  }
+  @keyframes qd-pulse {
+    0% { transform: scale(1.22); opacity: 0.92; }
+    100% { transform: scale(0.92); opacity: 1; }
+  }
+  @keyframes qd-slam {
+    0% { transform: scale(2.4); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
+
+<div id="char-creation-overlay" class="overlay-modal oculto">
+  <div class="criacao-card">
+    <div class="criacao-titulo">OUROBOROS: EVERBOUND</div>
+    <div class="criacao-sub">Nomeie sua personagem e escolha sua arma inicial</div>
+    <label class="criacao-label" for="char-name-input">Nome da Personagem</label>
+    <input id="char-name-input" class="criacao-input" type="text" maxlength="32" autocomplete="off" placeholder="Digite qualquer nome...">
+    <div class="criacao-label">Arma Inicial</div>
+    <div class="armas-grid">
+      <button type="button" class="arma-card" data-weapon="sword">
+        <img src="assets/weapons/swords/espada_cobre_meia_boca.png" alt="Espada">
+        <strong>Espada</strong>
+        <span>Corpo-a-corpo<br>ATQ +4 · CRIT +2%</span>
+      </button>
+      <button type="button" class="arma-card" data-weapon="staff">
+        <img src="assets/weapons/staves/porrete_madeira_meia_boca.png" alt="Cajado">
+        <strong>Cajado</strong>
+        <span>Magia à distância<br>ATQ +2,2 · HP +2</span>
+      </button>
+    </div>
+    <div class="criacao-nota">Outras armas ficam ocultas na forja/marcenaria até serem desbloqueadas na Árvore de Habilidades.</div>
+    <div id="char-creation-error" class="criacao-erro"></div>
+    <button id="char-start-btn" class="criacao-btn" type="button">Iniciar Jornada</button>
+  </div>
+</div>
+
+<div id="quebra-intro-overlay" class="quebra-overlay oculto">
+  <div id="quebra-msg" class="quebra-titulo">BEM VINDO A QUEBRA DIMENSIONAL, SEU SOFRIMENTO É MINHA FELICIDADE</div>
+  <div id="quebra-countdown" class="quebra-contador">5</div>
+  <div id="quebra-sofra" class="quebra-sofra">SOFRA</div>
+</div>
 <script type="module">
 import { MATERIAIS, LISTA_MATERIAIS, RARIDADES, sortearLootEstrada } from "./js/data/materials.js";
 import { RECEITAS, RECEITA_POR_ID, obterSpriteReceita, receitasPorBancada } from "./js/data/recipes.js";
 import { INIMIGOS_DATA, DIFICULDADES, HABILIDADES_MONSTROS } from "./js/data/enemies.js";
 import { RAMOS_INFO, gerarArvoreOuroboros, calcularEfeitosArvore, requisitosExtrasNo } from "./js/data/skillTreeData.js";
-import { criarProgressoPadrao, carregarProgresso, salvarProgresso } from "./js/systems/storage.js";
+import { criarProgressoPadrao, carregarProgresso, salvarProgresso, ehNomeQuebraDimensional } from "./js/systems/storage.js";
 import {
   QUALIDADES, temIngredientes, consumirIngredientes,
   criarSessaoQTE, atualizarQTE, registrarAcertoQTE, finalizarCraft, somarStatsEquipados
@@ -40,13 +217,13 @@ import {
 } from "./js/data/worldData.js";
 import { tocarSom, alternarMudo, somEstaMudo } from "./js/systems/audio.js";
 import { ABAS_BAU, maxScrollAbaExtra, desenharAbaExtra, descreverEncanto } from "./js/systems/worldUI.js";
-import { obterRankPorIndex, checarRequisitosRankUp } from "./js/data/rankSystem.js";
+import { obterRankPorIndex, checarRequisitosRankUp, obterBuffsRank } from "./js/data/rankSystem.js";
 import { desenharHeroiCompleto, desenharEmblemaRank } from "./js/systems/playerSprites.js";
 
 // ===== CONFIGURAÇÃO =====
 const LARGURA = 720, ALTURA = 1280;
 const MUNDO_H = 742;
-const VELOCIDADE_BASE = 320;
+const VELOCIDADE_BASE = 24;
 const PASSO = 0.14;
 const ROUBO_BASE = 0.000001; // 0,0001%
 
@@ -240,6 +417,14 @@ const VILA_SETORES = [
 ];
 const VILA_LARGURA_TOTAL = VILA_SETORES.length * VILA_PAINEL_W;
 const VILA_PLACA_FLORESTA_X = 6310;
+const VILA_TELEPORTES = [
+  { id: "casa",        nome: "Casa",     x: 340,                   bx: 36,  by: 952, bw: 103, bh: 46 },
+  { id: "alquimia",    nome: "Alquimia", x: 1840,                  bx: 145, by: 952, bw: 103, bh: 46 },
+  { id: "ferreiro",    nome: "Ferreiro", x: 3160,                  bx: 254, by: 952, bw: 103, bh: 46 },
+  { id: "carpintaria", nome: "Carpint.", x: 4820,                  bx: 363, by: 952, bw: 103, bh: 46 },
+  { id: "guilda",      nome: "Guilda",   x: 5720,                  bx: 472, by: 952, bw: 103, bh: 46 },
+  { id: "floresta",    nome: "Saída",    x: VILA_PLACA_FLORESTA_X, bx: 581, by: 952, bw: 103, bh: 46 }
+];
 
 // Retângulos de UI (resolução lógica 720x1280)
 const JOY = { x: 146, y: 1094, raio: 94, botao: 45, zonaMorta: 0.15 };
@@ -356,6 +541,7 @@ let cena = "vila";            // vila | floresta | arvore | loop_resumo | bancad
 let confirmandoReset = false;
 let avisoVila = "";
 let avisoVilaTempo = 0;
+let quebraIntroAtiva = false;
 
 // Vila (zona segura caminhável)
 let vilaX = 340;
@@ -468,6 +654,45 @@ function noDisponivel(no) {
 
 function obterEfeitos() {
   return calcularEfeitosArvore(ARVORE, progresso.nosDesbloqueados);
+}
+
+function armaSubtipoDesbloqueada(subtipo, eff = obterEfeitos()) {
+  if (!subtipo) return true;
+  if (progresso.armaInicial === subtipo) return true;
+  if (subtipo === "sword") return Boolean(eff.liberaArmaSword);
+  if (subtipo === "staff") return Boolean(eff.liberaArmaStaff);
+  if (subtipo === "dagger") return Boolean(eff.liberaArmaDagger);
+  if (subtipo === "axe") return Boolean(eff.liberaArmaAxe);
+  if (subtipo === "bow") return Boolean(eff.liberaArmaBow);
+  return true;
+}
+
+function receitasVisiveisBancada(bancada) {
+  const eff = obterEfeitos();
+  return receitasPorBancada(bancada).filter(r => r.tipo !== "arma" || armaSubtipoDesbloqueada(r.subtipo, eff));
+}
+
+function concederArmaInicial(subtipo, equipar = true) {
+  const recId = subtipo === "staff" ? "porrete_madeira" : "espada_cobre";
+  const rec = RECEITA_POR_ID[recId];
+  if (!rec) return null;
+  const item = {
+    uid: progresso.proximoUid++,
+    receitaId: rec.id,
+    nome: rec.nome,
+    tipo: rec.tipo,
+    slot: rec.slot,
+    subtipo: rec.subtipo,
+    qualidade: "meia_boca",
+    qtd: 1,
+    stats: { ...rec.stats },
+    efeito: null
+  };
+  progresso.itensCraftados.push(item);
+  if (equipar || !progresso.equipado.arma) {
+    progresso.equipado.arma = item.uid;
+  }
+  return item;
 }
 
 function dificuldadeDesbloqueada(d) {
@@ -659,6 +884,7 @@ function realizarRankUp() {
   progresso.bauSalvo = {};
   progresso.itensCraftados = [];
   progresso.equipado = { arma: null, armadura: null, escudo: null, acessorio: null };
+  if (progresso.armaInicial) concederArmaInicial(progresso.armaInicial, true);
   progresso.abatesNoRank = 0;
   progresso.bossesNoRank = 0;
   progresso.contratos = gerarContratos(Date.now(), 1);
@@ -670,7 +896,8 @@ function realizarRankUp() {
   verificarConquistas();
   salvarProgresso(progresso);
   tocarSom("levelup");
-  adicionarToast(`★ RANK ${check.prox.label}! Buff ×${check.prox.atkMult.toFixed(2)}! ★`, check.prox.cor);
+  const buffNovo = obterBuffsRank(check.prox, Boolean(progresso.quebraDimensional));
+  adicionarToast(`★ RANK ${check.prox.label}! Buff ×${buffNovo.atkMult.toFixed(2)}! ★`, check.prox.cor);
 }
 
 function obterPetAtivo() {
@@ -813,6 +1040,9 @@ function calcularStatusHeroi() {
   const tit = TITULO_POR_ID[progresso.tituloEquipado] || TITULOS[0];
   const multAsc = 1 + (progresso.cristaisAsc || 0) * 0.25;
   const rank = obterRankAtual();
+  const qd = Boolean(progresso.quebraDimensional);
+  const rankBuff = obterBuffsRank(rank, qd);
+  const qdFator = qd ? 0.1 : 1.0;
 
   const nivel = Math.max(1, progresso.nivel || 1);
   const niveisExtras = Math.max(0, nivel - 1);
@@ -821,7 +1051,7 @@ function calcularStatusHeroi() {
   const atkNivel = niveisExtras * 0.65;
   const defNivel = niveisExtras * 0.30;
   const critNivel = niveisExtras * 0.002;
-  const velNivel = Math.min(90, niveisExtras * 2.0);
+  const velNivel = Math.min(75, niveisExtras * 1.5);
 
   let buffAtk = 0, buffDef = 0, buffVel = 0, buffRouboMult = 1, buffXpMult = 1;
   for (const b of buffsAtivos) {
@@ -846,8 +1076,13 @@ function calcularStatusHeroi() {
 
   let taxaRoubo = 0;
   if (eff.desbloqueiaRoubo) {
-    taxaRoubo = ROUBO_BASE * (1 + eff.rouboSomaPct) * eff.rouboMult * buffRouboMult * multAsc * rank.habMult;
+    taxaRoubo = ROUBO_BASE * (1 + eff.rouboSomaPct) * eff.rouboMult * buffRouboMult * multAsc * rankBuff.habMult;
   }
+
+  const hpMaxBruto = (HEROI.hpBase + hpNivel + eff.hpBase + equip.hpMax + hpRoubado) * (1 + eff.hpPct + enc.hpPct + (tit?.bonus?.hpPct || 0)) * multAsc * rankBuff.hpMult;
+  const atkBruto = (HEROI.atkBase + atkNivel + eff.atkBase + equip.atk + buffAtk + atkRoubado) * (1 + enc.atkPct + (tit?.bonus?.atkPct || 0)) * multAsc * rankBuff.atkMult;
+  const defBruto = (HEROI.defBase + defNivel + eff.defBase + equip.def + enc.defAdd + buffDef + defRoubado) * multAsc * rankBuff.defMult;
+  const velBruta = VELOCIDADE_BASE + velNivel + eff.velAdd + equip.vel + buffVel + enc.velAdd + petVel + rankBuff.velAdd;
 
   return {
     nivel,
@@ -857,22 +1092,23 @@ function calcularStatusHeroi() {
     enc,
     pet,
     rank,
+    rankBuff,
     multAsc,
-    hpMax: (HEROI.hpBase + hpNivel + eff.hpBase + equip.hpMax + hpRoubado) * (1 + eff.hpPct + enc.hpPct + (tit?.bonus?.hpPct || 0)) * multAsc * rank.hpMult,
-    atk: (HEROI.atkBase + atkNivel + eff.atkBase + equip.atk + buffAtk + atkRoubado) * (1 + enc.atkPct + (tit?.bonus?.atkPct || 0)) * multAsc * rank.atkMult,
-    def: (HEROI.defBase + defNivel + eff.defBase + equip.def + enc.defAdd + buffDef + defRoubado) * multAsc * rank.defMult,
-    crit: Math.min(0.95, critNivel + eff.critChance + equip.crit + enc.critAdd + (tit?.bonus?.critAdd || 0) + rank.critAdd),
+    hpMax: Math.max(0.5, hpMaxBruto * qdFator),
+    atk: Math.max(0.05, atkBruto * qdFator),
+    def: defBruto * qdFator,
+    crit: Math.min(0.95, critNivel + eff.critChance + equip.crit + enc.critAdd + (tit?.bonus?.critAdd || 0) + rankBuff.critAdd),
     critMult: 1.5 + eff.critMult + enc.critMultAdd,
-    velocidade: VELOCIDADE_BASE + velNivel + eff.velAdd + equip.vel + buffVel + enc.velAdd + petVel + rank.velAdd,
+    velocidade: Math.max(2, velBruta * qdFator),
     tempoInvuln: HEROI.tempoInvulnBase + eff.invulnAdd,
     ancorasMax: eff.ancoraExtra,
     taxaRoubo,
     raioColeta: 68 + eff.raioColeta + petColeta,
     intervaloLoot: Math.max(110, Math.round(290 / (1 + eff.freqLoot))),
-    xpMultExtra: (1 + petXpPct + enc.xpPct + (tit?.bonus?.xpPct || 0)) * buffXpMult * multAsc * rank.xpMult,
-    ouroMultExtra: (1 + petOuroPct + enc.ouroPct + (tit?.bonus?.ouroPct || 0)) * multAsc * rank.ouroMult,
+    xpMultExtra: (1 + petXpPct + enc.xpPct + (tit?.bonus?.xpPct || 0)) * buffXpMult * multAsc * rankBuff.xpMult,
+    ouroMultExtra: (1 + petOuroPct + enc.ouroPct + (tit?.bonus?.ouroPct || 0)) * multAsc * rankBuff.ouroMult,
     essMultExtra: (1 + petEssPct) * multAsc,
-    habMultExtra: petHabMult * enc.habMult * (tit?.bonus?.habMult || 1) * multAsc * rank.habMult,
+    habMultExtra: petHabMult * enc.habMult * (tit?.bonus?.habMult || 1) * multAsc * rankBuff.habMult,
     cdr: Math.min(0.55, enc.cdr + Math.min(0.25, combo * 0.005)),
     danoComboMult: 1 + Math.min(1.0, combo * 0.02)
   };
@@ -1115,7 +1351,7 @@ function abrirBancada(bancada) {
   scrollReceitas = 0;
   qteSessao = null;
   qteResultado = null;
-  const lista = receitasPorBancada(bancada);
+  const lista = receitasVisiveisBancada(bancada);
   receitaSelId = lista[0]?.id || null;
   cena = "bancada";
 }
@@ -1124,7 +1360,7 @@ function iniciarQTE(receita) {
   if (!receita || !temIngredientes(progresso.bauSalvo, receita)) return;
   consumirIngredientes(progresso.bauSalvo, receita);
   salvarProgresso(progresso);
-  qteSessao = criarSessaoQTE(receita, obterEfeitos());
+  qteSessao = criarSessaoQTE(receita, obterEfeitos(), { quebraDimensional: Boolean(progresso.quebraDimensional) });
   qteResultado = null;
   cena = "qte";
 }
@@ -1147,10 +1383,11 @@ function ativarLoopTemporal(tipoInimigo) {
   const taxaEfetiva = stats.taxaRoubo * multEco;
   let roubado = null;
   if (taxaEfetiva > 0) {
+    const qdMult = progresso.quebraDimensional ? 2.0 : 1;
     roubado = {
-      hp: enemy.hp * dif.multStats * taxaEfetiva,
-      atk: enemy.atk * dif.multStats * taxaEfetiva,
-      def: enemy.def * dif.multStats * taxaEfetiva
+      hp: enemy.hp * dif.multStats * qdMult * taxaEfetiva,
+      atk: enemy.atk * dif.multStats * qdMult * taxaEfetiva,
+      def: enemy.def * dif.multStats * qdMult * taxaEfetiva
     };
     progresso.statusRoubados.hp += roubado.hp;
     progresso.statusRoubados.atk += roubado.atk;
@@ -1222,10 +1459,13 @@ function resetarSaveCompleto() {
   progresso = criarProgressoPadrao();
   salvarProgresso(progresso);
   confirmandoReset = false;
+  modalVila = null;
+  cena = "vila";
+  vilaX = 340;
   monstroSkillCD = 0;
   buffCarapacaTempo = 0;
   noSelecionadoId = "roubar_status";
-  mostrarAvisoVila("Progresso reiniciado para o Loop #0.");
+  abrirCriacaoPersonagem();
 }
 
 // ===== DASH, EVENTOS NA ESTRADA, CLIMA, PET E TOASTS =====
@@ -1440,7 +1680,17 @@ function soltarJoystick(e) {
 function centroArvoreX() { return LARGURA / 2 + arvorePanX; }
 function centroArvoreY() { return (ARVORE_TOP_H + ARVORE_BOTTOM_Y) / 2 + arvorePanY; }
 
+function teleportarEstacaoVila(dest) {
+  if (!dest || cena !== "vila" || modalVila) return;
+  vilaDirecao = dest.x >= vilaX ? 1 : -1;
+  vilaX = dest.x;
+  vilaAndando = 0;
+  tocarSom("dash");
+  mostrarAvisoVila(`Teleportado para: ${dest.nome}`);
+}
+
 canvas.addEventListener("pointerdown", e => {
+  if (!progresso.criacaoConcluida || quebraIntroAtiva) return;
   const p = posicaoNoJogo(e);
 
   if (cena === "qte") {
@@ -1579,6 +1829,21 @@ canvas.addEventListener("pointerdown", e => {
       return;
     }
 
+    for (const tp of VILA_TELEPORTES) {
+      if (p.x >= tp.bx && p.x <= tp.bx + tp.bw && p.y >= tp.by && p.y <= tp.by + tp.bh) {
+        teleportarEstacaoVila(tp);
+        return;
+      }
+    }
+    if (p.y >= 912 && p.y <= 950 && p.x >= 44 && p.x <= 676) {
+      let maisPerto = VILA_TELEPORTES[0], melhorD = Infinity;
+      for (const tp of VILA_TELEPORTES) {
+        const mx = 64 + (tp.x / VILA_LARGURA_TOTAL) * 592;
+        const d = Math.abs(p.x - mx);
+        if (d < melhorD) { melhorD = d; maisPerto = tp; }
+      }
+      if (melhorD <= 46) { teleportarEstacaoVila(maisPerto); return; }
+    }
     if (dentroDoRet(p, BTN_VILA_DIF)) { alternarDificuldade(); return; }
     if (dentroDoRet(p, BTN_VILA_BIOMA)) { alternarBioma(); return; }
     if (dentroDoRet(p, BTN_VILA_FLORESTA)) { iniciarExpedicao(); return; }
@@ -1684,7 +1949,7 @@ canvas.addEventListener("pointermove", e => {
     if (craftDrag.modoBau) {
       scrollBau = Math.max(0, Math.min(obterMaxScrollBau(), craftDrag.scroll + dy));
     } else {
-      const lista = receitasPorBancada(bancadaAtual);
+      const lista = receitasVisiveisBancada(bancadaAtual);
       const maxS = Math.max(0, lista.length * 88 - 760);
       scrollReceitas = Math.max(0, Math.min(maxS, craftDrag.scroll + dy));
     }
@@ -1829,7 +2094,7 @@ function encerrarPointer(e) {
         }
       }
     } else if (foiClique && !modoBau && cena === "bancada") {
-      const lista = receitasPorBancada(bancadaAtual);
+      const lista = receitasVisiveisBancada(bancadaAtual);
       const idx = Math.floor((p.y - 122 + scrollReceitas) / 88);
       if (idx >= 0 && idx < lista.length) { receitaSelId = lista[idx].id; tocarSom("clique"); }
     }
@@ -1852,12 +2117,13 @@ canvas.addEventListener("pointercancel", encerrarPointer);
 canvas.addEventListener("contextmenu", e => e.preventDefault());
 
 canvas.addEventListener("wheel", e => {
+  if (!progresso.criacaoConcluida || quebraIntroAtiva) return;
   if (cena === "arvore") {
     e.preventDefault();
     arvoreZoom = Math.max(0.22, Math.min(1.5, arvoreZoom + (e.deltaY < 0 ? 0.1 : -0.1)));
   } else if (cena === "bancada") {
     e.preventDefault();
-    const lista = receitasPorBancada(bancadaAtual);
+    const lista = receitasVisiveisBancada(bancadaAtual);
     const maxS = Math.max(0, lista.length * 88 - 760);
     scrollReceitas = Math.max(0, Math.min(maxS, scrollReceitas + e.deltaY * 0.6));
   } else if (cena === "vila" && modalVila === "bau") {
@@ -1867,6 +2133,7 @@ canvas.addEventListener("wheel", e => {
 }, { passive: false });
 
 addEventListener("keydown", e => {
+  if (!progresso.criacaoConcluida || quebraIntroAtiva) return;
   if (["ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
   if (e.code === "KeyM") { alternarMudo(); return; }
   if (cena === "qte" && (e.code === "Space" || e.code === "Enter")) {
@@ -2054,7 +2321,8 @@ function aplicarDanoNoInimigo(s, multAtk, dirEmpurro, alcanceExtra = 0, corBase 
   const ehCrit = Math.random() < Math.min(0.95, stats.crit + critExtra);
   const bruto = stats.atk * multAtk * (stats.danoComboMult || 1) * (1 + maest.danoMult) * (ehCrit ? stats.critMult : 1);
   const defInimigo = s.defEscala ?? data.def ?? 0;
-  const dano = Math.max(ehCrit ? 7 : 3.5, bruto - defInimigo * 0.30);
+  const pisoMin = progresso.quebraDimensional ? (ehCrit ? 0.6 : 0.3) : (ehCrit ? 7 : 3.5);
+  const dano = Math.max(pisoMin, bruto - defInimigo * 0.30);
   s.hp -= dano;
   s.flashDano = 0.18;
   s.knockbackVX = dirEmpurro * (data.boss ? 65 : (210 + alcanceExtra * 0.35));
@@ -2345,8 +2613,9 @@ function criarInimigo(tipo, x, permitirElite = true) {
   const elite = (!ehBoss && permitirElite && Math.random() < 0.14)
     ? ELITE_AFIXOS[Math.floor(Math.random() * ELITE_AFIXOS.length)]
     : null;
+  const qd = Boolean(progresso.quebraDimensional);
   const escala = dif.multStats * (ehBoss ? 1.0 : bioma.multStats) * (1 + Math.abs(x) / 3800);
-  const hpEsc = Math.round(st.hp * escala * (elite ? elite.hp : 1));
+  const hpEsc = Math.round(st.hp * escala * (elite ? elite.hp : 1) * (qd ? 1.9 : 1));
   return {
     id: proximoInimigoId++, tipo, x, yOffset: spec.voador ? 58 : 0,
     direcao: x >= heroiX ? -1 : 1, estado: "patrulha",
@@ -2354,9 +2623,9 @@ function criarInimigo(tipo, x, permitirElite = true) {
     origemX: x, alvoPatrulha: x - SLIME.raioPatrulha * 0.6,
     ataqueDir: -1, danoAplicado: false,
     hp: hpEsc, hpMax: hpEsc,
-    atkEscala: st.atk * escala * (elite ? elite.atk : 1),
-    defEscala: st.def * escala * (elite ? elite.def : 1),
-    velMult: elite ? elite.vel : 1,
+    atkEscala: st.atk * escala * (elite ? elite.atk : 1) * (qd ? 2.4 : 1),
+    defEscala: st.def * escala * (elite ? elite.def : 1) * (qd ? 1.5 : 1),
+    velMult: (elite ? elite.vel : 1) * (qd ? 1.3 : 1),
     elite,
     burnTempo: 0, burnDps: 0, slowTempo: 0, stunTempo: 0,
     flashDano: 0, knockbackVX: 0,
@@ -2415,7 +2684,7 @@ function aplicarDanoNoHeroi(tipoInimigo, origemX, inimigoRef = null) {
   }
   const stats = calcularStatusHeroi();
   const enemy = INIMIGOS_DATA[tipoInimigo] || INIMIGOS_DATA.slime_green;
-  const atkInimigo = inimigoRef?.atkEscala ?? (enemy.atk * obterDificuldadeAtual().multStats);
+  const atkInimigo = inimigoRef?.atkEscala ?? (enemy.atk * obterDificuldadeAtual().multStats * (progresso.quebraDimensional ? 2.4 : 1));
   let danoFinal = Math.max(1, atkInimigo - stats.def);
   if (buffCarapacaTempo > 0) danoFinal = Math.max(1, danoFinal * 0.5);
 
@@ -2555,6 +2824,7 @@ function atualizarInimigo(s, dt) {
 
 // ===== LÓGICA =====
 function atualizar(dt) {
+  if (!progresso.criacaoConcluida || quebraIntroAtiva) return;
   if (avisoVilaTempo > 0) avisoVilaTempo = Math.max(0, avisoVilaTempo - dt);
   for (let i = toasts.length - 1; i >= 0; i--) {
     toasts[i].vida -= dt;
@@ -2804,7 +3074,7 @@ function atualizar(dt) {
 
 // ===== DESENHO: BARRA DE VIDA, XP & FLORESTA =====
 function desenharBarraVida(x, y, w, h, raio, hpMax) {
-  const frac = Math.max(0, Math.min(1, heroiHP / Math.max(1, hpMax)));
+  const frac = Math.max(0, Math.min(1, heroiHP / Math.max(0.1, hpMax)));
   ctx.beginPath(); ctx.roundRect(x, y, w, h, raio); ctx.fillStyle = "#4a2518"; ctx.fill();
   if (frac > 0) {
     ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, raio); ctx.clip();
@@ -3137,8 +3407,15 @@ function desenharCenaFloresta() {
   ctx.font = stats.nivel >= 100 ? "bold 26px sans-serif" : "bold 34px sans-serif";
   ctx.fillText(String(stats.nivel), 92, 889);
 
-  ctx.textAlign = "left"; ctx.font = "bold 30px sans-serif"; ctx.fillText("Aventureira", 160, 840);
+  const nomeHeroi = (progresso.nomePersonagem || "Aventureira").slice(0, 18);
+  ctx.textAlign = "left"; ctx.fillStyle = progresso.quebraDimensional ? "#a31524" : "#41220f";
+  ctx.font = nomeHeroi.length > 13 ? "bold 23px sans-serif" : "bold 28px sans-serif";
+  ctx.fillText(nomeHeroi, 160, 840);
   desenharEmblemaRank(ctx, stats.rank, 386, 840, 22);
+  if (progresso.quebraDimensional) {
+    ctx.fillStyle = "#ff2438"; ctx.font = "900 11px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("QUEBRA", 440, 840);
+  }
   caixa(BTN_VOLTAR_VILA_HUD.x, BTN_VOLTAR_VILA_HUD.y, BTN_VOLTAR_VILA_HUD.w, BTN_VOLTAR_VILA_HUD.h, 14, "#8a5a2b", "#41220f", 4);
   ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "center"; ctx.font = "bold 20px sans-serif";
   ctx.fillText("← Voltar à Vila", BTN_VOLTAR_VILA_HUD.x + 103, BTN_VOLTAR_VILA_HUD.y + 27);
@@ -3526,9 +3803,10 @@ function desenharCenaVila() {
     ctx.fillText(inter.rotulo, imgB ? px + 18 : px, py);
   }
 
-  caixa(16, 16, 268, 62, 16, "rgba(32,74,30,0.88)", "#a6f08c", 3);
+  caixa(16, 16, 268, 62, 16, progresso.quebraDimensional ? "rgba(74,12,20,0.92)" : "rgba(32,74,30,0.88)", progresso.quebraDimensional ? "#ff3b4e" : "#a6f08c", 3);
   ctx.textAlign = "left"; ctx.textBaseline = "middle";
-  ctx.fillStyle = "#c8ffad"; ctx.font = "bold 14px sans-serif"; ctx.fillText("ZONA SEGURA · VILA", 32, 34);
+  ctx.fillStyle = progresso.quebraDimensional ? "#ff808e" : "#c8ffad"; ctx.font = "bold 13px sans-serif";
+  ctx.fillText(progresso.quebraDimensional ? "QUEBRA DIMENSIONAL · VILA" : "ZONA SEGURA · VILA", 32, 34);
   ctx.fillStyle = "#fff"; ctx.font = "bold 18px sans-serif"; ctx.fillText(setor.nome, 32, 59);
 
   // Botão Mute
@@ -3564,24 +3842,31 @@ function desenharCenaVila() {
   ctx.font = "bold 20px sans-serif"; ctx.fillText("LV", 92, 840);
   ctx.font = stats.nivel >= 100 ? "bold 26px sans-serif" : "bold 34px sans-serif";
   ctx.fillText(String(stats.nivel), 92, 871);
-  ctx.textAlign = "left"; ctx.font = "bold 29px sans-serif"; ctx.fillText("Aventureira", 160, 824);
+  const nomeVila = (progresso.nomePersonagem || "Aventureira").slice(0, 18);
+  ctx.textAlign = "left"; ctx.fillStyle = progresso.quebraDimensional ? "#a31524" : "#41220f";
+  ctx.font = nomeVila.length > 13 ? "bold 22px sans-serif" : "bold 27px sans-serif";
+  ctx.fillText(nomeVila, 160, 824);
   desenharEmblemaRank(ctx, stats.rank, 382, 824, 21);
-  ctx.fillStyle = "#2d6a22"; ctx.font = "bold 16px sans-serif"; ctx.textAlign = "right"; ctx.fillText("Sem inimigos · Vida cheia", 688, 826);
+  ctx.fillStyle = progresso.quebraDimensional ? "#a31524" : "#2d6a22";
+  ctx.font = "bold 14px sans-serif"; ctx.textAlign = "right";
+  ctx.fillText(progresso.quebraDimensional ? "QUEBRA DIMENSIONAL · 0,1×" : "Sem inimigos · Vida cheia", 688, 826);
   desenharBarraVida(160, 850, 528, 30, 15, stats.hpMax);
   desenharBarraXP(160, 886, 528, 18, 9, progresso.xp || 0, metaXpNivel(stats.nivel), stats.nivel);
 
-  // Minimapa da Vila
-  caixa(32, 924, 656, 62, 14, "rgba(240,216,168,0.92)", "#6e4726", 3);
-  ctx.strokeStyle = "#8a5a2b"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(64, 956); ctx.lineTo(656, 956); ctx.stroke();
-  for (const s of VILA_SETORES) {
-    const mx = 64 + (s.acaoX / VILA_LARGURA_TOTAL) * 592, ativo = setor.id === s.id;
-    ctx.beginPath(); ctx.arc(mx, 956, ativo ? 7 : 5, 0, Math.PI * 2);
-    ctx.fillStyle = ativo ? "#f2c14e" : "#8a5a2b"; ctx.fill(); ctx.strokeStyle = "#41220f"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = "#41220f"; ctx.textAlign = "center"; ctx.font = ativo ? "bold 13px sans-serif" : "12px sans-serif";
-    ctx.fillText(s.id === "casa" ? "Casa" : (s.id === "guilda" ? "Guilda" : s.nome), mx, 976);
+  // Minimapa da Vila + Teleporte rápido entre estações
+  caixa(28, 912, 664, 94, 14, "rgba(240,216,168,0.94)", "#6e4726", 3);
+  ctx.strokeStyle = "#8a5a2b"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(64, 932); ctx.lineTo(656, 932); ctx.stroke();
+  for (const tp of VILA_TELEPORTES) {
+    const mx = 64 + (tp.x / VILA_LARGURA_TOTAL) * 592;
+    const perto = Math.abs(vilaX - tp.x) <= 150;
+    ctx.beginPath(); ctx.arc(mx, 932, perto ? 7 : 5, 0, Math.PI * 2);
+    ctx.fillStyle = perto ? "#f2c14e" : "#8a5a2b"; ctx.fill(); ctx.strokeStyle = "#41220f"; ctx.lineWidth = 2; ctx.stroke();
+    caixa(tp.bx, tp.by, tp.bw, tp.bh, 10, perto ? "#4a2e1a" : "#d9be8c", perto ? "#f2c14e" : "#6e4726", perto ? 3 : 2);
+    ctx.fillStyle = perto ? "#f2c14e" : "#41220f"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
+    ctx.fillText(`TP: ${tp.nome}`, tp.bx + tp.bw / 2, tp.by + tp.bh / 2 + 1);
   }
   const hmx = 64 + (vilaX / VILA_LARGURA_TOTAL) * 592;
-  ctx.beginPath(); ctx.arc(hmx, 944, 6, 0, Math.PI * 2); ctx.fillStyle = "#c93a32"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(hmx, 922, 6, 0, Math.PI * 2); ctx.fillStyle = "#c93a32"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
 
   const podeUp = !temNo("roubar_status") && progresso.pontosLoop >= 1;
   caixa(BTN_VILA_BAU.x, BTN_VILA_BAU.y, BTN_VILA_BAU.w, BTN_VILA_BAU.h, 16, "#8a5a2b", "#41220f", 4);
@@ -3624,7 +3909,7 @@ function desenharCenaBancada() {
   ctx.fillStyle = "#f2c14e"; ctx.font = "bold 27px sans-serif"; ctx.fillText(titulos[bancadaAtual] || "Bancada", 448, 42);
   ctx.fillStyle = "#e6cfa3"; ctx.font = "bold 16px sans-serif"; ctx.fillText(qteNomes[bancadaAtual] || "", 448, 76);
 
-  const lista = receitasPorBancada(bancadaAtual);
+  const lista = receitasVisiveisBancada(bancadaAtual);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 112, LARGURA, 820); ctx.clip();
   lista.forEach((r, i) => {
     const y = 122 + i * 88 - scrollReceitas;
@@ -3688,8 +3973,11 @@ function desenharCenaQTE() {
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillStyle = "#f2c14e"; ctx.font = "bold 36px sans-serif";
   ctx.fillText(r.nome, LARGURA / 2, 110);
-  ctx.fillStyle = "#e6cfa3"; ctx.font = "bold 20px sans-serif";
-  ctx.fillText(`Rodada ${Math.min(qteSessao.rodada + 1, qteSessao.totalRodadas)} / ${qteSessao.totalRodadas} · ${RARIDADES[r.raridade].nome}`, LARGURA / 2, 158);
+  ctx.fillStyle = qteSessao.quebraDimensional ? "#ff5c6c" : "#e6cfa3"; ctx.font = "bold 20px sans-serif";
+  ctx.fillText(
+    `Rodada ${Math.min(qteSessao.rodada + 1, qteSessao.totalRodadas)} / ${qteSessao.totalRodadas} · ${RARIDADES[r.raridade].nome}${qteSessao.quebraDimensional ? " · QUEBRA!" : ""}`,
+    LARGURA / 2, 158
+  );
 
   // Ícone central do item sendo criado
   const qualVis = qteResultado ? qteResultado.qualidade.id : "meia_boca";
@@ -4022,11 +4310,121 @@ function carregar(nome, caminho) {
   });
 }
 
+// ===== CRIAÇÃO DA PERSONAGEM & INTRO QUEBRA DIMENSIONAL =====
+const elCriacao = document.getElementById("char-creation-overlay");
+const elNomeInput = document.getElementById("char-name-input");
+const elCriacaoErro = document.getElementById("char-creation-error");
+const elStartBtn = document.getElementById("char-start-btn");
+const elArmaCards = Array.from(document.querySelectorAll(".arma-card"));
+const elQuebra = document.getElementById("quebra-intro-overlay");
+const elQuebraCont = document.getElementById("quebra-countdown");
+const elQuebraSofra = document.getElementById("quebra-sofra");
+
+let armaCriacaoSel = null;
+
+function atualizarSelecaoArmaUI() {
+  for (const btn of elArmaCards) {
+    btn.classList.toggle("selecionada", btn.dataset.weapon === armaCriacaoSel);
+  }
+}
+
+for (const btn of elArmaCards) {
+  btn.addEventListener("click", () => {
+    armaCriacaoSel = btn.dataset.weapon;
+    elCriacaoErro.textContent = "";
+    tocarSom("clique");
+    atualizarSelecaoArmaUI();
+  });
+}
+
+function abrirCriacaoPersonagem() {
+  armaCriacaoSel = progresso.armaInicial || null;
+  elNomeInput.value = progresso.nomePersonagem || "";
+  elCriacaoErro.textContent = "";
+  atualizarSelecaoArmaUI();
+  elCriacao.classList.remove("oculto");
+  setTimeout(() => elNomeInput.focus(), 60);
+}
+
+function iniciarSequenciaQuebraDimensional(aoFinalizar) {
+  quebraIntroAtiva = true;
+  let passo = 5;
+  elQuebraSofra.classList.remove("ativo");
+  elQuebraCont.style.display = "block";
+  elQuebraCont.textContent = String(passo);
+  elQuebra.classList.add("tremor");
+  elQuebra.classList.remove("oculto");
+  tocarSom("boss");
+
+  const timer = setInterval(() => {
+    passo -= 1;
+    if (passo >= 1) {
+      elQuebraCont.textContent = String(passo);
+      tocarSom("dano");
+    } else {
+      clearInterval(timer);
+      elQuebraCont.style.display = "none";
+      elQuebraSofra.classList.add("ativo");
+      tocarSom("boss");
+      setTimeout(() => {
+        elQuebra.classList.remove("tremor");
+        elQuebra.classList.add("oculto");
+        quebraIntroAtiva = false;
+        if (aoFinalizar) aoFinalizar();
+      }, 1900);
+    }
+  }, 1000);
+}
+
+function confirmarCriacao() {
+  const nomeLimpo = elNomeInput.value.trim().slice(0, 32);
+  if (!nomeLimpo) {
+    elCriacaoErro.textContent = "Digite um nome para a personagem!";
+    tocarSom("erro");
+    return;
+  }
+  if (armaCriacaoSel !== "sword" && armaCriacaoSel !== "staff") {
+    elCriacaoErro.textContent = "Escolha Espada ou Cajado como arma inicial!";
+    tocarSom("erro");
+    return;
+  }
+
+  progresso.nomePersonagem = nomeLimpo;
+  progresso.armaInicial = armaCriacaoSel;
+  progresso.quebraDimensional = ehNomeQuebraDimensional(nomeLimpo);
+  progresso.criacaoConcluida = true;
+  if (!progresso.equipado.arma) {
+    concederArmaInicial(armaCriacaoSel, true);
+  }
+  heroiHP = calcularStatusHeroi().hpMax;
+  salvarProgresso(progresso);
+  elCriacao.classList.add("oculto");
+
+  if (progresso.quebraDimensional) {
+    iniciarSequenciaQuebraDimensional(() => {
+      mostrarAvisoVila("QUEBRA DIMENSIONAL ATIVA: 10× mais fraca, 10× mais lenta, Rank-Up extremo!");
+    });
+  } else {
+    tocarSom("conquista");
+    mostrarAvisoVila(`Bem-vinda, ${progresso.nomePersonagem}! Use os botões TP para viajar na Vila.`);
+  }
+}
+
+elStartBtn.addEventListener("click", confirmarCriacao);
+elNomeInput.addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); confirmarCriacao(); }
+});
+
 redimensionar();
 aviso("Carregando...");
 Promise.all(Object.entries(ARQUIVOS).map(([n, c]) => carregar(n, c)))
   .then(() => {
     precarregarSpritesFloresta();
+    if (!progresso.criacaoConcluida) {
+      abrirCriacaoPersonagem();
+    } else if (progresso.quebraDimensional) {
+      heroiHP = calcularStatusHeroi().hpMax;
+    }
     requestAnimationFrame(agora => { anterior = agora; requestAnimationFrame(loop); });
   })
   .catch(caminho => aviso("Não encontrei: " + caminho));

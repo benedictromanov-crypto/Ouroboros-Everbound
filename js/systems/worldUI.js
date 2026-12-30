@@ -5,7 +5,7 @@ import {
   maestriaInimigo, ENCANTAMENTO_POR_ID
 } from "../data/worldData.js";
 import {
-  RANKS, obterRankPorIndex, checarRequisitosRankUp, NOMES_ARMA_VISUAL
+  RANKS, obterRankPorIndex, checarRequisitosRankUp, obterBuffsRank, NOMES_ARMA_VISUAL
 } from "../data/rankSystem.js";
 
 export const ABAS_BAU = [
@@ -43,15 +43,18 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
     const info = checarRequisitosRankUp(progresso);
     const atual = info.atual;
     const prox = info.prox;
+    const qd = Boolean(progresso.quebraDimensional);
+    const bAtual = obterBuffsRank(atual, qd);
+    const bProx = prox ? obterBuffsRank(prox, qd) : null;
     const armaSub = obterArmaSubtipoEquipada ? obterArmaSubtipoEquipada() : null;
 
     // Painel principal do Rank Atual
-    caixa(66, 230, 588, 224, 16, "#2c1b29", atual.cor, 4);
+    caixa(66, 230, 588, 224, 16, qd ? "#2c0d14" : "#2c1b29", qd ? "#ff3b4e" : atual.cor, 4);
 
     // Prévia da Heroína com roupa do Rank + Arma equipada
     ctx.save();
     ctx.beginPath(); ctx.roundRect(80, 244, 134, 196, 12);
-    ctx.fillStyle = "#462f3b"; ctx.fill();
+    ctx.fillStyle = qd ? "#3b141a" : "#462f3b"; ctx.fill();
     ctx.lineWidth = 3; ctx.strokeStyle = atual.cor; ctx.stroke();
     ctx.clip();
     if (desenharHeroiPreview) {
@@ -64,19 +67,19 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
     }
     ctx.textAlign = "left";
     ctx.fillStyle = atual.cor; ctx.font = "900 22px sans-serif";
-    ctx.fillText(`RANK ${atual.label}`, 296, 264);
+    ctx.fillText(`RANK ${atual.label}${qd ? " · QUEBRA" : ""}`, 296, 264);
     ctx.fillStyle = "#e6cfa3"; ctx.font = "bold 12px sans-serif";
     ctx.fillText(`Prestígios: ${progresso.prestigiosTotais || 0} · Arma: ${armaSub ? (NOMES_ARMA_VISUAL[armaSub] || armaSub) : "Mãos Livres"}`, 296, 287);
 
-    // Comparativo de Buffs (Base do Tier + Sub-rank)
-    ctx.fillStyle = "#f6e6c4"; ctx.font = "bold 12px sans-serif";
+    // Comparativo de Buffs (Base do Tier + Sub-rank, amplificado na Quebra Dimensional)
+    ctx.fillStyle = qd ? "#ff99a8" : "#f6e6c4"; ctx.font = "bold 12px sans-serif";
     ctx.fillText(
-      `HP/ATQ ×${atual.atkMult.toFixed(2)}${prox ? ` → ×${prox.atkMult.toFixed(2)}` : " (MÁX)"}  ·  DEF ×${atual.defMult.toFixed(2)}${prox ? ` → ×${prox.defMult.toFixed(2)}` : ""}`,
+      `HP/ATQ ×${bAtual.atkMult.toFixed(2)}${bProx ? ` → ×${bProx.atkMult.toFixed(2)}` : " (MÁX)"}  ·  DEF ×${bAtual.defMult.toFixed(2)}${bProx ? ` → ×${bProx.defMult.toFixed(2)}` : ""}`,
       228, 314
     );
     ctx.fillStyle = "#a6f08c";
     ctx.fillText(
-      `XP ×${atual.xpMult.toFixed(2)}  ·  Ouro ×${atual.ouroMult.toFixed(2)}  ·  Hab ×${atual.habMult.toFixed(2)}  ·  +${Math.round(atual.critAdd * 100)}% CRIT`,
+      `XP ×${bAtual.xpMult.toFixed(2)}  ·  Ouro ×${bAtual.ouroMult.toFixed(2)}  ·  Hab ×${bAtual.habMult.toFixed(2)}  ·  +${Math.round(bAtual.critAdd * 100)}% CRIT`,
       228, 334
     );
 
@@ -110,8 +113,13 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
     }
 
     // Cabeçalho da Tabela F- até EX
-    ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 14px sans-serif";
-    ctx.fillText("Escada de Ranks (F- → EX) · base por Tier + bônus pequeno em - / / +:", 68, 476);
+    ctx.textAlign = "left"; ctx.fillStyle = qd ? "#a31524" : "#41220f"; ctx.font = "bold 14px sans-serif";
+    ctx.fillText(
+      qd
+        ? "Escada de Ranks QUEBRA DIMENSIONAL (buffs massivos por Rank!):"
+        : "Escada de Ranks (F- → EX) · base por Tier + bônus pequeno em - / / +:",
+      68, 476
+    );
 
     ctx.save(); ctx.beginPath(); ctx.rect(56, 488, 608, 198); ctx.clip();
     RANKS.forEach((r, i) => {
@@ -119,12 +127,13 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
       if (y + 38 < 488 || y > 690) return;
       const atualEh = r.index === atual.index;
       const passou = r.index < atual.index;
+      const bR = obterBuffsRank(r, qd);
       caixa(66, y, 588, 38, 10, atualEh ? "#3b234d" : (passou ? "#d4edc2" : "#e3c58e"), atualEh ? "#f2c14e" : r.cor, atualEh ? 3 : 2);
       ctx.textAlign = "left";
       ctx.fillStyle = atualEh ? r.cor : "#41220f"; ctx.font = "bold 14px sans-serif";
       ctx.fillText(`${passou ? "✓ " : (atualEh ? "▶ " : "")}${r.label}`, 82, y + 19);
       ctx.fillStyle = atualEh ? "#f6e6c4" : "#5e493b"; ctx.font = "bold 11px sans-serif";
-      ctx.fillText(`HP/ATQ ×${r.atkMult.toFixed(2)}  DEF ×${r.defMult.toFixed(2)}  XP ×${r.xpMult.toFixed(2)}  Ouro ×${r.ouroMult.toFixed(2)}`, 164, y + 19);
+      ctx.fillText(`HP/ATQ ×${bR.atkMult.toFixed(2)}  DEF ×${bR.defMult.toFixed(2)}  XP ×${bR.xpMult.toFixed(2)}  Ouro ×${bR.ouroMult.toFixed(2)}`, 164, y + 19);
       ctx.textAlign = "right";
       ctx.fillStyle = atualEh ? "#f2c14e" : (passou ? "#2d6a22" : "#6e4726");
       ctx.fillText(atualEh ? "ATUAL" : (passou ? "LIBERADO" : `Nv.${r.reqNivel}`), 638, y + 19);

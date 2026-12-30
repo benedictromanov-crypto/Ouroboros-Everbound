@@ -114,7 +114,7 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
           desc: `+${v.toFixed(2).replace(".", ",")}s de invulnerabilidade após levar dano.`
         };
       }
-      const vel = +(1.6 * mult).toFixed(1);
+      const vel = +(8.0 * mult).toFixed(1);
       return {
         nome: `Passo do Tempo`,
         efeito: { velAdd: vel },
@@ -350,7 +350,7 @@ export function gerarArvoreOuroboros() {
       anelAnterior.push({ no, ang });
     } else {
       const portais = {
-        tempo:      { nome: "Reflexo Temporal",  efeito: { invulnAdd: 0.25, bonusEssencia: 0.08, bonusXp: 0.08 }, desc: "+0,25s invulnerável após dano, +8% Essência e +8% XP por abate." },
+        tempo:      { nome: "Reflexo Temporal",  efeito: { invulnAdd: 0.25, velAdd: 30, bonusEssencia: 0.08, bonusXp: 0.08 }, desc: "+30 velocidade de movimento, +0,25s invulnerável, +8% Essência e +8% XP." },
         forja:      { nome: "Mãos na Bigorna",   efeito: { qteZonaForja: 0.08, bonusCraftForja: 0.05 }, desc: "Forja: +8% zona perfeita e +5% nos status forjados." },
         combate:    { nome: "Punho Teimoso",     efeito: { atkBase: 1.2 }, desc: "+1,2 de ATQ base. Caminho para Corte Duplo [1]." },
         corpo:      { nome: "Casca Frágil",      efeito: { hpBase: 3.5 }, desc: "+3,5 de HP máximo base. Caminho para Escudo de Luz [3]." },
@@ -382,6 +382,13 @@ export function gerarArvoreOuroboros() {
   let colocouEscudo = false;
   let colocouBola = false;
   let colocouRouboHab = false;
+  let colocouPassoVeloz = false;
+  let colocouImpulsoTemp = false;
+  let colocouArmaSword = false;
+  let colocouArmaStaff = false;
+  let colocouArmaDagger = false;
+  let colocouArmaBow = false;
+  let colocouArmaAxe = false;
 
   while (nos.length < TOTAL_NOS_ALVO) {
     const raio = r1 + (anel - 1) * espacoRadial;
@@ -432,7 +439,7 @@ export function gerarArvoreOuroboros() {
       let reqRamosDistintos = 0;
       let reqForaAbsorcao = 0;
 
-      // Marcos fixos de Habilidades Ativas do Jogador e o 10º Upgrade no canto (Anel 10, Absorção)
+      // Marcos fixos de Habilidades Ativas, Velocidade, Craft de Armas e o 10º Upgrade
       if (!colocouCorte && anel === 2 && ramo === "combate") {
         colocouCorte = true;
         id = "skill_corte_duplo";
@@ -442,6 +449,36 @@ export function gerarArvoreOuroboros() {
           nome: "Corte Duplo [1]",
           efeito: { liberaSkillCorte: true, atkBase: 0.45 },
           desc: "Habilidade Ativa [1]: desbloqueia Corte Duplo (2 golpes velozes de 1,8× ATQ). +0,45 ATQ base."
+        };
+      } else if (!colocouPassoVeloz && anel === 2 && ramo === "tempo") {
+        colocouPassoVeloz = true;
+        id = "skill_passo_veloz";
+        tier = "maravilha";
+        custo = 1;
+        info = {
+          nome: "Passos do Vento",
+          efeito: { velAdd: 65 },
+          desc: "Velocidade de Movimento +65. Essencial para vencer a lentidão inicial!"
+        };
+      } else if (!colocouArmaSword && anel === 2 && ramo === "forja") {
+        colocouArmaSword = true;
+        id = "forja_espadas";
+        tier = "maravilha";
+        custo = 2;
+        info = {
+          nome: "Forja de Espadas",
+          efeito: { liberaArmaSword: true, atkBase: 1.0 },
+          desc: "Libera o craft de todas as Espadas na Forja do Ferreiro. +1,0 ATQ base."
+        };
+      } else if (!colocouArmaStaff && anel === 2 && ramo === "alquimia") {
+        colocouArmaStaff = true;
+        id = "arte_cajados";
+        tier = "maravilha";
+        custo = 2;
+        info = {
+          nome: "Rito dos Cajados",
+          efeito: { liberaArmaStaff: true, atkBase: 0.8, potenciaPocao: 0.05 },
+          desc: "Libera o craft de todos os Cajados na Carpintaria. +0,8 ATQ base e +5% potência em poções."
         };
       } else if (!colocouEscudo && anel === 3 && ramo === "corpo") {
         colocouEscudo = true;
@@ -462,6 +499,46 @@ export function gerarArvoreOuroboros() {
           nome: "Bola de Energia [2]",
           efeito: { liberaSkillBola: true, atkBase: 0.35, potenciaPocao: 0.06 },
           desc: "Habilidade Ativa [2]: desbloqueia Bola de Energia (orbe perfurante de 2,6× ATQ). +0,35 ATQ e +6% poções."
+        };
+      } else if (!colocouArmaDagger && anel === 3 && ramo === "forja") {
+        colocouArmaDagger = true;
+        id = "forja_adagas";
+        tier = "maravilha";
+        custo = 2;
+        info = {
+          nome: "Lâminas Ocultas (Adagas)",
+          efeito: { liberaArmaDagger: true, critChance: 0.03 },
+          desc: "Libera o craft de Adagas na Forja do Ferreiro. +3% de chance de acerto crítico."
+        };
+      } else if (!colocouArmaBow && anel === 3 && ramo === "marcenaria") {
+        colocouArmaBow = true;
+        id = "arte_arcos";
+        tier = "maravilha";
+        custo = 2;
+        info = {
+          nome: "Arte dos Arcos",
+          efeito: { liberaArmaBow: true, critChance: 0.03 },
+          desc: "Libera o craft de Arcos na Bancada de Marcenaria. +3% de chance de acerto crítico."
+        };
+      } else if (!colocouImpulsoTemp && anel === 4 && ramo === "tempo") {
+        colocouImpulsoTemp = true;
+        id = "skill_impulso_temporal";
+        tier = "maravilha";
+        custo = 2;
+        info = {
+          nome: "Aceleração Temporal",
+          efeito: { velAdd: 120, bonusXp: 0.08 },
+          desc: "Movimento acelerado: +120 de velocidade de movimento e +8% XP por abate."
+        };
+      } else if (!colocouArmaAxe && anel === 4 && ramo === "combate") {
+        colocouArmaAxe = true;
+        id = "forja_machados";
+        tier = "maravilha";
+        custo = 3;
+        info = {
+          nome: "Maestria em Machados",
+          efeito: { liberaArmaAxe: true, atkBase: 1.8 },
+          desc: "Libera o craft de Machados na Forja do Ferreiro. +1,8 ATQ base."
         };
       } else if (!colocouRouboHab && anel === 10 && i === 0) {
         colocouRouboHab = true;
@@ -595,6 +672,11 @@ export function calcularEfeitosArvore(arvore, idsDesbloqueados) {
     liberaSkillCorte: false,
     liberaSkillBola: false,
     liberaSkillEscudo: false,
+    liberaArmaSword: false,
+    liberaArmaStaff: false,
+    liberaArmaDagger: false,
+    liberaArmaAxe: false,
+    liberaArmaBow: false,
     rouboSomaPct: 0,
     rouboMult: 1,
     rouboHabAdd: 0,
@@ -640,6 +722,11 @@ export function calcularEfeitosArvore(arvore, idsDesbloqueados) {
     if (e.liberaSkillCorte) eff.liberaSkillCorte = true;
     if (e.liberaSkillBola) eff.liberaSkillBola = true;
     if (e.liberaSkillEscudo) eff.liberaSkillEscudo = true;
+    if (e.liberaArmaSword) eff.liberaArmaSword = true;
+    if (e.liberaArmaStaff) eff.liberaArmaStaff = true;
+    if (e.liberaArmaDagger) eff.liberaArmaDagger = true;
+    if (e.liberaArmaAxe) eff.liberaArmaAxe = true;
+    if (e.liberaArmaBow) eff.liberaArmaBow = true;
     if (e.rouboSomaPct) eff.rouboSomaPct += e.rouboSomaPct;
     if (e.rouboMult) eff.rouboMult *= e.rouboMult;
     if (e.rouboHabAdd) eff.rouboHabAdd += e.rouboHabAdd;

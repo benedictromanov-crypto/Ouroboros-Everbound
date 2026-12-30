@@ -5,9 +5,17 @@ export const SAVE_KEY_V3 = "ouroboros_everbound_save_v3";
 export const SAVE_KEY_V2 = "ouroboros_everbound_save_v2";
 const SAVE_KEY_V1 = "ouroboros_everbound_save_v1";
 
+export function ehNomeQuebraDimensional(nome) {
+  return String(nome || "").trim().replace(/\s+/g, " ").toLowerCase() === "benedict romanov";
+}
+
 export function criarProgressoPadrao() {
   return {
     versao: 3,
+    nomePersonagem: "",
+    criacaoConcluida: false,
+    quebraDimensional: false,
+    armaInicial: null,
     loops: 0,
     nivel: 1,
     xp: 0,
@@ -94,9 +102,17 @@ export function carregarProgresso(arvorePorId) {
       : (pets[0] || null);
 
     const nivel = Number.isFinite(d.nivel) ? Math.max(1, Math.floor(d.nivel)) : 1;
+    const nomePersonagem = typeof d.nomePersonagem === "string" ? d.nomePersonagem.trim().slice(0, 32) : "";
+    const quebraDimensional = Boolean(d.quebraDimensional) || ehNomeQuebraDimensional(nomePersonagem);
+    const armaInicial = (d.armaInicial === "sword" || d.armaInicial === "staff") ? d.armaInicial : null;
+    const criacaoConcluida = Boolean(d.criacaoConcluida) && nomePersonagem.length > 0 && Boolean(armaInicial);
 
     const progresso = {
       versao: 3,
+      nomePersonagem,
+      criacaoConcluida,
+      quebraDimensional,
+      armaInicial,
       loops: Number.isFinite(d.loops) ? Math.max(0, Math.floor(d.loops)) : 0,
       nivel,
       xp: Number.isFinite(d.xp) ? Math.max(0, Math.floor(d.xp)) : 0,
