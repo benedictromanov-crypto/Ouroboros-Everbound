@@ -30,7 +30,7 @@ Este documento lista **exatamente** tudo o que já está ativo no jogo e tudo o 
 | Tiro / Ranged | `assets/characters/player/attacks/ranged/player_shoot.png` | **Já na pasta** (falta ligar ao ataque) |
 | Animações de Skill | `assets/characters/player/skills/animations/` | Animações ativas da personagem |
 | Efeitos de Skill | `assets/characters/player/skills/effects/` | VFX (slashes, auras, explosão temporal) |
-| Ícones de Skill | `assets/characters/player/skills/icons/` | Ícones de habilidades equipáveis |
+| Ícones de Skill | `assets/characters/player/skills/icons/` | **3 já na pasta:** `skill_corte_duplo.png`, `skill_bola_energia.png`, `skill_escudo_luz.png` |
 
 ---
 
@@ -174,15 +174,15 @@ Exemplo para a `espada_cobre`:
 | `forest_wolf` | Lobo da Floresta | Floresta T3 | Inativo | `650 / 54 / 22 / 230` | `cacador` | Couro (65%), Presa (25%) | `assets/enemies/forest/forest_wolf/{idle,walk,attack}.png` |
 | `treant_sapling` | Broto de Treant | Floresta T3 | Inativo | `980 / 68 / 42 / 78` | `guardiao` | Madeira-Ferro (65%), Resina (45%), Âmbar (28%), Casca (20%), Núcleo Treant (14%), Néctar (12%) | `assets/enemies/forest/treant_sapling/{idle,walk,attack}.png` |
 | `goblin_shaman` | Xamã Goblin | Floresta T3 | Inativo | `760 / 82 / 24 / 118` | `distancia_magia` | Poeira (55%), Flor Lunar (35%), Cristal (22%), Seiva Anciã (6%) | `assets/enemies/forest/goblin_shaman/{idle,walk,attack}.png` |
-| `cave_bat` | Morcego da Caverna | *Área futura* T4 | Inativo | `1200 / 110 / 36 / 245` | `voador` | Presa (55%), Carvão (38%), Pena (20%) | `assets/enemies/cave/cave_bat/{idle,fly,attack}.png` |
-| `stone_golem` | Golem de Pedra | *Área futura* T4 | Inativo | `2600 / 155 / 96 / 68` | `colosso` | Ferro (80%), Estanho (45%), Cristal (25%) | `assets/enemies/cave/stone_golem/{idle,walk,attack}.png` |
-| `shadow_knight` | Cavaleiro das Sombras | *Área futura* T5 | Inativo | `4500 / 240 / 135 / 162` | `duelista` | Ferro (65%), Âmbar (32%) | `assets/enemies/ruins/shadow_knight/{idle,walk,attack}.png` |
-| `ouroboros_warden` | **Guardião Ouroboros (Boss)** | *Área futura* T6 | Inativo | `15000 / 520 / 260 / 145` | `chefe_loop` | Seiva Anciã (100%), Coração da Floresta (55%), Âmbar (100%) | `assets/characters/bosses/ouroboros_warden/{idle,attack,special}.png` |
+| `cave_bat` | Morcego da Caverna | *Área futura* T4 | Inativo (2/3 PNGs) | `1200 / 110 / 36 / 245` | `voador` | Presa (55%), Carvão (38%), Pena (20%) | `assets/enemies/cave/cave_bat/` — **salvos:** `fly.png`, `attack.png` (falta `idle.png`) |
+| `stone_golem` | Golem de Pedra | *Área futura* T4 | Inativo (3 PNGs) | `2600 / 155 / 96 / 68` | `colosso` | Ferro (80%), Estanho (45%), Cristal (25%) | `assets/enemies/cave/stone_golem/` — **salvos:** `idle.png`, `attack.png`, `special.png` (falta `walk.png`) |
+| `shadow_knight` | Cavaleiro das Sombras | *Área futura* T5 | Inativo (3 PNGs) | `4500 / 240 / 135 / 162` | `duelista` | Ferro (65%), Âmbar (32%) | `assets/enemies/ruins/shadow_knight/` — **salvos:** `idle.png`, `attack.png`, `special.png` (falta `walk.png`) |
+| `ouroboros_warden` | **Guardião Ouroboros (Boss)** | *Área futura* T6 | **Sprites 3/3 prontos** | `15000 / 520 / 260 / 145` | `chefe_loop` | Seiva Anciã (100%), Coração da Floresta (55%), Âmbar (100%) | `assets/characters/bosses/ouroboros_warden/` — **salvos:** `idle.png`, `attack.png`, `special.png` |
 
 ---
 
 ## 6. UI Opcional (Craft e QTE)
 
-Pastas já criadas para quando quiser substituir o visual desenhado via Canvas:
-- `assets/ui/crafting/` — Molduras, ícones de bancada (`forge_icon.png`, `carpentry_icon.png`, `alchemy_icon.png`), selos de qualidade (`horrivel`, `meia_boca`, `perfeito`).
-- `assets/ui/qte/` — Barra térmica, anel de corte, cursor metálico, partículas de faísca.
+Pastas já criadas para substituir o visual desenhado via Canvas:
+- `assets/ui/crafting/` — **3 já na pasta:** `icone_ferreiro.png`, `icone_carpintaria.png`, `icone_alquimia.png` (opcionais restantes: molduras e selos de qualidade `horrivel`, `meia_boca`, `perfeito`).
+- `assets/ui/qte/` — **3 já na pasta:** `qte_anel_alvo.png`, `qte_zona_perfeita.png`, `qte_marcador_tempo.png`.
