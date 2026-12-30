@@ -1,12 +1,23 @@
-// ===== CATÁLOGO DE INIMIGOS (12 INIMIGOS) =====
+// ===== CATÁLOGO DE INIMIGOS (12 INIMIGOS) & DIFICULDADES =====
 // Todos os 8 inimigos da Floresta (Área 1) estão ativos com seus sprites reais.
 // Inimigos de Caverna/Ruínas e o Boss ficam prontos com ativo: false até futuras áreas.
+
+export const DIFICULDADES = [
+  { id: 0, nome: "Normal",    reqAbates: 0,  multStats: 1.0,  multPontos: 1.0, multRouboHab: 1.0,  cor: "#6ec94b" },
+  { id: 1, nome: "Difícil",   reqAbates: 8,  multStats: 1.85, multPontos: 1.9, multRouboHab: 2.2,  cor: "#e8a838" },
+  { id: 2, nome: "Pesadelo",  reqAbates: 25, multStats: 3.4,  multPontos: 3.5, multRouboHab: 5.0,  cor: "#f06846" },
+  { id: 3, nome: "Ouroboros", reqAbates: 60, multStats: 6.2,  multPontos: 6.5, multRouboHab: 12.0, cor: "#d182e0" }
+];
 
 export const INIMIGOS_DATA = {
   slime_green: {
     id: "slime_green", nome: "Slime Verde", regiao: "floresta", tier: 1, ativo: true,
     hp: 100, atk: 12, def: 4, vel: 128,
     ia: "salto",
+    habilidade: {
+      id: "salto_acido", nome: "Salto Ácido", cd: 4.5, cor: "#7be856",
+      desc: "Salta e esmaga o chão causando 2,2× ATQ em área."
+    },
     sprites: {
       idle:   "assets/enemies/forest/slime_green/green_forest_slime_idle.png",
       squish: "assets/enemies/forest/slime_green/green_forest_slime_squish.png",
@@ -20,6 +31,10 @@ export const INIMIGOS_DATA = {
   horned_rabbit: {
     id: "horned_rabbit", nome: "Coelho Chifrudo", regiao: "floresta", tier: 1, ativo: true,
     hp: 160, atk: 18, def: 6, vel: 195, ia: "investida_rapida",
+    habilidade: {
+      id: "investida_perfurante", nome: "Investida Perfurante", cd: 4.0, cor: "#ffd166",
+      desc: "Avanço veloz causando 2,4× ATQ com +30% de crítico."
+    },
     sprites: {
       idle:   "assets/enemies/forest/horned_rabbit/idle.png",
       walk:   "assets/enemies/forest/horned_rabbit/walk.png",
@@ -33,6 +48,10 @@ export const INIMIGOS_DATA = {
   mushroom_walker: {
     id: "mushroom_walker", nome: "Cogumelo Andarilho", regiao: "floresta", tier: 2, ativo: true,
     hp: 260, atk: 24, def: 12, vel: 92, ia: "nuvem_esporo",
+    habilidade: {
+      id: "nuvem_esporos", nome: "Nuvem de Esporos", cd: 6.0, cor: "#e85d75",
+      desc: "Espalha esporos (2,6× ATQ em área) e cura 8% HP máx."
+    },
     sprites: {
       idle:   "assets/enemies/forest/mushroom_walker/idle.png",
       walk:   "assets/enemies/forest/mushroom_walker/walk.png",
@@ -48,6 +67,10 @@ export const INIMIGOS_DATA = {
   forest_beetle: {
     id: "forest_beetle", nome: "Besouro da Floresta", regiao: "floresta", tier: 2, ativo: true,
     hp: 340, atk: 29, def: 22, vel: 108, ia: "tanque",
+    habilidade: {
+      id: "carapaca_espinhos", nome: "Carapaça Férrea", cd: 7.0, cor: "#4dc9a8",
+      desc: "Impacto de 2,0× ATQ e reduz dano sofrido pela metade por 4s."
+    },
     sprites: {
       idle:   "assets/enemies/forest/forest_beetle/idle.png",
       walk:   "assets/enemies/forest/forest_beetle/walk.png",
@@ -61,6 +84,10 @@ export const INIMIGOS_DATA = {
   goblin_scout: {
     id: "goblin_scout", nome: "Goblin Batedor", regiao: "floresta", tier: 2, ativo: true,
     hp: 420, atk: 38, def: 16, vel: 168, ia: "escaramuca",
+    habilidade: {
+      id: "chuva_adagas", nome: "Chuva de Adagas", cd: 4.5, cor: "#cfd8e3",
+      desc: "Dispara 3 adagas em sequência de 1,2× ATQ cada."
+    },
     sprites: {
       idle:   "assets/enemies/forest/goblin_scout/idle.png",
       walk:   "assets/enemies/forest/goblin_scout/walk.png",
@@ -76,6 +103,10 @@ export const INIMIGOS_DATA = {
   forest_wolf: {
     id: "forest_wolf", nome: "Lobo da Floresta", regiao: "floresta", tier: 3, ativo: true,
     hp: 650, atk: 54, def: 22, vel: 230, ia: "cacador",
+    habilidade: {
+      id: "mordida_sombria", nome: "Mordida Sombria", cd: 5.5, cor: "#b983ff",
+      desc: "Bote feroz de 2,9× ATQ que drena 10% do HP máx ao acertar."
+    },
     sprites: {
       idle:   "assets/enemies/forest/forest_wolf/idle.png",
       walk:   "assets/enemies/forest/forest_wolf/walk.png",
@@ -89,6 +120,10 @@ export const INIMIGOS_DATA = {
   treant_sapling: {
     id: "treant_sapling", nome: "Broto de Treant", regiao: "floresta", tier: 3, ativo: true,
     hp: 980, atk: 68, def: 42, vel: 78, ia: "guardiao",
+    habilidade: {
+      id: "raizes_ancestrais", nome: "Raízes Ancestrais", cd: 7.5, cor: "#82e06e",
+      desc: "Onda telúrica (3,4× ATQ em grande área) + cura 14% HP máx."
+    },
     sprites: {
       idle:   "assets/enemies/forest/treant_sapling/idle.png",
       walk:   "assets/enemies/forest/treant_sapling/walk.png",
@@ -106,6 +141,10 @@ export const INIMIGOS_DATA = {
   goblin_shaman: {
     id: "goblin_shaman", nome: "Xamã Goblin", regiao: "floresta", tier: 3, ativo: true,
     hp: 760, atk: 82, def: 24, vel: 118, ia: "distancia_magia",
+    habilidade: {
+      id: "descarga_xamanica", nome: "Descarga Xamânica", cd: 6.5, cor: "#4ef59e",
+      desc: "Lança esfera esmeralda explosiva de 3,3× ATQ."
+    },
     sprites: {
       idle:   "assets/enemies/forest/goblin_shaman/idle.png",
       walk:   "assets/enemies/forest/goblin_shaman/walk.png",
@@ -121,6 +160,7 @@ export const INIMIGOS_DATA = {
   cave_bat: {
     id: "cave_bat", nome: "Morcego da Caverna", regiao: "caverna", tier: 4, ativo: false,
     hp: 1200, atk: 110, def: 36, vel: 245, ia: "voador",
+    habilidade: { id: "grito_sonico", nome: "Grito Sônico", cd: 5.0, cor: "#a28cff", desc: "Onda sônica perfurante (3,5× ATQ)." },
     sprites: {
       idle:   "assets/enemies/cave/cave_bat/idle.png",
       walk:   "assets/enemies/cave/cave_bat/fly.png",
@@ -135,6 +175,7 @@ export const INIMIGOS_DATA = {
   stone_golem: {
     id: "stone_golem", nome: "Golem de Pedra", regiao: "caverna", tier: 4, ativo: false,
     hp: 2600, atk: 155, def: 96, vel: 68, ia: "colosso",
+    habilidade: { id: "terremoto", nome: "Terremoto Colossal", cd: 8.0, cor: "#c99b66", desc: "Abalo sísmico (4,2× ATQ em área)." },
     sprites: {
       idle:   "assets/enemies/cave/stone_golem/idle.png",
       walk:   "assets/enemies/cave/stone_golem/walk.png",
@@ -149,6 +190,7 @@ export const INIMIGOS_DATA = {
   shadow_knight: {
     id: "shadow_knight", nome: "Cavaleiro das Sombras", regiao: "ruinas", tier: 5, ativo: false,
     hp: 4500, atk: 240, def: 135, vel: 162, ia: "duelista",
+    habilidade: { id: "corte_abisso", nome: "Corte do Abismo", cd: 6.0, cor: "#b84eff", desc: "Lâmina sombria de 4,8× ATQ." },
     sprites: {
       idle:   "assets/enemies/ruins/shadow_knight/idle.png",
       walk:   "assets/enemies/ruins/shadow_knight/walk.png",
@@ -162,6 +204,7 @@ export const INIMIGOS_DATA = {
   ouroboros_warden: {
     id: "ouroboros_warden", nome: "Guardião Ouroboros", regiao: "ruinas", tier: 6, boss: true, ativo: false,
     hp: 15000, atk: 520, def: 260, vel: 145, ia: "chefe_loop",
+    habilidade: { id: "colapso_ouroboros", nome: "Colapso Ouroboros", cd: 9.0, cor: "#f2c14e", desc: "Explosão temporal (6,5× ATQ em grande área)." },
     sprites: {
       idle:   "assets/characters/bosses/ouroboros_warden/idle.png",
       attack: "assets/characters/bosses/ouroboros_warden/attack.png",
@@ -176,3 +219,8 @@ export const INIMIGOS_DATA = {
 };
 
 export const LISTA_INIMIGOS = Object.values(INIMIGOS_DATA);
+
+export const HABILIDADES_MONSTROS = Object.values(INIMIGOS_DATA).reduce((acc, e) => {
+  if (e.habilidade) acc[e.habilidade.id] = { ...e.habilidade, origemId: e.id, origemNome: e.nome };
+  return acc;
+}, {});

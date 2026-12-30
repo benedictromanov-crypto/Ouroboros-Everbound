@@ -47,17 +47,48 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
 
   switch (ramo) {
     case "absorcao": {
-      if (maravilha) return {
-        nome: `Sifão Ouroboros ${anel}`,
-        efeito: { rouboMult: 1 + 0.08 * mult },
-        desc: `Multiplica o Roubo de Status em +${(8 * mult).toFixed(0)}% para todas as mortes futuras.`
-      };
-      if (grande) return {
-        nome: `Fome Profunda ${anel}`,
-        efeito: { ecoInimigoBonus: 0.04 },
-        desc: "Quando morrer para um tipo de inimigo já enfrentado, rouba +4% extra."
-      };
+      if (maravilha) {
+        if (anel >= 11) {
+          return {
+            nome: `Sifão Ouroboros ${anel}`,
+            efeito: {
+              rouboMult: +(1 + 0.08 * mult).toFixed(3),
+              rouboHabMult: +(1 + 0.14 * mult).toFixed(3),
+              danoSkillMonstro: 0.14
+            },
+            desc: `Multiplica Roubo de Status (+${(8 * mult).toFixed(0)}%), chance de Roubar Habilidade (+${(14 * mult).toFixed(0)}%) e +14% dano de habilidades roubadas.`
+          };
+        }
+        return {
+          nome: `Sifão Ouroboros ${anel}`,
+          efeito: { rouboMult: +(1 + 0.08 * mult).toFixed(3), bonusEssencia: 0.12 },
+          desc: `Multiplica o Roubo de Status em +${(8 * mult).toFixed(0)}% e concede +12% Essência por abate.`
+        };
+      }
+      if (grande) {
+        if (anel >= 11 && rng() < 0.65) {
+          const add = +(0.0000018 * Math.min(3.0, escalaAnel * 0.7)).toFixed(7);
+          return {
+            nome: `Mimetismo Sombrio ${anel}`,
+            efeito: { rouboHabAdd: add, rouboHabMult: 1.28 },
+            desc: `Chance base de Roubar Habilidade +${(add * 100).toFixed(5).replace(".", ",")}% e ×1,28 multiplicador de captura.`
+          };
+        }
+        return {
+          nome: `Fome Profunda ${anel}`,
+          efeito: { ecoInimigoBonus: 0.04, bonusEssencia: 0.06 },
+          desc: "Ao morrer para um inimigo já enfrentado, rouba +4% extra e concede +6% Essência por abate."
+        };
+      }
       const v = +(0.015 * mult * Math.min(2.2, escalaAnel * 0.65)).toFixed(3);
+      if (anel >= 11) {
+        const habAdd = +(0.0000003 * Math.min(2.6, escalaAnel * 0.7)).toFixed(7);
+        return {
+          nome: `Absorção Mimética`,
+          efeito: { rouboSomaPct: v, rouboHabAdd: habAdd },
+          desc: `+${(v * 100).toFixed(1)}% Roubo de Status e +${(habAdd * 100).toFixed(5).replace(".", ",")}% chance base de Roubar Habilidade.`
+        };
+      }
       return {
         nome: `Absorção Menor`,
         efeito: { rouboSomaPct: v },
@@ -67,13 +98,13 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
     case "tempo": {
       if (maravilha) return {
         nome: `Âncora Eterna ${anel}`,
-        efeito: { ancoraExtra: 1, invulnAdd: 0.08 },
-        desc: "Concede +1 uso de Âncora do Instante (sobrevive com 1 HP) e +0,08s invulnerável."
+        efeito: { ancoraExtra: 1, invulnAdd: 0.08, bonusEssencia: 0.16 },
+        desc: "+1 uso de Âncora do Instante (sobrevive com 1 HP), +0,08s invulnerável e +16% Essência por abate."
       };
-      if (grande && rng() < 0.45) return {
+      if (grande && rng() < 0.55) return {
         nome: `Memória do Loop ${anel}`,
-        efeito: { bonusPontoChance: 0.04 },
-        desc: "+4% de chance de ganhar +1 Ponto do Loop extra ao morrer."
+        efeito: { bonusPontoChance: 0.05, bonusEssencia: 0.09 },
+        desc: "+5% chance de +1 Ponto extra no Loop e +9% Essência de abates para pontos da árvore."
       };
       if (rng() < 0.5) {
         const v = +(0.02 * mult).toFixed(3);
@@ -83,7 +114,7 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
           desc: `+${v.toFixed(2).replace(".", ",")}s de invulnerabilidade após levar dano.`
         };
       }
-      const vel = +(1.5 * mult).toFixed(1);
+      const vel = +(1.6 * mult).toFixed(1);
       return {
         nome: `Passo do Tempo`,
         efeito: { velAdd: vel },
@@ -93,8 +124,8 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
     case "forja": {
       if (maravilha) return {
         nome: `Mestre da Bigorna ${anel}`,
-        efeito: { qteZonaForja: 0.04, bonusCraftForja: 0.06, chancePerfeitoForja: 0.03 },
-        desc: "Forja: +4% zona perfeita, +6% status em armas/armaduras e +3% upgrade automático para Perfeito."
+        efeito: { qteZonaForja: 0.04, bonusCraftForja: 0.07, chancePerfeitoForja: 0.03, danoSkillMonstro: 0.10 },
+        desc: "Forja: +4% zona perfeita, +7% status em armas/armaduras, +3% Perfeito e +10% dano em skills roubadas."
       };
       const roll = rng();
       if (roll < 0.36) return {
@@ -109,45 +140,54 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
       };
       return {
         nome: grande ? `Têmpera Fina` : `Liga Firme`,
-        efeito: { bonusCraftForja: +(0.015 * mult).toFixed(3) },
-        desc: `Forja: +${(1.5 * mult).toFixed(1)}% nos status de itens forjados.`
+        efeito: { bonusCraftForja: +(0.016 * mult).toFixed(3) },
+        desc: `Forja: +${(1.6 * mult).toFixed(1)}% nos status de itens forjados.`
       };
     }
     case "combate": {
       if (maravilha) return {
         nome: `Lâmina do Infinito ${anel}`,
-        efeito: { atkBase: +(0.8 * mult).toFixed(2), critChance: 0.015, critMult: 0.06 },
-        desc: `+${(0.8 * mult).toFixed(1).replace(".", ",")} ATQ base, +1,5% crítico e +6% dano crítico.`
+        efeito: { atkBase: +(0.9 * mult).toFixed(2), critChance: 0.018, critMult: 0.08, danoSkillMonstro: 0.18 },
+        desc: `+${(0.9 * mult).toFixed(1).replace(".", ",")} ATQ base, +1,8% crítico, +8% dano crítico e +18% dano em habilidades roubadas.`
       };
-      if (rng() < 0.6) {
-        const atk = +(0.12 * mult * Math.min(2.6, escalaAnel * 0.7)).toFixed(2);
+      const roll = rng();
+      if (roll < 0.52) {
+        const atk = +(0.15 * mult * Math.min(2.8, escalaAnel * 0.72)).toFixed(2);
         return {
           nome: grande ? `Punho Afiado` : `Golpe Firme`,
           efeito: { atkBase: atk },
           desc: `+${atk.toFixed(2).replace(".", ",")} de ATQ base.`
         };
       }
+      if (roll < 0.78) {
+        return {
+          nome: grande ? `Olhar Preciso` : `Precisão`,
+          efeito: { critChance: +(0.003 * mult).toFixed(4) },
+          desc: `+${(0.3 * mult).toFixed(2).replace(".", ",")}% de chance de acerto crítico.`
+        };
+      }
+      const dsm = +(0.022 * mult).toFixed(3);
       return {
-        nome: grande ? `Olhar Preciso` : `Precisão`,
-        efeito: { critChance: +(0.0025 * mult).toFixed(4) },
-        desc: `+${(0.25 * mult).toFixed(2).replace(".", ",")}% de chance de acerto crítico.`
+        nome: grande ? `Instinto Selvagem` : `Fúria Mimética`,
+        efeito: { danoSkillMonstro: dsm, bonusEssencia: grande ? 0.05 : 0.02 },
+        desc: `+${(dsm * 100).toFixed(1)}% dano em habilidades de monstros e +${grande ? 5 : 2}% Essência por abate.`
       };
     }
     case "corpo": {
       if (maravilha) return {
         nome: `Corpo Imortal ${anel}`,
-        efeito: { hpBase: +(2.4 * mult).toFixed(1), defBase: +(0.8 * mult).toFixed(2), hpPct: 0.02 },
-        desc: `+${(2.4 * mult).toFixed(1).replace(".", ",")} HP base, +${(0.8 * mult).toFixed(2).replace(".", ",")} DEF e +2% HP máx.`
+        efeito: { hpBase: +(2.8 * mult).toFixed(1), defBase: +(0.9 * mult).toFixed(2), hpPct: 0.025 },
+        desc: `+${(2.8 * mult).toFixed(1).replace(".", ",")} HP base, +${(0.9 * mult).toFixed(2).replace(".", ",")} DEF e +2,5% HP máx.`
       };
       if (rng() < 0.62) {
-        const hp = +(0.45 * mult * Math.min(2.6, escalaAnel * 0.7)).toFixed(2);
+        const hp = +(0.58 * mult * Math.min(2.8, escalaAnel * 0.72)).toFixed(2);
         return {
           nome: grande ? `Vigor Ouroboros` : `Casca Resistente`,
           efeito: { hpBase: hp },
           desc: `+${hp.toFixed(2).replace(".", ",")} de HP máximo base.`
         };
       }
-      const def = +(0.14 * mult * Math.min(2.4, escalaAnel * 0.65)).toFixed(2);
+      const def = +(0.17 * mult * Math.min(2.5, escalaAnel * 0.68)).toFixed(2);
       return {
         nome: grande ? `Pele Férrea` : `Postura Firme`,
         efeito: { defBase: def },
@@ -157,8 +197,8 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
     case "marcenaria": {
       if (maravilha) return {
         nome: `Mestre Carpinteiro ${anel}`,
-        efeito: { qteZonaMarcenaria: 0.04, bonusCraftMarcenaria: 0.06, chancePerfeitoMarcenaria: 0.03 },
-        desc: "Marcenaria: +4% zona de corte, +6% status em arcos/cajados/escudos e +3% Perfeito."
+        efeito: { qteZonaMarcenaria: 0.04, bonusCraftMarcenaria: 0.07, chancePerfeitoMarcenaria: 0.03, bonusEssencia: 0.08 },
+        desc: "Marcenaria: +4% zona de corte, +7% status em equipamentos de madeira, +3% Perfeito e +8% Essência."
       };
       const roll = rng();
       if (roll < 0.36) return {
@@ -173,26 +213,35 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
       };
       return {
         nome: grande ? `Encaixe Nobre` : `Veio Forte`,
-        efeito: { bonusCraftMarcenaria: +(0.015 * mult).toFixed(3) },
-        desc: `Marcenaria: +${(1.5 * mult).toFixed(1)}% nos status de equipamentos de madeira.`
+        efeito: { bonusCraftMarcenaria: +(0.016 * mult).toFixed(3) },
+        desc: `Marcenaria: +${(1.6 * mult).toFixed(1)}% nos status de equipamentos de madeira.`
       };
     }
     case "alquimia": {
-      if (maravilha) return {
-        nome: `Elixir Primordial ${anel}`,
-        efeito: { qteZonaAlquimia: 0.04, potenciaPocao: 0.08, chanceDobroAlquimia: 0.05 },
-        desc: "Alquimia: +4% zona estável, +8% potência de poções e +5% chance de craft duplo."
-      };
+      if (maravilha) {
+        if (anel >= 8) {
+          return {
+            nome: `Elixir Primordial ${anel}`,
+            efeito: { qteZonaAlquimia: 0.04, potenciaPocao: 0.09, chanceDobroAlquimia: 0.05, rouboHabMult: 1.18 },
+            desc: "Alquimia: +4% zona estável, +9% potência de poções, +5% craft duplo e ×1,18 chance de Roubar Habilidade."
+          };
+        }
+        return {
+          nome: `Elixir Primordial ${anel}`,
+          efeito: { qteZonaAlquimia: 0.04, potenciaPocao: 0.09, chanceDobroAlquimia: 0.05 },
+          desc: "Alquimia: +4% zona estável, +9% potência de poções e +5% chance de craft duplo."
+        };
+      }
       const roll = rng();
-      if (roll < 0.36) return {
+      if (roll < 0.34) return {
         nome: grande ? `Chama Controlada` : `Fogo Brando`,
         efeito: { qteZonaAlquimia: +(0.012 * mult).toFixed(3) },
         desc: `Alquimia: +${(1.2 * mult).toFixed(1)}% zona estável no Caldeirão.`
       };
       if (roll < 0.68) return {
         nome: grande ? `Essência Pura` : `Mistura Clara`,
-        efeito: { potenciaPocao: +(0.02 * mult).toFixed(3) },
-        desc: `Alquimia: poções e buffs ${(2.0 * mult).toFixed(1)}% mais fortes.`
+        efeito: { potenciaPocao: +(0.022 * mult).toFixed(3) },
+        desc: `Alquimia: poções e buffs ${(2.2 * mult).toFixed(1)}% mais fortes.`
       };
       return {
         nome: grande ? `Gota Extra` : `Destilação`,
@@ -202,26 +251,43 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
     }
     case "reliquia":
     default: {
-      if (maravilha) return {
-        nome: `Pacto da Vila ${anel}`,
-        efeito: { pctSalvarLoop: 0.05, chanceReembolsoCraft: 0.08, raioColeta: 14 },
-        desc: "Salva +5% extra da mochila ao morrer, +8% reembolso em craft Horrível e +14 alcance de coleta."
-      };
+      if (maravilha) {
+        if (anel >= 8) {
+          return {
+            nome: `Pacto da Vila ${anel}`,
+            efeito: { pctSalvarLoop: 0.05, chanceReembolsoCraft: 0.08, raioColeta: 14, rouboHabMult: 1.35, bonusEssencia: 0.12 },
+            desc: "Salva +5% extra ao morrer, +8% reembolso, ×1,35 chance de Roubar Habilidade e +12% Essência por abate."
+          };
+        }
+        return {
+          nome: `Pacto da Vila ${anel}`,
+          efeito: { pctSalvarLoop: 0.05, chanceReembolsoCraft: 0.08, raioColeta: 14, bonusEssencia: 0.10 },
+          desc: "Salva +5% extra ao morrer, +8% reembolso em craft Horrível, +14 alcance e +10% Essência."
+        };
+      }
       const roll = rng();
-      if (roll < 0.35) return {
+      if (roll < 0.28) return {
         nome: grande ? `Olho de Relíquias` : `Olhar Atento`,
         efeito: { freqLoot: +(0.02 * mult).toFixed(3) },
         desc: `+${(2.0 * mult).toFixed(1)}% mais frequência de materiais na estrada.`
       };
-      if (roll < 0.68) return {
+      if (roll < 0.56) return {
         nome: grande ? `Ímã Dourado` : `Alcance Suave`,
         efeito: { raioColeta: +(3.5 * mult).toFixed(1) },
         desc: `+${(3.5 * mult).toFixed(1).replace(".", ",")} de alcance para coleta automática.`
       };
+      if (roll < 0.80 && anel >= 8) {
+        const add = +(0.0000004 * Math.min(2.5, escalaAnel * 0.7) * mult).toFixed(7);
+        return {
+          nome: grande ? `Amuleto do Mimético` : `Estilhaço de Alma`,
+          efeito: { rouboHabAdd: add, bonusEssencia: +(0.03 * mult).toFixed(3) },
+          desc: `+${(add * 100).toFixed(5).replace(".", ",")}% chance base de Roubar Habilidade e +${(3.0 * mult).toFixed(1)}% Essência por abate.`
+        };
+      }
       return {
         nome: grande ? `Bolso Falso` : `Reserva`,
-        efeito: { chanceReembolsoCraft: +(0.015 * mult).toFixed(3) },
-        desc: `+${(1.5 * mult).toFixed(1)}% chance de recuperar parte dos materiais num craft Horrível.`
+        efeito: { chanceReembolsoCraft: +(0.015 * mult).toFixed(3), bonusEssencia: 0.03 },
+        desc: `+${(1.5 * mult).toFixed(1)}% reembolso em craft Horrível e +3% Essência por abate.`
       };
     }
   }
@@ -256,7 +322,7 @@ export function gerarArvoreOuroboros() {
     x: 0, y: 0,
     pais: [],
     efeito: {},
-    desc: "Núcleo central já liberado. Ao morrer, o tempo retrocede à Vila como se você nunca tivesse saído: perde os itens não guardados e ganha +1 Ponto do Loop."
+    desc: "Núcleo central já liberado. Ao morrer, o tempo retrocede à Vila como se você nunca tivesse saído: perde os itens não guardados e ganha Pontos do Loop. Matar monstros e subir a dificuldade também gera pontos!"
   });
 
   // 2) Anel 1 (8 portais diretos ao núcleo — o topo `absorcao` É o 1º upgrade `roubar_status`!)
@@ -284,13 +350,13 @@ export function gerarArvoreOuroboros() {
       anelAnterior.push({ no, ang });
     } else {
       const portais = {
-        tempo:      { nome: "Reflexo Temporal",  efeito: { invulnAdd: 0.25 }, desc: "+0,25s de invulnerabilidade após sofrer dano." },
-        forja:      { nome: "Mãos na Bigorna",   efeito: { qteZonaForja: 0.08, bonusCraftForja: 0.04 }, desc: "Forja: +8% zona perfeita e +4% nos status forjados." },
-        combate:    { nome: "Punho Teimoso",     efeito: { atkBase: 1.0 }, desc: "+1,0 de ATQ base." },
-        corpo:      { nome: "Casca Frágil",      efeito: { hpBase: 3.0 }, desc: "+3,0 de HP máximo base." },
-        marcenaria: { nome: "Formão Firme",      efeito: { qteZonaMarcenaria: 0.08, bonusCraftMarcenaria: 0.04 }, desc: "Marcenaria: +8% zona de corte e +4% em equipamentos de madeira." },
-        alquimia:   { nome: "Caldeirão Estável", efeito: { qteZonaAlquimia: 0.08, potenciaPocao: 0.08 }, desc: "Alquimia: +8% zona estável e +8% potência em poções." },
-        reliquia:   { nome: "Olho de Coletor",   efeito: { freqLoot: 0.20, raioColeta: 30 }, desc: "+20% frequência de materiais e +30 alcance de coleta." }
+        tempo:      { nome: "Reflexo Temporal",  efeito: { invulnAdd: 0.25, bonusEssencia: 0.08 }, desc: "+0,25s de invulnerabilidade após sofrer dano e +8% Essência por abate." },
+        forja:      { nome: "Mãos na Bigorna",   efeito: { qteZonaForja: 0.08, bonusCraftForja: 0.05 }, desc: "Forja: +8% zona perfeita e +5% nos status forjados." },
+        combate:    { nome: "Punho Teimoso",     efeito: { atkBase: 1.2 }, desc: "+1,2 de ATQ base. Caminho para Corte Duplo [1]." },
+        corpo:      { nome: "Casca Frágil",      efeito: { hpBase: 3.5 }, desc: "+3,5 de HP máximo base. Caminho para Escudo de Luz [3]." },
+        marcenaria: { nome: "Formão Firme",      efeito: { qteZonaMarcenaria: 0.08, bonusCraftMarcenaria: 0.05 }, desc: "Marcenaria: +8% zona de corte e +5% em equipamentos de madeira." },
+        alquimia:   { nome: "Caldeirão Estável", efeito: { qteZonaAlquimia: 0.08, potenciaPocao: 0.08 }, desc: "Alquimia: +8% zona estável e +8% potência em poções. Caminho para Bola de Energia [2]." },
+        reliquia:   { nome: "Olho de Coletor",   efeito: { freqLoot: 0.20, raioColeta: 30, bonusEssencia: 0.06 }, desc: "+20% frequência de materiais, +30 alcance e +6% Essência por abate." }
       }[ramo];
       const no = registrar({
         id: `n_1_${ramo}`,
@@ -312,6 +378,10 @@ export function gerarArvoreOuroboros() {
   let anel = 2;
   const espacoRadial = 148;
   const espacoArco = 128;
+  let colocouCorte = false;
+  let colocouEscudo = false;
+  let colocouBola = false;
+  let colocouRouboHab = false;
 
   while (nos.length < TOTAL_NOS_ALVO) {
     const raio = r1 + (anel - 1) * espacoRadial;
@@ -345,19 +415,72 @@ export function gerarArvoreOuroboros() {
       const pais = [melhorPai.no.id];
       const ehMaravilha = (anel % 5 === 0) && (i % Math.max(1, Math.floor(qtd / 8)) === 0);
       const ehMaior = !ehMaravilha && (anel % 3 === 0 || i % 7 === 0);
-      const tier = ehMaravilha ? "maravilha" : (ehMaior ? "maior" : "menor");
+      let tier = ehMaravilha ? "maravilha" : (ehMaior ? "maior" : "menor");
 
       // Custo gradual: evolução lenta e constante (1..5 pts conforme o anel e importância)
       const custoBase = 1 + Math.floor((anel - 1) / 14);
-      const custo = custoBase + (ehMaravilha ? 3 : (ehMaior ? 1 : 0));
+      let custo = custoBase + (ehMaravilha ? 3 : (ehMaior ? 1 : 0));
 
       const jitter = ehMaravilha ? 0 : (rng() - 0.5) * 14;
       const x = Math.round(Math.cos(ang) * (raio + jitter));
       const y = Math.round(Math.sin(ang) * (raio + jitter));
-      const info = efeitoDoRamo(ramo, anel, tier, rng);
+
+      let id = `n_${anel}_${i}`;
+      let info = efeitoDoRamo(ramo, anel, tier, rng);
+      let especial = null;
+      let reqOutrosUpgrades = 0;
+      let reqRamosDistintos = 0;
+      let reqForaAbsorcao = 0;
+
+      // Marcos fixos de Habilidades Ativas do Jogador e o 10º Upgrade no canto (Anel 10, Absorção)
+      if (!colocouCorte && anel === 2 && ramo === "combate") {
+        colocouCorte = true;
+        id = "skill_corte_duplo";
+        tier = "maravilha";
+        custo = 2;
+        info = {
+          nome: "Corte Duplo [1]",
+          efeito: { liberaSkillCorte: true, atkBase: 0.45 },
+          desc: "Habilidade Ativa [1]: desbloqueia Corte Duplo (2 golpes velozes de 1,8× ATQ). +0,45 ATQ base."
+        };
+      } else if (!colocouEscudo && anel === 3 && ramo === "corpo") {
+        colocouEscudo = true;
+        id = "skill_escudo_luz";
+        tier = "maravilha";
+        custo = 3;
+        info = {
+          nome: "Escudo de Luz [3]",
+          efeito: { liberaSkillEscudo: true, hpBase: 2.5, defBase: 0.5 },
+          desc: "Habilidade Ativa [3]: desbloqueia Escudo de Luz (invulnerável 3,5s e cura 15% HP). +2,5 HP e +0,5 DEF."
+        };
+      } else if (!colocouBola && anel === 3 && ramo === "alquimia") {
+        colocouBola = true;
+        id = "skill_bola_energia";
+        tier = "maravilha";
+        custo = 3;
+        info = {
+          nome: "Bola de Energia [2]",
+          efeito: { liberaSkillBola: true, atkBase: 0.35, potenciaPocao: 0.06 },
+          desc: "Habilidade Ativa [2]: desbloqueia Bola de Energia (orbe perfurante de 2,6× ATQ). +0,35 ATQ e +6% poções."
+        };
+      } else if (!colocouRouboHab && anel === 10 && i === 0) {
+        colocouRouboHab = true;
+        id = "roubar_habilidades";
+        tier = "maravilha";
+        custo = 4;
+        especial = "decimo_upgrade";
+        reqOutrosUpgrades = 9;
+        reqRamosDistintos = 4;
+        reqForaAbsorcao = 6;
+        info = {
+          nome: "Roubar Habilidades",
+          efeito: { desbloqueiaRouboHab: true, danoSkillMonstro: 0.15 },
+          desc: "10º Upgrade: ao abater qualquer monstro, dá 0,00001% de chance base de roubar a habilidade dele para usar no slot [4]. Requer 4 ramos distintos e 6 nós fora de Absorção!"
+        };
+      }
 
       const no = registrar({
-        id: `n_${anel}_${i}`,
+        id,
         nome: info.nome,
         ramo,
         anel,
@@ -365,6 +488,10 @@ export function gerarArvoreOuroboros() {
         custo,
         x, y,
         pais,
+        especial,
+        reqOutrosUpgrades,
+        reqRamosDistintos,
+        reqForaAbsorcao,
         efeito: info.efeito,
         desc: info.desc
       });
@@ -427,12 +554,53 @@ export function gerarArvoreOuroboros() {
   };
 }
 
+export function requisitosExtrasNo(no, arvore, idsDesbloqueados) {
+  const motivos = [];
+  if (!no) return { ok: false, motivos };
+
+  if (no.reqOutrosUpgrades) {
+    const upgrades = Math.max(0, idsDesbloqueados.length - 1); // exclui loop_temporal
+    if (upgrades < no.reqOutrosUpgrades) {
+      motivos.push(`Upgrades: ${upgrades}/${no.reqOutrosUpgrades}`);
+    }
+  }
+  if (no.reqRamosDistintos) {
+    const ramos = new Set();
+    for (let i = 0; i < idsDesbloqueados.length; i++) {
+      const item = arvore.porId.get(idsDesbloqueados[i]);
+      if (item && item.ramo && item.ramo !== "nucleo") ramos.add(item.ramo);
+    }
+    if (ramos.size < no.reqRamosDistintos) {
+      motivos.push(`Ramos distintos: ${ramos.size}/${no.reqRamosDistintos}`);
+    }
+  }
+  if (no.reqForaAbsorcao) {
+    let fora = 0;
+    for (let i = 0; i < idsDesbloqueados.length; i++) {
+      const item = arvore.porId.get(idsDesbloqueados[i]);
+      if (item && item.ramo && item.ramo !== "nucleo" && item.ramo !== "absorcao") fora++;
+    }
+    if (fora < no.reqForaAbsorcao) {
+      motivos.push(`Nós em outros ramos: ${fora}/${no.reqForaAbsorcao}`);
+    }
+  }
+  return { ok: motivos.length === 0, motivos };
+}
+
 // Soma todos os efeitos reais apenas dos nós desbloqueados (O(desbloqueados) — super rápido!).
 export function calcularEfeitosArvore(arvore, idsDesbloqueados) {
   const eff = {
     desbloqueiaRoubo: false,
+    desbloqueiaRouboHab: false,
+    liberaSkillCorte: false,
+    liberaSkillBola: false,
+    liberaSkillEscudo: false,
     rouboSomaPct: 0,
     rouboMult: 1,
+    rouboHabAdd: 0,
+    rouboHabMult: 1,
+    bonusEssencia: 0,
+    danoSkillMonstro: 0,
     ecoInimigoBonus: 0,
     invulnAdd: 0,
     velAdd: 0,
@@ -467,8 +635,16 @@ export function calcularEfeitosArvore(arvore, idsDesbloqueados) {
     if (!no || !no.efeito) continue;
     const e = no.efeito;
     if (e.desbloqueiaRoubo) eff.desbloqueiaRoubo = true;
+    if (e.desbloqueiaRouboHab) eff.desbloqueiaRouboHab = true;
+    if (e.liberaSkillCorte) eff.liberaSkillCorte = true;
+    if (e.liberaSkillBola) eff.liberaSkillBola = true;
+    if (e.liberaSkillEscudo) eff.liberaSkillEscudo = true;
     if (e.rouboSomaPct) eff.rouboSomaPct += e.rouboSomaPct;
     if (e.rouboMult) eff.rouboMult *= e.rouboMult;
+    if (e.rouboHabAdd) eff.rouboHabAdd += e.rouboHabAdd;
+    if (e.rouboHabMult) eff.rouboHabMult *= e.rouboHabMult;
+    if (e.bonusEssencia) eff.bonusEssencia += e.bonusEssencia;
+    if (e.danoSkillMonstro) eff.danoSkillMonstro += e.danoSkillMonstro;
     if (e.ecoInimigoBonus) eff.ecoInimigoBonus += e.ecoInimigoBonus;
     if (e.invulnAdd) eff.invulnAdd += e.invulnAdd;
     if (e.velAdd) eff.velAdd += e.velAdd;

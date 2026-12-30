@@ -24,8 +24,8 @@
 <script type="module">
 import { MATERIAIS, LISTA_MATERIAIS, RARIDADES, sortearLootEstrada } from "./js/data/materials.js";
 import { RECEITAS, RECEITA_POR_ID, obterSpriteReceita, receitasPorBancada } from "./js/data/recipes.js";
-import { INIMIGOS_DATA } from "./js/data/enemies.js";
-import { RAMOS_INFO, gerarArvoreOuroboros, calcularEfeitosArvore } from "./js/data/skillTreeData.js";
+import { INIMIGOS_DATA, DIFICULDADES, HABILIDADES_MONSTROS } from "./js/data/enemies.js";
+import { RAMOS_INFO, gerarArvoreOuroboros, calcularEfeitosArvore, requisitosExtrasNo } from "./js/data/skillTreeData.js";
 import { criarProgressoPadrao, carregarProgresso, salvarProgresso } from "./js/systems/storage.js";
 import {
   QUALIDADES, temIngredientes, consumirIngredientes,
@@ -201,20 +201,23 @@ const VILA_PLACA_FLORESTA_X = 6310;
 // Retângulos de UI (resolução lógica 720x1280)
 const JOY = { x: 146, y: 1094, raio: 94, botao: 45, zonaMorta: 0.15 };
 const BTN_VOLTAR_VILA_HUD = { x: 472, y: 816, w: 206, h: 52 };
-const BTN_USAR_POCAO_HUD  = { x: 292, y: 1030, w: 214, h: 58 };
-const BTN_ATAQUE_HUD      = { cx: 616, cy: 1122, r: 66 };
+const BTN_USAR_POCAO_HUD  = { x: 268, y: 1030, w: 258, h: 56 };
+const BTN_ATAQUE_HUD      = { cx: 626, cy: 1126, r: 60 };
 const SKILLS_HUD = [
-  { id: "corte",  nome: "Corte",  tecla: "1", img: "skillCorteDuplo",  cd: 5.0,  cx: 328, cy: 1142, r: 34 },
-  { id: "bola",   nome: "Orbe",   tecla: "2", img: "skillBolaEnergia", cd: 6.0,  cx: 412, cy: 1142, r: 34 },
-  { id: "escudo", nome: "Escudo", tecla: "3", img: "skillEscudoLuz",   cd: 10.0, cx: 496, cy: 1142, r: 34 }
+  { id: "corte",   nome: "Corte",   tecla: "1", img: "skillCorteDuplo",  cd: 5.0,  cx: 282, cy: 1146, r: 28, reqEff: "liberaSkillCorte" },
+  { id: "bola",    nome: "Orbe",    tecla: "2", img: "skillBolaEnergia", cd: 6.0,  cx: 358, cy: 1146, r: 28, reqEff: "liberaSkillBola" },
+  { id: "escudo",  nome: "Escudo",  tecla: "3", img: "skillEscudoLuz",   cd: 10.0, cx: 434, cy: 1146, r: 28, reqEff: "liberaSkillEscudo" },
+  { id: "monstro", nome: "Monstro", tecla: "4", img: null,               cd: 5.0,  cx: 510, cy: 1146, r: 28, reqEff: "desbloqueiaRouboHab" }
 ];
 
+const BTN_VILA_DIF      = { x: 474, y: 72,  w: 230, h: 40 };
 const BTN_VILA_BAU      = { x: 318, y: 1018, w: 120, h: 68 };
 const BTN_VILA_ARVORE   = { x: 446, y: 1018, w: 120, h: 68 };
 const BTN_VILA_FLORESTA = { x: 574, y: 1018, w: 118, h: 68 };
 const BTN_VILA_ACAO     = { x: 318, y: 1104, w: 374, h: 62 };
 
 const BTN_MODAL_FECHAR  = { x: 556, y: 88, w: 108, h: 48 };
+const BTN_BAU_DIF       = { x: 436, y: 222, w: 204, h: 36 };
 const BTN_VILA_RESET    = { x: 205, y: 636, w: 310, h: 50 };
 const BTN_VILA_CONFIRMA = { x: 110, y: 636, w: 240, h: 50 };
 const BTN_VILA_CANCELA  = { x: 370, y: 636, w: 240, h: 50 };
@@ -231,6 +234,7 @@ const BTN_ARVORE_VOLTAR  = { x: 24, y: 28, w: 156, h: 56 };
 const BTN_ARVORE_MAIS    = { x: 644, y: 132, w: 54, h: 54 };
 const BTN_ARVORE_MENOS   = { x: 644, y: 198, w: 54, h: 54 };
 const BTN_ARVORE_CENTRAR = { x: 644, y: 264, w: 54, h: 54 };
+const BTN_ARVORE_DECIMO  = { x: 644, y: 330, w: 54, h: 54 };
 const BTN_ARVORE_COMPRAR = { x: 56, y: 1170, w: 608, h: 72 };
 
 // ===== GERAÇÃO DA ÁRVORE (10.000 NÓS) =====
@@ -354,7 +358,9 @@ let ataqueTipo = "punch";
 let ataqueDir = 1;
 let ataqueHitFeito = false;
 let skillsCD = { corte: 0, bola: 0, escudo: 0 };
+let monstroSkillCD = 0;
 let escudoLuzTempo = 0;
+let buffCarapacaTempo = 0;
 let corteDuploTimer = 0;
 
 // Loop Temporal
@@ -378,14 +384,84 @@ function temNo(id) {
   return progresso.nosDesbloqueados.includes(id);
 }
 
-function noDisponivel(no) {
-  if (temNo(no.id)) return false;
+function conexaoLiberada(no) {
+  if (!no) return false;
   if (no.pais.length === 0) return true;
   return no.pais.some(pid => temNo(pid));
 }
 
+function noDisponivel(no) {
+  if (temNo(no.id)) return false;
+  if (!conexaoLiberada(no)) return false;
+  return requisitosExtrasNo(no, ARVORE, progresso.nosDesbloqueados).ok;
+}
+
 function obterEfeitos() {
   return calcularEfeitosArvore(ARVORE, progresso.nosDesbloqueados);
+}
+
+function dificuldadeDesbloqueada(d) {
+  return (progresso.abatesTotais || 0) >= (d.reqAbates || 0);
+}
+
+function obterDificuldadeAtual() {
+  const idx = Math.max(0, Math.min(DIFICULDADES.length - 1, progresso.dificuldade || 0));
+  const d = DIFICULDADES[idx];
+  return dificuldadeDesbloqueada(d) ? d : DIFICULDADES[0];
+}
+
+function alternarDificuldade() {
+  const desbl = DIFICULDADES.filter(d => dificuldadeDesbloqueada(d));
+  if (desbl.length <= 1) {
+    const prox = DIFICULDADES[1];
+    const faltam = Math.max(1, prox.reqAbates - (progresso.abatesTotais || 0));
+    mostrarAvisoVila(`Dificuldade ${prox.nome} libera com ${prox.reqAbates} abates (faltam ${faltam}).`);
+    return;
+  }
+  const curId = obterDificuldadeAtual().id;
+  const pos = desbl.findIndex(d => d.id === curId);
+  const prox = desbl[(pos + 1) % desbl.length];
+  progresso.dificuldade = prox.id;
+  salvarProgresso(progresso);
+  mostrarAvisoVila(`Dificuldade: ${prox.nome} · Inimigos ×${prox.multStats.toFixed(1).replace(".", ",")} · Pontos ×${prox.multPontos.toFixed(1).replace(".", ",")}`);
+}
+
+function metaEssenciaPonto() {
+  const n = progresso.pontosPorAbateTotal || 0;
+  return Math.round(100 * Math.pow(1.12, Math.min(35, n)) + n * 18);
+}
+
+function formatarChanceHab(prob) {
+  const pct = prob * 100;
+  if (pct <= 0) return "0%";
+  if (pct < 0.001) return pct.toFixed(5).replace(".", ",") + "%";
+  if (pct < 0.1) return pct.toFixed(4).replace(".", ",") + "%";
+  if (pct < 1) return pct.toFixed(3).replace(".", ",") + "%";
+  return pct.toFixed(2).replace(".", ",") + "%";
+}
+
+function chanceRouboHabilidade(stats, data, tipoInimigo) {
+  if (!stats.eff.desbloqueiaRouboHab) return 0;
+  const dif = obterDificuldadeAtual();
+  const abatesTipo = progresso.abatesPorInimigo?.[tipoInimigo] || 0;
+  const base = 0.0000001 + (stats.eff.rouboHabAdd || 0); // 0,00001% base
+  return Math.min(
+    0.45,
+    base *
+      (stats.eff.rouboHabMult || 1) *
+      dif.multRouboHab *
+      (1 + ((data?.tier || 1) - 1) * 0.35) *
+      (1 + Math.min(100, abatesTipo) * 0.025)
+  );
+}
+
+function skillDesbloqueada(id) {
+  const eff = obterEfeitos();
+  if (id === "corte") return eff.liberaSkillCorte;
+  if (id === "bola") return eff.liberaSkillBola;
+  if (id === "escudo") return eff.liberaSkillEscudo;
+  if (id === "monstro") return eff.desbloqueiaRouboHab && Boolean(progresso.habilidadeMonstroEquipada);
+  return false;
 }
 
 function calcularStatusHeroi() {
@@ -582,7 +658,9 @@ function iniciarExpedicao() {
   ataqueCooldown = 0;
   ataqueHitFeito = false;
   skillsCD = { corte: 0, bola: 0, escudo: 0 };
+  monstroSkillCD = 0;
   escudoLuzTempo = 0;
+  buffCarapacaTempo = 0;
   corteDuploTimer = 0;
 
   inimigos.push(criarInimigo("slime_green", 330));
@@ -613,7 +691,9 @@ function voltarParaVilaIntacta() {
   ataqueCooldown = 0;
   ataqueHitFeito = false;
   skillsCD = { corte: 0, bola: 0, escudo: 0 };
+  monstroSkillCD = 0;
   escudoLuzTempo = 0;
+  buffCarapacaTempo = 0;
   corteDuploTimer = 0;
   joyPointer = null;
   joyDX = 0;
@@ -657,13 +737,14 @@ function iniciarQTE(receita) {
 
 function ativarLoopTemporal(tipoInimigo) {
   const enemy = INIMIGOS_DATA[tipoInimigo] || INIMIGOS_DATA.slime_green;
+  const dif = obterDificuldadeAtual();
   const mortesAntes = progresso.mortesPorInimigo[tipoInimigo] || 0;
   const stats = calcularStatusHeroi();
 
   progresso.loops += 1;
   progresso.mortesPorInimigo[tipoInimigo] = mortesAntes + 1;
 
-  let pontosGanhos = 1;
+  let pontosGanhos = 1 + dif.id;
   const bonusExtra = stats.eff.bonusPontoChance > 0 && Math.random() < stats.eff.bonusPontoChance;
   if (bonusExtra) pontosGanhos += 1;
   progresso.pontosLoop += pontosGanhos;
@@ -673,9 +754,9 @@ function ativarLoopTemporal(tipoInimigo) {
   let roubado = null;
   if (taxaEfetiva > 0) {
     roubado = {
-      hp: enemy.hp * taxaEfetiva,
-      atk: enemy.atk * taxaEfetiva,
-      def: enemy.def * taxaEfetiva
+      hp: enemy.hp * dif.multStats * taxaEfetiva,
+      atk: enemy.atk * dif.multStats * taxaEfetiva,
+      def: enemy.def * dif.multStats * taxaEfetiva
     };
     progresso.statusRoubados.hp += roubado.hp;
     progresso.statusRoubados.atk += roubado.atk;
@@ -707,7 +788,9 @@ function ativarLoopTemporal(tipoInimigo) {
   ataqueCooldown = 0;
   ataqueHitFeito = false;
   skillsCD = { corte: 0, bola: 0, escudo: 0 };
+  monstroSkillCD = 0;
   escudoLuzTempo = 0;
+  buffCarapacaTempo = 0;
   corteDuploTimer = 0;
   joyPointer = null;
   joyDX = 0;
@@ -717,6 +800,7 @@ function ativarLoopTemporal(tipoInimigo) {
   resumoLoop = {
     loopNumero: progresso.loops,
     inimigoNome: enemy.nome,
+    difNome: dif.nome,
     pontosGanhos,
     bonusExtra,
     taxaEfetiva,
@@ -742,6 +826,8 @@ function resetarSaveCompleto() {
   progresso = criarProgressoPadrao();
   salvarProgresso(progresso);
   confirmandoReset = false;
+  monstroSkillCD = 0;
+  buffCarapacaTempo = 0;
   noSelecionadoId = "roubar_status";
   mostrarAvisoVila("Progresso reiniciado para o Loop #0.");
 }
@@ -830,13 +916,15 @@ canvas.addEventListener("pointerdown", e => {
   if (cena === "vila") {
     if (modalVila === "bau") {
       if (dentroDoRet(p, BTN_MODAL_FECHAR)) { modalVila = null; confirmandoReset = false; return; }
-      // Abas do modal do Baú
+      // Abas do modal do Baú (4 abas)
       if (p.y >= 150 && p.y <= 198) {
-        if (p.x >= 66 && p.x < 260) { abaBau = "status"; scrollBau = 0; return; }
-        if (p.x >= 264 && p.x < 460) { abaBau = "equipamentos"; scrollBau = 0; return; }
-        if (p.x >= 464 && p.x < 656) { abaBau = "materiais"; scrollBau = 0; return; }
+        if (p.x >= 66 && p.x < 209) { abaBau = "status"; scrollBau = 0; return; }
+        if (p.x >= 214 && p.x < 357) { abaBau = "equipamentos"; scrollBau = 0; return; }
+        if (p.x >= 362 && p.x < 505) { abaBau = "materiais"; scrollBau = 0; return; }
+        if (p.x >= 510 && p.x <= 654) { abaBau = "habilidades"; scrollBau = 0; return; }
       }
       if (abaBau === "status") {
+        if (dentroDoRet(p, BTN_BAU_DIF)) { alternarDificuldade(); return; }
         if (!confirmandoReset && dentroDoRet(p, BTN_VILA_RESET)) { confirmandoReset = true; return; }
         if (confirmandoReset) {
           if (dentroDoRet(p, BTN_VILA_CONFIRMA)) resetarSaveCompleto();
@@ -844,13 +932,14 @@ canvas.addEventListener("pointerdown", e => {
           return;
         }
       }
-      if (p.y > 210 && p.y < 680 && (abaBau === "equipamentos" || abaBau === "materiais")) {
+      if (p.y > 210 && p.y < 680 && (abaBau === "equipamentos" || abaBau === "materiais" || abaBau === "habilidades")) {
         craftDrag = { pointerId: e.pointerId, startY: p.y, scroll: scrollBau, moveu: false, modoBau: true };
         canvas.setPointerCapture(e.pointerId);
       }
       return;
     }
 
+    if (dentroDoRet(p, BTN_VILA_DIF)) { alternarDificuldade(); return; }
     if (dentroDoRet(p, BTN_VILA_FLORESTA)) { iniciarExpedicao(); return; }
     if (dentroDoRet(p, BTN_VILA_ARVORE)) { abrirArvore(); return; }
     if (dentroDoRet(p, BTN_VILA_BAU)) { modalVila = "bau"; abaBau = "status"; scrollBau = 0; confirmandoReset = false; return; }
@@ -878,6 +967,16 @@ canvas.addEventListener("pointerdown", e => {
     if (dentroDoRet(p, BTN_ARVORE_MAIS)) { arvoreZoom = Math.min(1.5, arvoreZoom + 0.16); return; }
     if (dentroDoRet(p, BTN_ARVORE_MENOS)) { arvoreZoom = Math.max(0.22, arvoreZoom - 0.16); return; }
     if (dentroDoRet(p, BTN_ARVORE_CENTRAR)) { arvorePanX = 0; arvorePanY = 40; arvoreZoom = 0.85; return; }
+    if (dentroDoRet(p, BTN_ARVORE_DECIMO)) {
+      const dec = ARVORE.porId.get("roubar_habilidades");
+      if (dec) {
+        noSelecionadoId = dec.id;
+        arvoreZoom = 0.85;
+        arvorePanX = -dec.x * arvoreZoom;
+        arvorePanY = -dec.y * arvoreZoom;
+      }
+      return;
+    }
     const sel = ARVORE.porId.get(noSelecionadoId);
     if (sel && dentroDoRet(p, BTN_ARVORE_COMPRAR)) { comprarNo(sel.id); return; }
     if (p.y > ARVORE_TOP_H && p.y < ARVORE_BOTTOM_Y) {
@@ -925,7 +1024,9 @@ canvas.addEventListener("pointermove", e => {
     if (craftDrag.modoBau) {
       const maxBau = abaBau === "equipamentos"
         ? Math.max(0, progresso.itensCraftados.length * 74 - 440)
-        : Math.max(0, Math.ceil(LISTA_MATERIAIS.length / 2) * 62 - 440);
+        : abaBau === "habilidades"
+          ? Math.max(0, Object.values(HABILIDADES_MONSTROS).filter(h => INIMIGOS_DATA[h.origemId]?.ativo).length * 70 - 250)
+          : Math.max(0, Math.ceil(LISTA_MATERIAIS.length / 2) * 62 - 440);
       scrollBau = Math.max(0, Math.min(maxBau, craftDrag.scroll + dy));
     } else {
       const lista = receitasPorBancada(bancadaAtual);
@@ -967,6 +1068,22 @@ function encerrarPointer(e) {
           break;
         }
       }
+    } else if (foiClique && modoBau && cena === "vila" && modalVila === "bau" && abaBau === "habilidades") {
+      if (p.y >= 384 && p.y <= 686) {
+        const listaMon = Object.values(HABILIDADES_MONSTROS).filter(h => INIMIGOS_DATA[h.origemId]?.ativo);
+        for (let i = 0; i < listaMon.length; i++) {
+          const y = 392 + i * 68 - scrollBau;
+          if (y + 58 < 384 || y > 686) continue;
+          if (p.x >= 66 && p.x <= 654 && p.y >= y && p.y <= y + 58) {
+            const h = listaMon[i];
+            if (progresso.habilidadesMonstros.includes(h.id)) {
+              progresso.habilidadeMonstroEquipada = progresso.habilidadeMonstroEquipada === h.id ? null : h.id;
+              salvarProgresso(progresso);
+            }
+            break;
+          }
+        }
+      }
     } else if (foiClique && !modoBau && cena === "bancada") {
       const lista = receitasPorBancada(bancadaAtual);
       const idx = Math.floor((p.y - 122 + scrollReceitas) / 88);
@@ -1003,7 +1120,9 @@ canvas.addEventListener("wheel", e => {
     e.preventDefault();
     const maxBau = abaBau === "equipamentos"
       ? Math.max(0, progresso.itensCraftados.length * 74 - 440)
-      : Math.max(0, Math.ceil(LISTA_MATERIAIS.length / 2) * 62 - 440);
+      : abaBau === "habilidades"
+        ? Math.max(0, Object.values(HABILIDADES_MONSTROS).filter(h => INIMIGOS_DATA[h.origemId]?.ativo).length * 70 - 250)
+        : Math.max(0, Math.ceil(LISTA_MATERIAIS.length / 2) * 62 - 440);
     scrollBau = Math.max(0, Math.min(maxBau, scrollBau + e.deltaY * 0.6));
   }
 }, { passive: false });
@@ -1041,6 +1160,7 @@ addEventListener("keydown", e => {
     if (e.code === "Digit1") { usarSkill("corte"); return; }
     if (e.code === "Digit2") { usarSkill("bola"); return; }
     if (e.code === "Digit3") { usarSkill("escudo"); return; }
+    if (e.code === "Digit4") { usarSkill("monstro"); return; }
   }
   teclas.add(e.code);
 });
@@ -1071,13 +1191,60 @@ function obterTipoAtaqueEquipado() {
   return "punch";
 }
 
-function aplicarDanoNoInimigo(s, multAtk, dirEmpurro, alcanceExtra = 0, corBase = "#ffe066") {
+function registrarAbateInimigo(s) {
   const stats = calcularStatusHeroi();
   const data = INIMIGOS_DATA[s.tipo] || INIMIGOS_DATA.slime_green;
-  const ehCrit = Math.random() < stats.crit;
+  const dif = obterDificuldadeAtual();
+  const tierF = tierFlorestaAtual(Math.abs(s.x));
+
+  progresso.abatesTotais = (progresso.abatesTotais || 0) + 1;
+  progresso.abatesPorInimigo[s.tipo] = (progresso.abatesPorInimigo[s.tipo] || 0) + 1;
+
+  const essBase = 24 + (data.tier || 1) * 14 + (tierF - 1) * 10;
+  const essGanha = essBase * dif.multPontos * (1 + stats.eff.bonusEssencia);
+  progresso.essenciaPontos = (progresso.essenciaPontos || 0) + essGanha;
+
+  let pontosGanhos = 0;
+  while (progresso.essenciaPontos >= metaEssenciaPonto()) {
+    progresso.essenciaPontos -= metaEssenciaPonto();
+    progresso.pontosLoop += 1;
+    progresso.pontosPorAbateTotal = (progresso.pontosPorAbateTotal || 0) + 1;
+    pontosGanhos += 1;
+  }
+  if (pontosGanhos > 0) {
+    criarTextoFlutuante(`+${pontosGanhos} Ponto da Árvore!`, s.x, HEROI.peY - 175, "#f2c14e");
+  }
+
+  for (const d of DIFICULDADES) {
+    if (d.reqAbates > 0 && progresso.abatesTotais === d.reqAbates) {
+      criarTextoFlutuante(`Dificuldade ${d.nome} liberada!`, heroiX, HEROI.peY - 235, d.cor);
+    }
+  }
+
+  const hab = data.habilidade;
+  if (hab && stats.eff.desbloqueiaRouboHab && !progresso.habilidadesMonstros.includes(hab.id)) {
+    const ch = chanceRouboHabilidade(stats, data, s.tipo);
+    if (Math.random() < ch) {
+      progresso.habilidadesMonstros.push(hab.id);
+      if (!progresso.habilidadeMonstroEquipada) progresso.habilidadeMonstroEquipada = hab.id;
+      efeitosVFX.push({
+        tipo: "escudo_pulso", x: s.x, y: HEROI.peY - 82,
+        dir: 1, cor: hab.cor || "#d182e0", vida: 0.65, vidaMax: 0.65, raio: 125
+      });
+      criarTextoFlutuante(`HABILIDADE ROUBADA: ${hab.nome}!`, heroiX, HEROI.peY - 255, hab.cor || "#f2c14e");
+    }
+  }
+  salvarProgresso(progresso);
+}
+
+function aplicarDanoNoInimigo(s, multAtk, dirEmpurro, alcanceExtra = 0, corBase = "#ffe066", critExtra = 0) {
+  const stats = calcularStatusHeroi();
+  const data = INIMIGOS_DATA[s.tipo] || INIMIGOS_DATA.slime_green;
+  const ehCrit = Math.random() < Math.min(0.95, stats.crit + critExtra);
   const bruto = stats.atk * multAtk * (ehCrit ? stats.critMult : 1);
+  const defInimigo = s.defEscala ?? data.def ?? 0;
   // Mantém combate ágil mesmo no Loop #0 com ATQ base 0.5
-  const dano = Math.max(ehCrit ? 22 : 12, bruto - (data.def || 0) * 0.18);
+  const dano = Math.max(ehCrit ? 22 : 12, bruto - defInimigo * 0.18);
   s.hp -= dano;
   s.flashDano = 0.18;
   s.knockbackVX = dirEmpurro * (210 + alcanceExtra * 0.35);
@@ -1109,24 +1276,46 @@ function aplicarDanoNoInimigo(s, multAtk, dirEmpurro, alcanceExtra = 0, corBase 
       coletaveis.push(criarColetavel(s.x, data.drops[0].item));
     }
     criarTextoFlutuante(`${data.nome}!`, s.x, HEROI.peY - 120, "#a6f08c");
+    registrarAbateInimigo(s);
     return true;
   }
   return false;
 }
 
-function executarGolpeMelee(alcance, multAtk, corArco, tipoVfx = "slash") {
+function executarGolpeMelee(alcance, multAtk, corArco, tipoVfx = "slash", critExtra = 0) {
   efeitosVFX.push({
     tipo: tipoVfx, x: heroiX + ataqueDir * 68, y: HEROI.peY - 82,
     dir: ataqueDir, cor: corArco, vida: 0.24, vidaMax: 0.24, raio: alcance * 0.62
   });
+  let acertou = 0;
   for (let i = inimigos.length - 1; i >= 0; i--) {
     const s = inimigos[i];
     const dx = s.x - heroiX;
     if (dx * ataqueDir >= -34 && Math.abs(dx) <= alcance) {
-      const morreu = aplicarDanoNoInimigo(s, multAtk, ataqueDir, 0, corArco);
+      acertou++;
+      const morreu = aplicarDanoNoInimigo(s, multAtk, ataqueDir, 0, corArco, critExtra);
       if (morreu) inimigos.splice(i, 1);
     }
   }
+  return acertou;
+}
+
+function executarGolpeArea(alcance, multAtk, corArco, tipoVfx = "escudo_pulso", critExtra = 0) {
+  efeitosVFX.push({
+    tipo: tipoVfx, x: heroiX, y: HEROI.peY - 82,
+    dir: 1, cor: corArco, vida: 0.42, vidaMax: 0.42, raio: alcance * 0.72
+  });
+  let acertou = 0;
+  for (let i = inimigos.length - 1; i >= 0; i--) {
+    const s = inimigos[i];
+    if (Math.abs(s.x - heroiX) <= alcance) {
+      acertou++;
+      const dirEmp = s.x >= heroiX ? 1 : -1;
+      const morreu = aplicarDanoNoInimigo(s, multAtk, dirEmp, 20, corArco, critExtra);
+      if (morreu) inimigos.splice(i, 1);
+    }
+  }
+  return acertou;
 }
 
 function executarAtaqueBasico() {
@@ -1139,8 +1328,81 @@ function executarAtaqueBasico() {
   ataqueHitFeito = false;
 }
 
+function usarHabilidadeMonstro() {
+  const stats = calcularStatusHeroi();
+  if (!stats.eff.desbloqueiaRouboHab) {
+    criarTextoFlutuante("Libere Roubar Habilidades (10º Up)!", heroiX, HEROI.peY - 210, "#ff998c");
+    return;
+  }
+  const habId = progresso.habilidadeMonstroEquipada;
+  const hab = habId ? HABILIDADES_MONSTROS[habId] : null;
+  if (!hab) {
+    criarTextoFlutuante("Nenhuma hab. de monstro roubada!", heroiX, HEROI.peY - 210, "#ffd166");
+    return;
+  }
+  if (monstroSkillCD > 0) return;
+  monstroSkillCD = Math.max(2.0, hab.cd * 0.88);
+  const mult = 1 + (stats.eff.danoSkillMonstro || 0);
+  ataqueDir = direcao;
+  ataqueTempo = 0.32;
+  ataqueDuracao = 0.32;
+  ataqueCooldown = 0.25;
+  ataqueHitFeito = true;
+
+  if (habId === "salto_acido") {
+    ataqueTipo = "punch";
+    executarGolpeArea(215, 2.2 * mult, hab.cor, "impacto");
+  } else if (habId === "investida_perfurante") {
+    ataqueTipo = "slash";
+    heroiX += direcao * 125;
+    executarGolpeMelee(215, 2.4 * mult, hab.cor, "slash", 0.30);
+  } else if (habId === "nuvem_esporos") {
+    ataqueTipo = "cast";
+    executarGolpeArea(245, 2.6 * mult, hab.cor, "escudo_pulso");
+    heroiHP = Math.min(stats.hpMax, heroiHP + stats.hpMax * 0.08);
+  } else if (habId === "carapaca_espinhos") {
+    ataqueTipo = "punch";
+    buffCarapacaTempo = 4.0;
+    executarGolpeArea(205, 2.0 * mult, hab.cor, "impacto");
+  } else if (habId === "chuva_adagas") {
+    ataqueTipo = "shoot";
+    for (const vel of [640, 760, 880]) {
+      projeteis.push({
+        ehInimigo: false, tipo: "orbe_energia", x: heroiX + direcao * 48, y: HEROI.peY - 94,
+        vx: direcao * vel, multAtk: 1.2 * mult, raio: 18, vida: 1.15, perfura: false,
+        atingidos: new Set(), cor: hab.cor
+      });
+    }
+  } else if (habId === "mordida_sombria") {
+    ataqueTipo = "slash";
+    heroiX += direcao * 70;
+    const hits = executarGolpeMelee(210, 2.9 * mult, hab.cor, "corte_duplo");
+    if (hits > 0) heroiHP = Math.min(stats.hpMax, heroiHP + stats.hpMax * 0.10);
+  } else if (habId === "raizes_ancestrais") {
+    ataqueTipo = "cast";
+    executarGolpeArea(275, 3.4 * mult, hab.cor, "escudo_pulso");
+    heroiHP = Math.min(stats.hpMax, heroiHP + stats.hpMax * 0.14);
+  } else if (habId === "descarga_xamanica") {
+    ataqueTipo = "cast";
+    projeteis.push({
+      ehInimigo: false, tipo: "orbe_energia", x: heroiX + direcao * 56, y: HEROI.peY - 94,
+      vx: direcao * 650, multAtk: 3.3 * mult, raio: 32, vida: 1.5, perfura: true,
+      atingidos: new Set(), cor: hab.cor
+    });
+  } else {
+    ataqueTipo = "cast";
+    executarGolpeArea(250, 3.8 * mult, hab.cor || "#f2c14e", "escudo_pulso");
+  }
+  criarTextoFlutuante(hab.nome + "!", heroiX, HEROI.peY - 220, hab.cor || "#f2c14e");
+}
+
 function usarSkill(id) {
   if (cena !== "floresta") return;
+  if (id === "monstro") { usarHabilidadeMonstro(); return; }
+  if (!skillDesbloqueada(id)) {
+    criarTextoFlutuante("Desbloqueie na Árvore!", heroiX, HEROI.peY - 210, "#ff998c");
+    return;
+  }
   const sk = SKILLS_HUD.find(x => x.id === id);
   if (!sk || (skillsCD[id] || 0) > 0) return;
   skillsCD[id] = sk.cd;
@@ -1202,13 +1464,18 @@ function sortearInimigoFloresta(distAbs) {
 function criarInimigo(tipo, x) {
   const st = INIMIGOS_DATA[tipo] || INIMIGOS_DATA.slime_green;
   const spec = INIMIGO_SPECS[tipo] || INIMIGO_SPECS.slime_green;
+  const dif = obterDificuldadeAtual();
+  const escala = dif.multStats * (1 + Math.min(0.6, Math.abs(x) / 9000));
+  const hpEsc = Math.round(st.hp * escala);
   return {
     id: proximoInimigoId++, tipo, x, yOffset: 0,
     direcao: x >= heroiX ? -1 : 1, estado: "patrulha",
     timer: Math.random() * 1.4, cicloPulo: Math.random() * Math.PI * 2,
     origemX: x, alvoPatrulha: x - SLIME.raioPatrulha * 0.6,
     ataqueDir: -1, danoAplicado: false,
-    hp: st.hp, hpMax: st.hp,
+    hp: hpEsc, hpMax: hpEsc,
+    atkEscala: st.atk * escala,
+    defEscala: st.def * escala,
     flashDano: 0, knockbackVX: 0,
     alcanceDeteccao: spec.alcanceDeteccao,
     alcanceAtaque: spec.alcanceAtaque
@@ -1255,7 +1522,7 @@ function criarTextoFlutuante(texto, x, y, cor) {
   textosFlutuantes.push({ texto, x, y, cor: cor || "#fff", vida: 0.9, vidaMax: 0.9 });
 }
 
-function aplicarDanoNoHeroi(tipoInimigo, origemX) {
+function aplicarDanoNoHeroi(tipoInimigo, origemX, inimigoRef = null) {
   if (cena !== "floresta" || invulnTempo > 0) return;
   if (escudoLuzTempo > 0) {
     criarTextoFlutuante("Bloqueado!", heroiX, HEROI.peY - 205, "#fff0a6");
@@ -1264,7 +1531,9 @@ function aplicarDanoNoHeroi(tipoInimigo, origemX) {
   }
   const stats = calcularStatusHeroi();
   const enemy = INIMIGOS_DATA[tipoInimigo] || INIMIGOS_DATA.slime_green;
-  const danoFinal = Math.max(1, enemy.atk - stats.def);
+  const atkInimigo = inimigoRef?.atkEscala ?? (enemy.atk * obterDificuldadeAtual().multStats);
+  let danoFinal = Math.max(1, atkInimigo - stats.def);
+  if (buffCarapacaTempo > 0) danoFinal = Math.max(1, danoFinal * 0.5);
 
   if (heroiHP - danoFinal <= 0 && ancorasRestantes > 0) {
     ancorasRestantes -= 1;
@@ -1337,7 +1606,7 @@ function atualizarInimigo(s, dt) {
         if (!s.danoAplicado && p >= 0.35) {
           s.danoAplicado = true;
           projeteis.push({
-            ehInimigo: true, tipoInimigo: s.tipo, x: s.x + s.ataqueDir * 44, y: HEROI.peY - 88,
+            ehInimigo: true, tipoInimigo: s.tipo, atkInimigo: s.atkEscala, x: s.x + s.ataqueDir * 44, y: HEROI.peY - 88,
             vx: s.ataqueDir * 330, raio: 16, vida: 2.0, cor: "#66ff9c"
           });
         }
@@ -1345,7 +1614,7 @@ function atualizarInimigo(s, dt) {
         s.x += s.ataqueDir * spec.velAtaque * (1 - p * 0.45) * dt;
         s.yOffset = ehSlime ? Math.sin(p * Math.PI) * 34 : Math.sin(p * Math.PI) * (s.tipo === "forest_wolf" || s.tipo === "horned_rabbit" ? 24 : 10);
         if (!s.danoAplicado && p >= 0.12 && p <= 0.85 && Math.abs(heroiX - s.x) <= spec.alcanceAcerto) {
-          s.danoAplicado = true; aplicarDanoNoHeroi(s.tipo, s.x);
+          s.danoAplicado = true; aplicarDanoNoHeroi(s.tipo, s.x, s);
         }
       }
       if (s.timer >= spec.tempoAtaque) { s.estado = "recarga"; s.timer = 0; s.yOffset = 0; }
@@ -1397,6 +1666,8 @@ function atualizar(dt) {
   if (flashDano > 0) flashDano = Math.max(0, flashDano - dt);
   if (ataqueCooldown > 0) ataqueCooldown = Math.max(0, ataqueCooldown - dt);
   if (escudoLuzTempo > 0) escudoLuzTempo = Math.max(0, escudoLuzTempo - dt);
+  if (buffCarapacaTempo > 0) buffCarapacaTempo = Math.max(0, buffCarapacaTempo - dt);
+  if (monstroSkillCD > 0) monstroSkillCD = Math.max(0, monstroSkillCD - dt);
   if (corteDuploTimer > 0) {
     corteDuploTimer = Math.max(0, corteDuploTimer - dt);
     if (corteDuploTimer === 0) executarGolpeMelee(215, 1.8, "#ff9955", "corte_duplo");
@@ -1468,7 +1739,7 @@ function atualizar(dt) {
     if (pr.vida <= 0) { projeteis.splice(i, 1); continue; }
     if (pr.ehInimigo) {
       if (Math.abs(pr.x - heroiX) <= 44 + pr.raio) {
-        aplicarDanoNoHeroi(pr.tipoInimigo, pr.x);
+        aplicarDanoNoHeroi(pr.tipoInimigo, pr.x, { atkEscala: pr.atkInimigo });
         projeteis.splice(i, 1);
         if (cena !== "floresta") break;
       }
@@ -1681,10 +1952,26 @@ function desenharCenaFloresta() {
     ctx.fillRect(0, 0, LARGURA, MUNDO_H);
   }
 
-  caixa(18, 18, 250, 48, 16, "rgba(27, 18, 12, 0.72)", "#f2c14e", 3);
+  const difAtual = obterDificuldadeAtual();
+  caixa(18, 18, 256, 48, 16, "rgba(27, 18, 12, 0.72)", "#f2c14e", 3);
   ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "bold 19px sans-serif";
   ctx.fillText(`LOOP #${progresso.loops}`, 36, 42);
-  ctx.fillStyle = "#f2c14e"; ctx.textAlign = "right"; ctx.fillText(`${progresso.pontosLoop} pts`, 250, 42);
+  ctx.fillStyle = "#f2c14e"; ctx.textAlign = "right"; ctx.fillText(`${progresso.pontosLoop} pts`, 256, 42);
+
+  // Barra de Essência por Abates + Dificuldade
+  const metaEss = metaEssenciaPonto();
+  const fracEss = Math.max(0, Math.min(1, (progresso.essenciaPontos || 0) / metaEss));
+  caixa(18, 72, 256, 32, 10, "rgba(27, 18, 12, 0.75)", difAtual.cor, 2);
+  if (fracEss > 0) {
+    ctx.save(); ctx.beginPath(); ctx.roundRect(22, 76, 248, 24, 8); ctx.clip();
+    ctx.fillStyle = "rgba(242, 193, 78, 0.28)";
+    ctx.fillRect(22, 76, 248 * fracEss, 24);
+    ctx.restore();
+  }
+  ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "left"; ctx.font = "bold 13px sans-serif";
+  ctx.fillText(`Abates: ${progresso.abatesTotais || 0} (${Math.round(fracEss * 100)}%)`, 30, 88);
+  ctx.fillStyle = difAtual.cor; ctx.textAlign = "right";
+  ctx.fillText(difAtual.nome, 264, 88);
 
   const distM = Math.round(Math.abs(heroiX) / 10);
   const tierF = tierFlorestaAtual(Math.abs(heroiX));
@@ -1694,10 +1981,10 @@ function desenharCenaFloresta() {
 
   // Buffs ativos
   buffsAtivos.slice(0, 3).forEach((b, i) => {
-    caixa(18, 74 + i * 38, 190, 32, 10, "rgba(27,18,12,0.72)", "#6ec94b", 2);
+    caixa(18, 112 + i * 38, 190, 32, 10, "rgba(27,18,12,0.72)", "#6ec94b", 2);
     ctx.fillStyle = "#c8ffad"; ctx.textAlign = "center"; ctx.font = "bold 14px sans-serif";
     const nm = b.tipo === "buff_atk" ? `ATQ +${b.valor}` : b.tipo === "buff_def" ? `DEF +${b.valor}` : b.tipo === "buff_vel" ? `VEL +${b.valor}` : `ROUBO ×${b.valor}`;
-    ctx.fillText(`${nm} (${Math.ceil(b.tempo)}s)`, 113, 90 + i * 38);
+    ctx.fillText(`${nm} (${Math.ceil(b.tempo)}s)`, 113, 128 + i * 38);
   });
 
   ctx.restore();
@@ -1735,29 +2022,60 @@ function desenharCenaFloresta() {
   caixa(BTN_USAR_POCAO_HUD.x, BTN_USAR_POCAO_HUD.y, BTN_USAR_POCAO_HUD.w, BTN_USAR_POCAO_HUD.h, 14, poc ? "#2d6a22" : "#6e5a47", "#41220f", 4);
   ctx.fillStyle = poc ? "#f6fff0" : "#d9cbb8"; ctx.textAlign = "center";
   ctx.font = "bold 16px sans-serif";
-  ctx.fillText(poc ? poc.nome.slice(0, 18) : "Sem poção [Q]", BTN_USAR_POCAO_HUD.x + 107, BTN_USAR_POCAO_HUD.y + 21);
+  ctx.fillText(poc ? poc.nome.slice(0, 22) : "Sem poção [Q]", BTN_USAR_POCAO_HUD.x + 129, BTN_USAR_POCAO_HUD.y + 20);
   ctx.font = "bold 13px sans-serif";
-  ctx.fillText(poc ? `Usar [Q] (×${poc.qtd})` : "Crafte na Alquimia", BTN_USAR_POCAO_HUD.x + 107, BTN_USAR_POCAO_HUD.y + 42);
+  ctx.fillText(poc ? `Usar [Q] (×${poc.qtd})` : "Crafte na Alquimia", BTN_USAR_POCAO_HUD.x + 129, BTN_USAR_POCAO_HUD.y + 40);
 
-  // 3 Skills Ativas (Corte Duplo, Bola de Energia, Escudo de Luz)
+  // 4 Skills Ativas ([1] Corte, [2] Orbe, [3] Escudo, [4] Habilidade Roubada de Monstro)
+  const habEq = progresso.habilidadeMonstroEquipada ? HABILIDADES_MONSTROS[progresso.habilidadeMonstroEquipada] : null;
   for (const sk of SKILLS_HUD) {
-    const cd = skillsCD[sk.id] || 0;
-    const pronta = cd <= 0;
-    circulo(sk.cx, sk.cy, sk.r, pronta ? "#3b2314" : "#241913", pronta ? "#f2c14e" : "#6e5a47", 4);
-    const imgSk = imagens[sk.img];
-    if (imgSk) {
-      ctx.save();
-      ctx.beginPath(); ctx.arc(sk.cx, sk.cy, sk.r - 4, 0, Math.PI * 2); ctx.clip();
-      if (!pronta) ctx.filter = "grayscale(0.85) brightness(0.45)";
-      ctx.drawImage(imgSk, sk.cx - sk.r + 3, sk.cy - sk.r + 3, (sk.r - 3) * 2, (sk.r - 3) * 2);
-      ctx.restore();
+    const ehMonstro = sk.id === "monstro";
+    const liberada = ehMonstro ? stats.eff.desbloqueiaRouboHab : Boolean(stats.eff[sk.reqEff]);
+    const pronta = ehMonstro
+      ? (liberada && Boolean(habEq) && monstroSkillCD <= 0)
+      : (liberada && (skillsCD[sk.id] || 0) <= 0);
+    const cd = ehMonstro ? monstroSkillCD : (skillsCD[sk.id] || 0);
+
+    const corBorda = !liberada ? "#5e493b" : (ehMonstro ? (habEq ? habEq.cor : "#d182e0") : (pronta ? "#f2c14e" : "#6e5a47"));
+    circulo(sk.cx, sk.cy, sk.r, pronta ? "#3b2314" : "#221812", corBorda, 4);
+
+    if (ehMonstro) {
+      if (habEq && liberada) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(sk.cx, sk.cy, sk.r - 5, 0, Math.PI * 2);
+        ctx.fillStyle = pronta ? habEq.cor + "44" : "rgba(30,20,16,0.85)";
+        ctx.fill();
+        ctx.fillStyle = pronta ? habEq.cor : "#8f7e70";
+        ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(habEq.nome.slice(0, 4).toUpperCase(), sk.cx, sk.cy + 1);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = liberada ? "#d9be8c" : "#8c7a6b";
+        ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(liberada ? "VAZIO" : "10º UP", sk.cx, sk.cy + 1);
+      }
+    } else {
+      const imgSk = imagens[sk.img];
+      if (imgSk) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(sk.cx, sk.cy, sk.r - 4, 0, Math.PI * 2); ctx.clip();
+        if (!liberada) ctx.filter = "grayscale(1) brightness(0.28)";
+        else if (!pronta) ctx.filter = "grayscale(0.85) brightness(0.45)";
+        ctx.drawImage(imgSk, sk.cx - sk.r + 3, sk.cy - sk.r + 3, (sk.r - 3) * 2, (sk.r - 3) * 2);
+        ctx.restore();
+      }
+      if (!liberada) {
+        ctx.fillStyle = "#ffcf70"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("ÁRVORE", sk.cx, sk.cy + 1);
+      }
     }
-    if (!pronta) {
-      ctx.fillStyle = "#fff"; ctx.font = "bold 20px sans-serif"; ctx.textAlign = "center";
+    if (liberada && cd > 0) {
+      ctx.fillStyle = "#fff"; ctx.font = "bold 18px sans-serif"; ctx.textAlign = "center";
       ctx.fillText(cd.toFixed(1), sk.cx, sk.cy + 1);
     }
-    ctx.fillStyle = "#41220f"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(`[${sk.tecla}] ${sk.nome}`, sk.cx, sk.cy + sk.r + 14);
+    ctx.fillStyle = "#41220f"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+    const rotulo = ehMonstro ? (habEq ? habEq.nome.slice(0, 8) : "Monstro") : sk.nome;
+    ctx.fillText(`[${sk.tecla}] ${rotulo}`, sk.cx, sk.cy + sk.r + 13);
   }
 
   // Botão de Ataque Principal (muda conforme arma equipada!)
@@ -1801,24 +2119,34 @@ function desenharModalBau() {
   ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 28px sans-serif";
   ctx.fillText("Casa · Baú e Status", 68, 112);
 
-  // Abas
-  const abas = [{ id: "status", nome: "Status", x: 66 }, { id: "equipamentos", nome: `Itens (${progresso.itensCraftados.length})`, x: 264 }, { id: "materiais", nome: `Mat. (${LISTA_MATERIAIS.length})`, x: 464 }];
+  // 4 Abas do Baú
+  const abas = [
+    { id: "status", nome: "Status", x: 66 },
+    { id: "equipamentos", nome: `Itens (${progresso.itensCraftados.length})`, x: 214 },
+    { id: "materiais", nome: `Mat. (${LISTA_MATERIAIS.length})`, x: 362 },
+    { id: "habilidades", nome: `Hab. (${progresso.habilidadesMonstros.length})`, x: 510 }
+  ];
   for (const a of abas) {
     const ativo = abaBau === a.id;
-    caixa(a.x, 152, 190, 44, 12, ativo ? "#4a2e1a" : "#d9be8c", ativo ? "#f2c14e" : "#6e4726", 3);
-    ctx.fillStyle = ativo ? "#f2c14e" : "#41220f"; ctx.textAlign = "center"; ctx.font = "bold 17px sans-serif";
-    ctx.fillText(a.nome, a.x + 95, 174);
+    caixa(a.x, 152, 142, 44, 12, ativo ? "#4a2e1a" : "#d9be8c", ativo ? "#f2c14e" : "#6e4726", 3);
+    ctx.fillStyle = ativo ? "#f2c14e" : "#41220f"; ctx.textAlign = "center"; ctx.font = "bold 15px sans-serif";
+    ctx.fillText(a.nome, a.x + 71, 174);
   }
 
   if (abaBau === "status") {
     const stats = calcularStatusHeroi();
+    const dif = obterDificuldadeAtual();
     caixa(66, 214, 588, 224, 18, "#e3c58e", "#41220f", 4);
     ctx.save(); ctx.beginPath(); ctx.roundRect(82, 232, 140, 186, 14); ctx.fillStyle = "#f6e6c4"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#41220f"; ctx.stroke(); ctx.clip();
     ctx.translate(152, 404); ctx.scale(0.165, 0.165); ctx.drawImage(imagens.idle, -HEROI.ancoraX, -HEROI.ancoraY); ctx.restore();
 
-    ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 23px sans-serif";
-    ctx.fillText(`Aventureira · Loop #${progresso.loops}`, 240, 246);
-    ctx.font = "bold 16px sans-serif"; ctx.fillStyle = "#2d6a22";
+    ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 21px sans-serif";
+    ctx.fillText(`Loop #${progresso.loops} · Abates: ${progresso.abatesTotais || 0}`, 240, 240);
+    caixa(BTN_BAU_DIF.x, BTN_BAU_DIF.y, BTN_BAU_DIF.w, BTN_BAU_DIF.h, 10, "#4a2e1a", dif.cor, 3);
+    ctx.fillStyle = dif.cor; ctx.textAlign = "center"; ctx.font = "bold 14px sans-serif";
+    ctx.fillText(`Dif: ${dif.nome} ▾`, BTN_BAU_DIF.x + BTN_BAU_DIF.w / 2, BTN_BAU_DIF.y + 18);
+
+    ctx.textAlign = "left"; ctx.font = "bold 15px sans-serif"; ctx.fillStyle = "#2d6a22";
     ctx.fillText(`Roubo: ${stats.taxaRoubo > 0 ? (stats.taxaRoubo * 100).toFixed(4).replace(".", ",") + "%" : "Bloqueado (1 pt na Árvore)"}`, 240, 274);
 
     const rows = [
@@ -1861,7 +2189,61 @@ function desenharModalBau() {
   }
 
   ctx.save(); ctx.beginPath(); ctx.rect(56, 210, 608, 476); ctx.clip();
-  if (abaBau === "equipamentos") {
+  if (abaBau === "habilidades") {
+    const stats = calcularStatusHeroi();
+    const chanceEx = chanceRouboHabilidade(stats, INIMIGOS_DATA.slime_green, "slime_green");
+    caixa(66, 218, 588, 128, 14, "#e3c58e", "#41220f", 3);
+    ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 16px sans-serif";
+    ctx.fillText("Habilidades da Árvore:", 84, 242);
+    const resumoSk = [
+      ["[1] Corte Duplo", stats.eff.liberaSkillCorte],
+      ["[2] Bola Energia", stats.eff.liberaSkillBola],
+      ["[3] Escudo Luz", stats.eff.liberaSkillEscudo]
+    ];
+    resumoSk.forEach(([nm, ok], i) => {
+      const sx = 84 + i * 190;
+      ctx.fillStyle = ok ? "#2d6a22" : "#7a6855"; ctx.font = "bold 14px sans-serif";
+      ctx.fillText(`${ok ? "✓" : "✕"} ${nm}`, sx, 272);
+    });
+    ctx.fillStyle = stats.eff.desbloqueiaRouboHab ? "#6b2d99" : "#7a6855";
+    ctx.font = "bold 15px sans-serif";
+    ctx.fillText(
+      stats.eff.desbloqueiaRouboHab
+        ? `10º Upgrade Ativo · Chance base de roubo (Tier 1): ${formatarChanceHab(chanceEx)}`
+        : "10º Upgrade (Roubar Habilidades): bloqueado — veja o botão '10º' na Árvore",
+      84, 304
+    );
+    ctx.fillStyle = "#6e4726"; ctx.font = "13px sans-serif";
+    ctx.fillText(`Dano bônus em skills roubadas: +${Math.round((stats.eff.danoSkillMonstro || 0) * 100)}%`, 84, 328);
+
+    ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 16px sans-serif";
+    ctx.fillText("Habilidades de Monstros (clique para equipar no slot [4]):", 68, 372);
+
+    ctx.save(); ctx.beginPath(); ctx.rect(56, 384, 608, 300); ctx.clip();
+    const listaMon = Object.values(HABILIDADES_MONSTROS).filter(h => INIMIGOS_DATA[h.origemId]?.ativo);
+    listaMon.forEach((h, i) => {
+      const y = 392 + i * 68 - scrollBau;
+      if (y + 58 < 384 || y > 686) return;
+      const tem = progresso.habilidadesMonstros.includes(h.id);
+      const eq = progresso.habilidadeMonstroEquipada === h.id;
+      caixa(66, y, 588, 58, 12, eq ? "#4a2e1a" : (tem ? "#e3c58e" : "#cbb38a"), eq ? "#f2c14e" : (tem ? h.cor : "#7a6855"), 3);
+      ctx.textAlign = "left";
+      ctx.fillStyle = eq ? "#f2c14e" : (tem ? "#41220f" : "#6b5a49");
+      ctx.font = "bold 16px sans-serif";
+      ctx.fillText(`${h.nome} (${h.origemNome})`, 84, y + 21);
+      ctx.fillStyle = eq ? "#e6cfa3" : "#5e493b";
+      ctx.font = "12px sans-serif";
+      ctx.fillText(h.desc, 84, y + 43);
+      ctx.textAlign = "right"; ctx.font = "bold 13px sans-serif";
+      if (eq) { ctx.fillStyle = "#a6f08c"; ctx.fillText("EQUIPADA [4]", 638, y + 29); }
+      else if (tem) { ctx.fillStyle = "#2d6a22"; ctx.fillText("EQUIPAR", 638, y + 29); }
+      else {
+        const chM = chanceRouboHabilidade(stats, INIMIGOS_DATA[h.origemId], h.origemId);
+        ctx.fillStyle = "#6e4726"; ctx.fillText(stats.eff.desbloqueiaRouboHab ? formatarChanceHab(chM) : "Bloqueada", 638, y + 29);
+      }
+    });
+    ctx.restore();
+  } else if (abaBau === "equipamentos") {
     if (progresso.itensCraftados.length === 0) {
       ctx.textAlign = "center"; ctx.fillStyle = "#6e4726"; ctx.font = "bold 20px sans-serif";
       ctx.fillText("Nenhum item craftado ainda.", LARGURA / 2, 390);
@@ -1905,6 +2287,7 @@ function desenharModalBau() {
 function desenharCenaVila() {
   const camX = Math.max(0, Math.min(VILA_LARGURA_TOTAL - LARGURA, vilaX - HEROI.telaX));
   const setor = setorAtualDaVila(), inter = interacaoProximaNaVila(), stats = calcularStatusHeroi();
+  const difAtual = obterDificuldadeAtual();
 
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, LARGURA, MUNDO_H); ctx.clip();
   for (let i = 0; i < VILA_SETORES.length; i++) {
@@ -1941,10 +2324,14 @@ function desenharCenaVila() {
   ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "left"; ctx.font = "bold 18px sans-serif"; ctx.fillText(`LOOP #${progresso.loops}`, 492, 40);
   ctx.fillStyle = "#f2c14e"; ctx.textAlign = "right"; ctx.fillText(`${progresso.pontosLoop} pts`, 688, 40);
 
+  caixa(BTN_VILA_DIF.x, BTN_VILA_DIF.y, BTN_VILA_DIF.w, BTN_VILA_DIF.h, 12, "rgba(27,18,12,0.86)", difAtual.cor, 3);
+  ctx.fillStyle = difAtual.cor; ctx.textAlign = "center"; ctx.font = "bold 15px sans-serif";
+  ctx.fillText(`Dif: ${difAtual.nome} (${progresso.abatesTotais || 0} abates) ▾`, BTN_VILA_DIF.x + BTN_VILA_DIF.w / 2, BTN_VILA_DIF.y + 20);
+
   if (avisoVilaTempo > 0 && avisoVila && !modalVila) {
     ctx.save(); ctx.globalAlpha = Math.min(1, avisoVilaTempo);
-    caixa(36, 92, 648, 46, 14, "rgba(32,74,30,0.92)", "#f2c14e", 3);
-    ctx.fillStyle = "#f6fff0"; ctx.textAlign = "center"; ctx.font = "bold 16px sans-serif"; ctx.fillText(avisoVila, LARGURA / 2, 115);
+    caixa(24, 122, 672, 46, 14, "rgba(32,74,30,0.92)", "#f2c14e", 3);
+    ctx.fillStyle = "#f6fff0"; ctx.textAlign = "center"; ctx.font = "bold 15px sans-serif"; ctx.fillText(avisoVila, LARGURA / 2, 145);
     ctx.restore();
   }
   if (modalVila === "bau") desenharModalBau();
@@ -2198,7 +2585,7 @@ function desenharCenaLoopResumo() {
   caixa(58, 128, 604, 594, 28, "#f0d8a8", "#f2c14e", 6);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillStyle = "#41220f"; ctx.font = "bold 46px sans-serif"; ctx.fillText("Loop Temporal", LARGURA / 2, 190);
-  ctx.fillStyle = "#8a3a22"; ctx.font = "bold 22px sans-serif"; ctx.fillText(`Loop #${resumoLoop.loopNumero} · Você caiu para: ${resumoLoop.inimigoNome}`, LARGURA / 2, 236);
+  ctx.fillStyle = "#8a3a22"; ctx.font = "bold 20px sans-serif"; ctx.fillText(`Loop #${resumoLoop.loopNumero} · ${resumoLoop.difNome || "Normal"} · Caiu para: ${resumoLoop.inimigoNome}`, LARGURA / 2, 236);
 
   caixa(94, 268, 532, 76, 18, "#fff5db", "#d9a230", 4);
   ctx.fillStyle = "#41220f"; ctx.font = "bold 26px sans-serif";
@@ -2289,6 +2676,10 @@ function desenharCenaArvore() {
       ctx.beginPath(); ctx.arc(no.x, no.y, r + 8, 0, Math.PI * 2);
       ctx.strokeStyle = `rgba(242,193,78,${pulso.toFixed(2)})`; ctx.lineWidth = 5; ctx.stroke();
     }
+    if (no.especial === "decimo_upgrade") {
+      ctx.beginPath(); ctx.arc(no.x, no.y, r + 15, 0, Math.PI * 2);
+      ctx.strokeStyle = "#d182e0"; ctx.lineWidth = 4; ctx.stroke();
+    }
     if (sel) {
       ctx.beginPath(); ctx.arc(no.x, no.y, r + 12, 0, Math.PI * 2);
       ctx.strokeStyle = "#f2c14e"; ctx.lineWidth = 4; ctx.stroke();
@@ -2314,11 +2705,11 @@ function desenharCenaArvore() {
   }
   ctx.restore();
 
-  // Controles de zoom
-  for (const [b, txt] of [[BTN_ARVORE_MAIS, "+"], [BTN_ARVORE_MENOS, "−"], [BTN_ARVORE_CENTRAR, "⊙"]]) {
-    caixa(b.x, b.y, b.w, b.h, 12, "rgba(43,25,14,0.9)", "#f2c14e", 3);
-    ctx.fillStyle = "#f2c14e"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = txt === "⊙" ? "bold 24px sans-serif" : "bold 30px sans-serif";
+  // Controles de zoom + atalho para 10º upgrade
+  for (const [b, txt] of [[BTN_ARVORE_MAIS, "+"], [BTN_ARVORE_MENOS, "−"], [BTN_ARVORE_CENTRAR, "⊙"], [BTN_ARVORE_DECIMO, "10º"]]) {
+    caixa(b.x, b.y, b.w, b.h, 12, b === BTN_ARVORE_DECIMO ? "rgba(74,34,92,0.92)" : "rgba(43,25,14,0.9)", b === BTN_ARVORE_DECIMO ? "#d182e0" : "#f2c14e", 3);
+    ctx.fillStyle = b === BTN_ARVORE_DECIMO ? "#f3d1ff" : "#f2c14e"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = txt === "⊙" ? "bold 24px sans-serif" : txt === "10º" ? "bold 18px sans-serif" : "bold 30px sans-serif";
     ctx.fillText(txt, b.x + 27, b.y + 27);
   }
 
@@ -2338,20 +2729,22 @@ function desenharCenaArvore() {
   desenharPergaminho(ARVORE_BOTTOM_Y, ALTURA - ARVORE_BOTTOM_Y);
   ctx.fillStyle = "#41220f"; ctx.fillRect(0, ARVORE_BOTTOM_Y, LARGURA, 5);
   const no = ARVORE.porId.get(noSelecionadoId) || ARVORE.porId.get("loop_temporal");
-  const lib = temNo(no.id), disp = noDisponivel(no), pode = disp && progresso.pontosLoop >= no.custo;
+  const lib = temNo(no.id), conOk = conexaoLiberada(no);
+  const reqExtras = requisitosExtrasNo(no, ARVORE, progresso.nosDesbloqueados);
+  const disp = noDisponivel(no), pode = disp && progresso.pontosLoop >= no.custo;
 
-  ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = "#41220f"; ctx.font = "bold 28px sans-serif";
-  ctx.fillText(no.nome, 48, 976);
-  caixa(48, 1004, 226, 34, 10, RAMOS_INFO[no.ramo]?.cor || "#f2c14e", "#41220f", 3);
-  ctx.fillStyle = "#1b120c"; ctx.textAlign = "center"; ctx.font = "bold 15px sans-serif";
-  ctx.fillText(`${RAMOS_INFO[no.ramo]?.nome || ""} · Anel ${no.anel}`, 161, 1021);
+  ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = "#41220f"; ctx.font = "bold 26px sans-serif";
+  ctx.fillText(no.nome, 48, 974);
+  caixa(48, 1002, 238, 32, 10, RAMOS_INFO[no.ramo]?.cor || "#f2c14e", "#41220f", 3);
+  ctx.fillStyle = "#1b120c"; ctx.textAlign = "center"; ctx.font = "bold 14px sans-serif";
+  ctx.fillText(`${RAMOS_INFO[no.ramo]?.nome || ""} · Anel ${no.anel}${no.especial === "decimo_upgrade" ? " · 10º UP" : ""}`, 167, 1018);
 
-  caixa(492, 960, 182, 42, 12, lib ? "#2d6a22" : (disp ? "#d9a230" : "#705740"), "#41220f", 3);
+  caixa(492, 958, 182, 42, 12, lib ? "#2d6a22" : (disp ? "#d9a230" : "#705740"), "#41220f", 3);
   ctx.fillStyle = "#fff"; ctx.font = "bold 16px sans-serif";
-  ctx.fillText(lib ? "LIBERADO" : (disp ? `CUSTO: ${no.custo} PT${no.custo === 1 ? "" : "S"}` : "BLOQUEADO"), 583, 981);
+  ctx.fillText(lib ? "LIBERADO" : (disp ? `CUSTO: ${no.custo} PT${no.custo === 1 ? "" : "S"}` : "BLOQUEADO"), 583, 979);
 
-  ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillStyle = "#41220f"; ctx.font = "20px sans-serif";
-  quebrarTexto(no.desc, 48, 1054, 624, 27);
+  ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillStyle = "#41220f"; ctx.font = "18px sans-serif";
+  quebrarTexto(no.desc, 48, 1048, 624, 24);
 
   ctx.textBaseline = "middle"; ctx.textAlign = "center";
   if (lib) {
@@ -2363,9 +2756,12 @@ function desenharCenaArvore() {
   } else if (disp) {
     caixa(BTN_ARVORE_COMPRAR.x, BTN_ARVORE_COMPRAR.y, BTN_ARVORE_COMPRAR.w, BTN_ARVORE_COMPRAR.h, 18, "#8f755a", "#41220f", 4);
     ctx.fillStyle = "#f6e6c4"; ctx.font = "bold 22px sans-serif"; ctx.fillText(`Precisa de ${no.custo} pts (você tem ${progresso.pontosLoop})`, LARGURA / 2, BTN_ARVORE_COMPRAR.y + 36);
+  } else if (conOk && !reqExtras.ok) {
+    caixa(BTN_ARVORE_COMPRAR.x, BTN_ARVORE_COMPRAR.y, BTN_ARVORE_COMPRAR.w, BTN_ARVORE_COMPRAR.h, 18, "#5d3573", "#41220f", 4);
+    ctx.fillStyle = "#f6e6ff"; ctx.font = "bold 17px sans-serif"; ctx.fillText(`Falta: ${reqExtras.motivos.join(" · ")}`, LARGURA / 2, BTN_ARVORE_COMPRAR.y + 36);
   } else {
     caixa(BTN_ARVORE_COMPRAR.x, BTN_ARVORE_COMPRAR.y, BTN_ARVORE_COMPRAR.w, BTN_ARVORE_COMPRAR.h, 18, "#6e5a47", "#41220f", 4);
-    ctx.fillStyle = "#e0d0b8"; ctx.font = "bold 22px sans-serif"; ctx.fillText("Libere o nó anterior primeiro", LARGURA / 2, BTN_ARVORE_COMPRAR.y + 36);
+    ctx.fillStyle = "#e0d0b8"; ctx.font = "bold 21px sans-serif"; ctx.fillText("Libere o nó anterior primeiro", LARGURA / 2, BTN_ARVORE_COMPRAR.y + 36);
   }
 }
 

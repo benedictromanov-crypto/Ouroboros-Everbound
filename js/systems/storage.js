@@ -13,6 +13,13 @@ export function criarProgressoPadrao() {
     itensCraftados: [],     // [{ uid, receitaId, nome, tipo, slot, qualidade, stats, efeito, qtd }]
     equipado: { arma: null, armadura: null, escudo: null, acessorio: null }, // uid
     mortesPorInimigo: {},
+    abatesTotais: 0,
+    abatesPorInimigo: {},
+    essenciaPontos: 0,
+    pontosPorAbateTotal: 0,
+    dificuldade: 0,
+    habilidadesMonstros: [],
+    habilidadeMonstroEquipada: null,
     craftsTotais: { horrivel: 0, meia_boca: 0, perfeito: 0 },
     proximoUid: 1
   };
@@ -37,6 +44,13 @@ export function carregarProgresso(arvorePorId) {
       : [];
     if (!nos.includes("loop_temporal")) nos.unshift("loop_temporal");
 
+    const habs = Array.isArray(d.habilidadesMonstros)
+      ? d.habilidadesMonstros.filter(x => typeof x === "string")
+      : [];
+    const habEq = (typeof d.habilidadeMonstroEquipada === "string" && habs.includes(d.habilidadeMonstroEquipada))
+      ? d.habilidadeMonstroEquipada
+      : (habs[0] || null);
+
     const progresso = {
       versao: 2,
       loops: Number.isFinite(d.loops) ? Math.max(0, Math.floor(d.loops)) : 0,
@@ -53,6 +67,13 @@ export function carregarProgresso(arvorePorId) {
         ? { arma: d.equipado.arma || null, armadura: d.equipado.armadura || null, escudo: d.equipado.escudo || null, acessorio: d.equipado.acessorio || null }
         : { arma: null, armadura: null, escudo: null, acessorio: null },
       mortesPorInimigo: (d.mortesPorInimigo && typeof d.mortesPorInimigo === "object") ? d.mortesPorInimigo : {},
+      abatesTotais: Number.isFinite(d.abatesTotais) ? Math.max(0, Math.floor(d.abatesTotais)) : 0,
+      abatesPorInimigo: (d.abatesPorInimigo && typeof d.abatesPorInimigo === "object") ? d.abatesPorInimigo : {},
+      essenciaPontos: Number.isFinite(d.essenciaPontos) ? Math.max(0, d.essenciaPontos) : 0,
+      pontosPorAbateTotal: Number.isFinite(d.pontosPorAbateTotal) ? Math.max(0, Math.floor(d.pontosPorAbateTotal)) : 0,
+      dificuldade: Number.isFinite(d.dificuldade) ? Math.max(0, Math.min(3, Math.floor(d.dificuldade))) : 0,
+      habilidadesMonstros: habs,
+      habilidadeMonstroEquipada: habEq,
       craftsTotais: (d.craftsTotais && typeof d.craftsTotais === "object")
         ? { horrivel: d.craftsTotais.horrivel || 0, meia_boca: d.craftsTotais.meia_boca || 0, perfeito: d.craftsTotais.perfeito || 0 }
         : { horrivel: 0, meia_boca: 0, perfeito: 0 },
