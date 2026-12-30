@@ -101,7 +101,6 @@ public final class MainActivity extends Activity {
                 }
                 return new WebResourceResponse(
                         mimeType,
-                        null,
                         "UTF-8",
                         200,
                         "OK",
