@@ -215,7 +215,7 @@ import {
   TITULOS, TITULO_POR_ID, ITENS_LOJA, CONQUISTAS,
   gerarContratos, obterRankCombo, maestriaInimigo
 } from "./js/data/worldData.js";
-import { tocarSom, alternarMudo, somEstaMudo } from "./js/systems/audio.js";
+import { tocarSom, alternarMudo, somEstaMudo, atualizarMusica, pararMusica, desbloquearAudio } from "./js/systems/audio.js";
 import { ABAS_BAU, maxScrollAbaExtra, desenharAbaExtra, descreverEncanto } from "./js/systems/worldUI.js";
 import { obterRankPorIndex, checarRequisitosRankUp, obterBuffsRank } from "./js/data/rankSystem.js";
 import { desenharHeroiCompleto, desenharEmblemaRank } from "./js/systems/playerSprites.js";
@@ -2173,6 +2173,8 @@ addEventListener("keydown", e => {
   teclas.add(e.code);
 });
 addEventListener("keyup", e => teclas.delete(e.code));
+addEventListener("pointerdown", () => desbloquearAudio(), { capture: true, passive: true });
+addEventListener("keydown", () => desbloquearAudio(), { capture: true, passive: true });
 addEventListener("blur", () => { teclas.clear(); joyPointer = null; joyDX = 0; arvoreDrag = null; craftDrag = null; });
 
 function lerEixo() {
@@ -2822,8 +2824,41 @@ function atualizarInimigo(s, dt) {
   }
 }
 
+function sincronizarMusicaCena() {
+  if (quebraIntroAtiva) {
+    pararMusica();
+    return;
+  }
+  if (!progresso.criacaoConcluida) {
+    atualizarMusica("arvore");
+    return;
+  }
+  if (cena === "arvore" || cena === "loop_resumo" || (cena === "vila" && modalVila === "bau" && abaBau === "altar")) {
+    atualizarMusica("arvore");
+    return;
+  }
+  if (cena === "bancada" || cena === "qte") {
+    atualizarMusica("bancada");
+    return;
+  }
+  if (cena === "floresta") {
+    const temBoss = slimes.some(s => INIMIGOS_DATA[s.tipo]?.boss);
+    if (temBoss) {
+      atualizarMusica("boss");
+    } else if (progresso.quebraDimensional) {
+      atualizarMusica("quebra_dimensional");
+    } else {
+      const b = obterBiomaAtual().id;
+      atualizarMusica(b === "caverna" ? "caverna" : b === "ruinas" ? "ruinas" : "floresta");
+    }
+    return;
+  }
+  atualizarMusica("vila");
+}
+
 // ===== LÓGICA =====
 function atualizar(dt) {
+  sincronizarMusicaCena();
   if (!progresso.criacaoConcluida || quebraIntroAtiva) return;
   if (avisoVilaTempo > 0) avisoVilaTempo = Math.max(0, avisoVilaTempo - dt);
   for (let i = toasts.length - 1; i >= 0; i--) {
@@ -4347,6 +4382,8 @@ function abrirCriacaoPersonagem() {
 }
 
 function iniciarSequenciaQuebraDimensional(aoFinalizar) {
+  desbloquearAudio();
+  pararMusica();
   quebraIntroAtiva = true;
   let passo = 5;
   elQuebraSofra.classList.remove("ativo");
@@ -4354,6 +4391,7 @@ function iniciarSequenciaQuebraDimensional(aoFinalizar) {
   elQuebraCont.textContent = String(passo);
   elQuebra.classList.add("tremor");
   elQuebra.classList.remove("oculto");
+  tocarSom("vortex");
   tocarSom("boss");
 
   const timer = setInterval(() => {

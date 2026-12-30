@@ -1,11 +1,46 @@
-// ===== MOTOR DE ÁUDIO PROCEDURAL (WEB AUDIO API) =====
-// Funciona 100% offline sem arquivos externos. Respeita desbloqueio automático por gesto do usuário.
+// ===== MOTOR DE ÁUDIO & TRILHA SONORA (WEB AUDIO API + WAV BGM/SFX) =====
+
+const BGM_ARQUIVOS = {
+  vila:                "assets/audio/bgm/bgm_vila.wav",
+  floresta:            "assets/audio/bgm/bgm_floresta.wav",
+  caverna:             "assets/audio/bgm/bgm_caverna.wav",
+  ruinas:              "assets/audio/bgm/bgm_ruinas.wav",
+  boss:                "assets/audio/bgm/bgm_boss.wav",
+  quebra_dimensional:  "assets/audio/bgm/bgm_quebra_dimensional.wav",
+  arvore:              "assets/audio/bgm/bgm_arvore.wav",
+  bancada:             "assets/audio/bgm/bgm_bancada.wav"
+};
+
+const SFX_ARQUIVOS = {
+  vortex: "assets/audio/sfx/sfx_realidade_rachando_vortex.wav"
+};
+
+const BGM_VOLUME = {
+  vila: 0.30,
+  floresta: 0.28,
+  caverna: 0.30,
+  ruinas: 0.28,
+  boss: 0.34,
+  quebra_dimensional: 0.34,
+  arvore: 0.30,
+  bancada: 0.28
+};
 
 let audioCtx = null;
 let mudo = false;
+let desbloqueado = false;
 
-function garantirCtx() {
-  if (mudo) return null;
+const bufferCache = new Map();
+const fetchPromises = new Map();
+
+let bgmAtual = null;
+let bgmDesejado = null;
+let bgmSource = null;
+let bgmGain = null;
+let bgmLoadToken = 0;
+
+function garantirCtx(forcar = false) {
+  if (mudo && !forcar) return null;
   if (!audioCtx && typeof window !== "undefined") {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (AC) audioCtx = new AC();
@@ -16,18 +51,163 @@ function garantirCtx() {
   return audioCtx;
 }
 
+export function desbloquearAudio() {
+  const c = garantirCtx(true);
+  if (!c) return;
+  desbloqueado = true;
+  if (c.state === "suspended") {
+    c.resume().then(() => {
+      if (!mudo && bgmDesejado && bgmAtual !== bgmDesejado) {
+        iniciarFaixaBGM(bgmDesejado);
+      }
+    }).catch(() => {});
+  } else if (!mudo && bgmDesejado && bgmAtual !== bgmDesejado) {
+    iniciarFaixaBGM(bgmDesejado);
+  }
+}
+
+async function carregarBuffer(caminho) {
+  if (bufferCache.has(caminho)) return bufferCache.get(caminho);
+  if (fetchPromises.has(caminho)) return fetchPromises.get(caminho);
+  const c = garantirCtx(true);
+  if (!c || typeof fetch !== "function") return null;
+
+  const p = fetch(caminho)
+    .then(res => (res.ok ? res.arrayBuffer() : null))
+    .then(arr => (arr ? c.decodeAudioData(arr) : null))
+    .then(decoded => {
+      if (decoded) bufferCache.set(caminho, decoded);
+      fetchPromises.delete(caminho);
+      return decoded;
+    })
+    .catch(() => {
+      fetchPromises.delete(caminho);
+      return null;
+    });
+
+  fetchPromises.set(caminho, p);
+  return p;
+}
+
+function pararFonteBGMImediato() {
+  if (bgmSource) {
+    try {
+      if (bgmGain && audioCtx) {
+        const t = audioCtx.currentTime;
+        bgmGain.gain.cancelScheduledValues(t);
+        bgmGain.gain.setValueAtTime(bgmGain.gain.value, t);
+        bgmGain.gain.linearRampToValueAtTime(0.0001, t + 0.25);
+      }
+      const oldSrc = bgmSource;
+      setTimeout(() => {
+        try { oldSrc.stop(); oldSrc.disconnect(); } catch {}
+      }, 280);
+    } catch {}
+  }
+  bgmSource = null;
+  bgmGain = null;
+  bgmAtual = null;
+}
+
+async function iniciarFaixaBGM(tema) {
+  const caminho = BGM_ARQUIVOS[tema];
+  if (!caminho) {
+    pararFonteBGMImediato();
+    return;
+  }
+  const c = garantirCtx();
+  if (!c || mudo) return;
+  if (c.state === "suspended" && !desbloqueado) return;
+
+  const token = ++bgmLoadToken;
+  const decoded = await carregarBuffer(caminho);
+  if (!decoded || token !== bgmLoadToken || mudo || bgmDesejado !== tema) return;
+
+  pararFonteBGMImediato();
+
+  try {
+    const src = c.createBufferSource();
+    src.buffer = decoded;
+    src.loop = true;
+
+    const gain = c.createGain();
+    const volAlvo = BGM_VOLUME[tema] ?? 0.30;
+    const t0 = c.currentTime;
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(volAlvo, t0 + 0.42);
+
+    src.connect(gain);
+    gain.connect(c.destination);
+    src.start(0);
+
+    bgmSource = src;
+    bgmGain = gain;
+    bgmAtual = tema;
+  } catch {
+    // ignora erro de autoplay
+  }
+}
+
+export function atualizarMusica(tema) {
+  if (bgmDesejado === tema && bgmAtual === tema) return;
+  bgmDesejado = tema || null;
+  if (!tema) {
+    bgmLoadToken++;
+    pararFonteBGMImediato();
+    return;
+  }
+  if (mudo) return;
+  iniciarFaixaBGM(tema);
+}
+
+export function pararMusica() {
+  bgmDesejado = null;
+  bgmLoadToken++;
+  pararFonteBGMImediato();
+}
+
 export function somEstaMudo() {
   return mudo;
 }
 
 export function definirMudo(valor) {
   mudo = Boolean(valor);
+  if (mudo) {
+    bgmLoadToken++;
+    pararFonteBGMImediato();
+  } else if (bgmDesejado) {
+    iniciarFaixaBGM(bgmDesejado);
+  }
 }
 
 export function alternarMudo() {
-  mudo = !mudo;
+  definirMudo(!mudo);
   if (!mudo) tocarSom("clique");
   return mudo;
+}
+
+async function tocarArquivoSFX(caminho, vol = 0.65) {
+  const c = garantirCtx();
+  if (!c || mudo) return;
+  const decoded = await carregarBuffer(caminho);
+  if (decoded && !mudo) {
+    try {
+      const src = c.createBufferSource();
+      src.buffer = decoded;
+      const gain = c.createGain();
+      gain.gain.setValueAtTime(vol, c.currentTime);
+      src.connect(gain);
+      gain.connect(c.destination);
+      src.start(0);
+      return;
+    } catch {}
+  }
+  // Fallback via HTMLAudioElement se o AudioContext ainda não decodificou
+  try {
+    const el = new Audio(caminho);
+    el.volume = Math.min(1, vol);
+    el.play().catch(() => {});
+  } catch {}
 }
 
 function tom(freqIni, freqFim, dur, tipo = "sine", vol = 0.08, atraso = 0) {
@@ -56,6 +236,10 @@ function tom(freqIni, freqFim, dur, tipo = "sine", vol = 0.08, atraso = 0) {
 
 export function tocarSom(id) {
   if (mudo) return;
+  if (SFX_ARQUIVOS[id]) {
+    tocarArquivoSFX(SFX_ARQUIVOS[id], 0.72);
+    return;
+  }
   switch (id) {
     case "soco":      tom(180, 75, 0.09, "triangle", 0.09); break;
     case "corte":     tom(620, 180, 0.11, "sawtooth", 0.055); break;
