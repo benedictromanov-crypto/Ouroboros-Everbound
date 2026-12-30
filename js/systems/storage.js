@@ -46,6 +46,11 @@ export function criarProgressoPadrao() {
     contratosCompletos: 0,
     ascensoes: 0,
     cristaisAsc: 0,
+    rankIndex: 0,
+    maiorRankIndex: 0,
+    prestigiosTotais: 0,
+    abatesNoRank: 0,
+    bossesNoRank: 0,
     craftsTotais: { horrivel: 0, meia_boca: 0, perfeito: 0 },
     proximoUid: 1
   };
@@ -136,6 +141,11 @@ export function carregarProgresso(arvorePorId) {
       contratosCompletos: Number.isFinite(d.contratosCompletos) ? Math.max(0, Math.floor(d.contratosCompletos)) : 0,
       ascensoes: Number.isFinite(d.ascensoes) ? Math.max(0, Math.floor(d.ascensoes)) : 0,
       cristaisAsc: Number.isFinite(d.cristaisAsc) ? Math.max(0, Math.floor(d.cristaisAsc)) : 0,
+      rankIndex: Number.isFinite(d.rankIndex) ? Math.max(0, Math.min(27, Math.floor(d.rankIndex))) : 0,
+      maiorRankIndex: Number.isFinite(d.maiorRankIndex) ? Math.max(0, Math.min(27, Math.floor(d.maiorRankIndex))) : 0,
+      prestigiosTotais: Number.isFinite(d.prestigiosTotais) ? Math.max(0, Math.floor(d.prestigiosTotais)) : 0,
+      abatesNoRank: Number.isFinite(d.abatesNoRank) ? Math.max(0, Math.floor(d.abatesNoRank)) : 0,
+      bossesNoRank: Number.isFinite(d.bossesNoRank) ? Math.max(0, Math.floor(d.bossesNoRank)) : 0,
       craftsTotais: (d.craftsTotais && typeof d.craftsTotais === "object")
         ? { horrivel: d.craftsTotais.horrivel || 0, meia_boca: d.craftsTotais.meia_boca || 0, perfeito: d.craftsTotais.perfeito || 0 }
         : { horrivel: 0, meia_boca: 0, perfeito: 0 },

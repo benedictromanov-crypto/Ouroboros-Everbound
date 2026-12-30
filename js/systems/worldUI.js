@@ -4,9 +4,13 @@ import {
   PETS, TITULOS, ITENS_LOJA, CONQUISTAS,
   maestriaInimigo, ENCANTAMENTO_POR_ID
 } from "../data/worldData.js";
+import {
+  RANKS, obterRankPorIndex, checarRequisitosRankUp, NOMES_ARMA_VISUAL
+} from "../data/rankSystem.js";
 
 export const ABAS_BAU = [
   { id: "status",     nome: "Status" },
+  { id: "rank",       nome: "Rank" },
   { id: "equipamentos", nome: "Itens" },
   { id: "materiais",  nome: "Mat." },
   { id: "habilidades",nome: "Hab." },
@@ -19,6 +23,7 @@ export const ABAS_BAU = [
 ];
 
 export function maxScrollAbaExtra(aba, progresso) {
+  if (aba === "rank") return Math.max(0, RANKS.length * 44 - 165);
   if (aba === "pets") return Math.max(0, PETS.length * 88 - 370);
   if (aba === "bestiario") return Math.max(0, LISTA_INIMIGOS.length * 76 - 410);
   if (aba === "missoes") return Math.max(0, (progresso.contratos?.length || 0) * 110 - 300);
@@ -29,7 +34,104 @@ export function maxScrollAbaExtra(aba, progresso) {
 }
 
 export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
-  const { caixa, circulo, formatarNum, calcularCristaisGanhoAsc, obterImgInimigo } = helpers;
+  const {
+    caixa, circulo, formatarNum, calcularCristaisGanhoAsc, obterImgInimigo,
+    desenharEmblemaRank, desenharHeroiPreview, obterArmaSubtipoEquipada, confirmandoRankUp
+  } = helpers;
+
+  if (aba === "rank") {
+    const info = checarRequisitosRankUp(progresso);
+    const atual = info.atual;
+    const prox = info.prox;
+    const armaSub = obterArmaSubtipoEquipada ? obterArmaSubtipoEquipada() : null;
+
+    // Painel principal do Rank Atual
+    caixa(66, 230, 588, 224, 16, "#2c1b29", atual.cor, 4);
+
+    // Prévia da Heroína com roupa do Rank + Arma equipada
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(80, 244, 134, 196, 12);
+    ctx.fillStyle = "#462f3b"; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = atual.cor; ctx.stroke();
+    ctx.clip();
+    if (desenharHeroiPreview) {
+      desenharHeroiPreview(147, 424, 0.165, atual, armaSub);
+    }
+    ctx.restore();
+
+    if (desenharEmblemaRank) {
+      desenharEmblemaRank(ctx, atual, 258, 274, 28);
+    }
+    ctx.textAlign = "left";
+    ctx.fillStyle = atual.cor; ctx.font = "900 22px sans-serif";
+    ctx.fillText(`RANK ${atual.label}`, 296, 264);
+    ctx.fillStyle = "#e6cfa3"; ctx.font = "bold 12px sans-serif";
+    ctx.fillText(`Prestígios: ${progresso.prestigiosTotais || 0} · Arma: ${armaSub ? (NOMES_ARMA_VISUAL[armaSub] || armaSub) : "Mãos Livres"}`, 296, 287);
+
+    // Comparativo de Buffs (Base do Tier + Sub-rank)
+    ctx.fillStyle = "#f6e6c4"; ctx.font = "bold 12px sans-serif";
+    ctx.fillText(
+      `HP/ATQ ×${atual.atkMult.toFixed(2)}${prox ? ` → ×${prox.atkMult.toFixed(2)}` : " (MÁX)"}  ·  DEF ×${atual.defMult.toFixed(2)}${prox ? ` → ×${prox.defMult.toFixed(2)}` : ""}`,
+      228, 314
+    );
+    ctx.fillStyle = "#a6f08c";
+    ctx.fillText(
+      `XP ×${atual.xpMult.toFixed(2)}  ·  Ouro ×${atual.ouroMult.toFixed(2)}  ·  Hab ×${atual.habMult.toFixed(2)}  ·  +${Math.round(atual.critAdd * 100)}% CRIT`,
+      228, 334
+    );
+
+    // Requisitos para subir de Rank (reseta tudo do zero!)
+    if (info.maximo) {
+      ctx.fillStyle = "#fff2a6"; ctx.textAlign = "center"; ctx.font = "bold 17px sans-serif";
+      ctx.fillText("★ VOCÊ ALCANÇOU O ÁPICE: RANK EX ★", 434, 378);
+    } else {
+      ctx.textAlign = "left"; ctx.fillStyle = "#ffb8a6"; ctx.font = "bold 11px sans-serif";
+      ctx.fillText(`Requisitos p/ ${prox.label} (volta Nv, Ouro, Itens, Árvore ao ZERO!):`, 228, 355);
+      info.itens.forEach((it, idx) => {
+        const rx = 228 + (idx % 2) * 208;
+        const ry = 370 + Math.floor(idx / 2) * 22;
+        ctx.fillStyle = it.ok ? "#a6f08c" : "#f6e6c4";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText(`${it.ok ? "✓" : "•"} ${it.label}: ${Math.min(it.atual, it.req)}/${it.req}`, rx, ry);
+      });
+
+      // Botão de Subir de Rank (2 passos para confirmar o reset total)
+      if (!confirmandoRankUp) {
+        caixa(228, 408, 408, 34, 10, info.pode ? "#a63fe0" : "#5a4654", info.pode ? "#f2c14e" : "#806b79", 3);
+        ctx.fillStyle = info.pode ? "#fff" : "#cbbdc6"; ctx.textAlign = "center"; ctx.font = "bold 13px sans-serif";
+        ctx.fillText(info.pode ? `SUBIR PARA RANK ${prox.label} (PRESTÍGIO)` : `Complete os requisitos p/ ${prox.label}`, 432, 425);
+      } else {
+        caixa(228, 408, 224, 34, 10, "#c93a32", "#f2c14e", 3);
+        ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
+        ctx.fillText("CONFIRMAR RESET TOTAL", 340, 425);
+        caixa(462, 408, 174, 34, 10, "#6e4726", "#e6cfa3", 2);
+        ctx.fillStyle = "#f6e6c4"; ctx.fillText("CANCELAR", 549, 425);
+      }
+    }
+
+    // Cabeçalho da Tabela F- até EX
+    ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 14px sans-serif";
+    ctx.fillText("Escada de Ranks (F- → EX) · base por Tier + bônus pequeno em - / / +:", 68, 476);
+
+    ctx.save(); ctx.beginPath(); ctx.rect(56, 488, 608, 198); ctx.clip();
+    RANKS.forEach((r, i) => {
+      const y = 492 + i * 44 - scrollBau;
+      if (y + 38 < 488 || y > 690) return;
+      const atualEh = r.index === atual.index;
+      const passou = r.index < atual.index;
+      caixa(66, y, 588, 38, 10, atualEh ? "#3b234d" : (passou ? "#d4edc2" : "#e3c58e"), atualEh ? "#f2c14e" : r.cor, atualEh ? 3 : 2);
+      ctx.textAlign = "left";
+      ctx.fillStyle = atualEh ? r.cor : "#41220f"; ctx.font = "bold 14px sans-serif";
+      ctx.fillText(`${passou ? "✓ " : (atualEh ? "▶ " : "")}${r.label}`, 82, y + 19);
+      ctx.fillStyle = atualEh ? "#f6e6c4" : "#5e493b"; ctx.font = "bold 11px sans-serif";
+      ctx.fillText(`HP/ATQ ×${r.atkMult.toFixed(2)}  DEF ×${r.defMult.toFixed(2)}  XP ×${r.xpMult.toFixed(2)}  Ouro ×${r.ouroMult.toFixed(2)}`, 164, y + 19);
+      ctx.textAlign = "right";
+      ctx.fillStyle = atualEh ? "#f2c14e" : (passou ? "#2d6a22" : "#6e4726");
+      ctx.fillText(atualEh ? "ATUAL" : (passou ? "LIBERADO" : `Nv.${r.reqNivel}`), 638, y + 19);
+    });
+    ctx.restore();
+    return;
+  }
 
   if (aba === "pets") {
     caixa(66, 232, 588, 48, 12, "#e3c58e", "#6e4726", 3);
