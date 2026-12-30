@@ -20,23 +20,23 @@ Este documento lista **exatamente** tudo o que já está ativo no jogo e tudo o 
 
 ---
 
-## 2. Personagem — Ataques e Habilidades Pendentes
+## 2. Personagem — Ataques e Habilidades Ativos
 
-| Categoria | Caminho sugerido | Observação |
+| Categoria | Caminho | Observação |
 |---|---|---|
-| Soco / Melee | `assets/characters/player/attacks/melee/player_punch.png` | **Já na pasta** (falta ligar ao ataque) |
-| Corte / Melee | `assets/characters/player/attacks/melee/player_slash.png` | **Já na pasta** (falta ligar ao ataque) |
-| Conjuração / Ranged | `assets/characters/player/attacks/ranged/player_cast.png` | **Já na pasta** (falta ligar ao ataque) |
-| Tiro / Ranged | `assets/characters/player/attacks/ranged/player_shoot.png` | **Já na pasta** (falta ligar ao ataque) |
-| Animações de Skill | `assets/characters/player/skills/animations/` | Animações ativas da personagem |
-| Efeitos de Skill | `assets/characters/player/skills/effects/` | VFX (slashes, auras, explosão temporal) |
-| Ícones de Skill | `assets/characters/player/skills/icons/` | **3 já na pasta:** `skill_corte_duplo.png`, `skill_bola_energia.png`, `skill_escudo_luz.png` |
+| Soco / Melee | `assets/characters/player/attacks/melee/player_punch.png` | **ATIVO** (sem arma equipada) |
+| Corte / Melee | `assets/characters/player/attacks/melee/player_slash.png` | **ATIVO** (espada, adaga, machado) |
+| Conjuração / Ranged | `assets/characters/player/attacks/ranged/player_cast.png` | **ATIVO** (cajado) |
+| Tiro / Ranged | `assets/characters/player/attacks/ranged/player_shoot.png` | **ATIVO** (arco) |
+| Animações de Skill | `assets/characters/player/skills/animations/` | Opcional (VFX procedurais já ativos) |
+| Efeitos de Skill | `assets/characters/player/skills/effects/` | Opcional (arcos, orbes e aura já ativos) |
+| Ícones de Skill | `assets/characters/player/skills/icons/` | **3/3 ATIVOS:** `skill_corte_duplo.png` (`[1]`), `skill_bola_energia.png` (`[2]`), `skill_escudo_luz.png` (`[3]`) |
 
 ---
 
 ## 3. Materiais — Área 1: Floresta (32 total, zero Ouroboros — **32/32 ativos**)
 
-**Tamanho recomendado:** `256×256` ou `512×512` PNG transparente. *(Todos os 32 materiais estão na pasta com `ativo: true` em `js/data/materials.js`; falta apenas conectar o carregador de imagem em `desenharIconeMaterial` para exibi-los no Canvas.)*
+**Tamanho recomendado:** `256×256` ou `512×512` PNG transparente. *(Todos os 32 materiais estão ativos em `js/data/materials.js` e renderizados com seus PNGs reais em `desenharIconeMaterial`.)*
 
 ### Drops de Inimigos (8) — `assets/items/materials/drops/` (8/8 ativos)
 | ID | Nome | Raridade | Origem | Caminho |
@@ -167,13 +167,13 @@ Exemplo para a `espada_cobre`:
 | ID | Nome | Região / Tier | Status | Status (`HP / ATQ / DEF / VEL`) | IA | Drops | Estados de Sprite Necessários |
 |---|---|---|---|---|---|---|---|
 | `slime_green` | Slime Verde | Floresta T1 | **ATIVO** | `100 / 12 / 4 / 128` | `salto` | Gosma (75%), Núcleo Gel. (14%) | `green_forest_slime_{idle,squish,attack}.png` |
-| `horned_rabbit` | Coelho Chifrudo | Floresta T1 | Inativo (**3/3 PNGs**) | `160 / 18 / 6 / 195` | `investida_rapida` | Chifre (65%), Cipó (25%) | `assets/enemies/forest/horned_rabbit/{idle,walk,attack}.png` |
-| `mushroom_walker` | Cogumelo Andarilho | Floresta T2 | Inativo (**3/3 PNGs**) | `260 / 24 / 12 / 92` | `nuvem_esporo` | Esporo (55%), Cog. Verm. (50%), Erva (45%), Flor Lunar (12%) | `assets/enemies/forest/mushroom_walker/{idle,walk,attack}.png` |
-| `forest_beetle` | Besouro da Floresta | Floresta T2 | Inativo (**3/3 PNGs**) | `340 / 29 / 22 / 108` | `tanque` | Carapaça (60%), Cobre (30%) | `assets/enemies/forest/forest_beetle/{idle,walk,attack}.png` |
-| `goblin_scout` | Goblin Batedor | Floresta T2 | Inativo (**3/3 PNGs**) | `420 / 38 / 16 / 168` | `escaramuca` | Trapo (70%), Cobre (35%), Estanho (25%), Ferro (15%) | `assets/enemies/forest/goblin_scout/{idle,walk,attack}.png` |
-| `forest_wolf` | Lobo da Floresta | Floresta T3 | Inativo (**3/3 PNGs**) | `650 / 54 / 22 / 230` | `cacador` | Couro (65%), Presa (25%) | `assets/enemies/forest/forest_wolf/{idle,walk,attack}.png` |
-| `treant_sapling` | Broto de Treant | Floresta T3 | Inativo (**3/3 PNGs**) | `980 / 68 / 42 / 78` | `guardiao` | Madeira-Ferro (65%), Resina (45%), Âmbar (28%), Casca (20%), Núcleo Treant (14%), Néctar (12%) | `assets/enemies/forest/treant_sapling/{idle,walk,attack}.png` |
-| `goblin_shaman` | Xamã Goblin | Floresta T3 | Inativo (**3/3 PNGs**) | `760 / 82 / 24 / 118` | `distancia_magia` | Poeira (55%), Flor Lunar (35%), Cristal (22%), Seiva Anciã (6%) | `assets/enemies/forest/goblin_shaman/{idle,walk,attack}.png` |
+| `horned_rabbit` | Coelho Chifrudo | Floresta T1 | **ATIVO (3/3 PNGs)** | `160 / 18 / 6 / 195` | `investida_rapida` | Chifre (65%), Cipó (25%) | `assets/enemies/forest/horned_rabbit/{idle,walk,attack}.png` |
+| `mushroom_walker` | Cogumelo Andarilho | Floresta T2 | **ATIVO (3/3 PNGs)** | `260 / 24 / 12 / 92` | `nuvem_esporo` | Esporo (55%), Cog. Verm. (50%), Erva (45%), Flor Lunar (12%) | `assets/enemies/forest/mushroom_walker/{idle,walk,attack}.png` |
+| `forest_beetle` | Besouro da Floresta | Floresta T2 | **ATIVO (3/3 PNGs)** | `340 / 29 / 22 / 108` | `tanque` | Carapaça (60%), Cobre (30%) | `assets/enemies/forest/forest_beetle/{idle,walk,attack}.png` |
+| `goblin_scout` | Goblin Batedor | Floresta T2 | **ATIVO (3/3 PNGs)** | `420 / 38 / 16 / 168` | `escaramuca` | Trapo (70%), Cobre (35%), Estanho (25%), Ferro (15%) | `assets/enemies/forest/goblin_scout/{idle,walk,attack}.png` |
+| `forest_wolf` | Lobo da Floresta | Floresta T3 | **ATIVO (3/3 PNGs)** | `650 / 54 / 22 / 230` | `cacador` | Couro (65%), Presa (25%) | `assets/enemies/forest/forest_wolf/{idle,walk,attack}.png` |
+| `treant_sapling` | Broto de Treant | Floresta T3 | **ATIVO (3/3 PNGs)** | `980 / 68 / 42 / 78` | `guardiao` | Madeira-Ferro (65%), Resina (45%), Âmbar (28%), Casca (20%), Núcleo Treant (14%), Néctar (12%) | `assets/enemies/forest/treant_sapling/{idle,walk,attack}.png` |
+| `goblin_shaman` | Xamã Goblin | Floresta T3 | **ATIVO (3/3 PNGs)** | `760 / 82 / 24 / 118` | `distancia_magia` | Poeira (55%), Flor Lunar (35%), Cristal (22%), Seiva Anciã (6%) | `assets/enemies/forest/goblin_shaman/{idle,walk,attack}.png` |
 | `cave_bat` | Morcego da Caverna | *Área futura* T4 | Inativo (**3/3 PNGs**) | `1200 / 110 / 36 / 245` | `voador` | Presa (55%), Carvão (38%), Pena (20%) | `assets/enemies/cave/cave_bat/{idle,fly,attack}.png` |
 | `stone_golem` | Golem de Pedra | *Área futura* T4 | Inativo (3 PNGs) | `2600 / 155 / 96 / 68` | `colosso` | Ferro (80%), Estanho (45%), Cristal (25%) | `assets/enemies/cave/stone_golem/` — **salvos:** `idle.png`, `attack.png`, `special.png` (falta `walk.png`) |
 | `shadow_knight` | Cavaleiro das Sombras | *Área futura* T5 | Inativo (3 PNGs) | `4500 / 240 / 135 / 162` | `duelista` | Ferro (65%), Âmbar (32%) | `assets/enemies/ruins/shadow_knight/` — **salvos:** `idle.png`, `attack.png`, `special.png` (falta `walk.png`) |
@@ -181,8 +181,8 @@ Exemplo para a `espada_cobre`:
 
 ---
 
-## 6. UI Opcional (Craft e QTE)
+## 6. UI de Craft e QTE
 
-Pastas já criadas para substituir o visual desenhado via Canvas:
-- `assets/ui/crafting/` — **3 já na pasta:** `icone_ferreiro.png`, `icone_carpintaria.png`, `icone_alquimia.png` (opcionais restantes: molduras e selos de qualidade `horrivel`, `meia_boca`, `perfeito`).
-- `assets/ui/qte/` — **3 já na pasta:** `qte_anel_alvo.png`, `qte_zona_perfeita.png`, `qte_marcador_tempo.png`.
+Assets ativos e integrados no jogo:
+- `assets/ui/crafting/` — **3/3 ATIVOS:** `icone_ferreiro.png`, `icone_carpintaria.png`, `icone_alquimia.png` (opcionais restantes: molduras e selos de qualidade `horrivel`, `meia_boca`, `perfeito`).
+- `assets/ui/qte/` — **3/3 ATIVOS:** `qte_anel_alvo.png`, `qte_zona_perfeita.png`, `qte_marcador_tempo.png`.

@@ -82,27 +82,108 @@ const CAMADAS = [
   { img: "ground", fator: 1.0,  y: 314, escala: 0.6,  espelhar: false }
 ];
 
+const INIMIGO_SPECS = {
+  slime_green: {
+    padrao: { escala: 0.20, ancoraX: 512, ancoraY: 776 },
+    idle:   { escala: 0.20, ancoraX: 512, ancoraY: 776 },
+    squish: { escala: 0.20, ancoraX: 511, ancoraY: 776 },
+    attack: { escala: 0.16, ancoraX: 512, ancoraY: 755 },
+    alcanceDeteccao: 320, alcanceAtaque: 128, alcanceAcerto: 78,
+    tempoAviso: 0.38, tempoAtaque: 0.34, tempoRecarga: 0.85,
+    velPatrulha: 58, velAtaque: 280, hpBarY: 132, sombraR: 44
+  },
+  horned_rabbit: {
+    idle:   { escala: 0.19, ancoraX: 512, ancoraY: 837 },
+    walk:   { escala: 0.18, ancoraX: 532, ancoraY: 859 },
+    attack: { escala: 0.21, ancoraX: 511, ancoraY: 771 },
+    alcanceDeteccao: 360, alcanceAtaque: 155, alcanceAcerto: 84,
+    tempoAviso: 0.30, tempoAtaque: 0.28, tempoRecarga: 0.72,
+    velPatrulha: 82, velAtaque: 340, hpBarY: 142, sombraR: 46
+  },
+  mushroom_walker: {
+    idle:   { escala: 0.22, ancoraX: 515, ancoraY: 865 },
+    walk:   { escala: 0.18, ancoraX: 517, ancoraY: 922 },
+    attack: { escala: 0.22, ancoraX: 461, ancoraY: 821 },
+    alcanceDeteccao: 300, alcanceAtaque: 135, alcanceAcerto: 94,
+    tempoAviso: 0.48, tempoAtaque: 0.38, tempoRecarga: 0.98,
+    velPatrulha: 46, velAtaque: 185, hpBarY: 162, sombraR: 50
+  },
+  forest_beetle: {
+    idle:   { escala: 0.22, ancoraX: 515, ancoraY: 819 },
+    walk:   { escala: 0.24, ancoraX: 513, ancoraY: 760 },
+    attack: { escala: 0.22, ancoraX: 519, ancoraY: 825 },
+    alcanceDeteccao: 330, alcanceAtaque: 142, alcanceAcerto: 92,
+    tempoAviso: 0.42, tempoAtaque: 0.34, tempoRecarga: 0.92,
+    velPatrulha: 55, velAtaque: 295, hpBarY: 138, sombraR: 58
+  },
+  goblin_scout: {
+    idle:   { escala: 0.22, ancoraX: 503, ancoraY: 940 },
+    walk:   { escala: 0.23, ancoraX: 562, ancoraY: 887 },
+    attack: { escala: 0.24, ancoraX: 486, ancoraY: 833 },
+    alcanceDeteccao: 390, alcanceAtaque: 148, alcanceAcerto: 92,
+    tempoAviso: 0.34, tempoAtaque: 0.30, tempoRecarga: 0.78,
+    velPatrulha: 76, velAtaque: 290, hpBarY: 184, sombraR: 50
+  },
+  forest_wolf: {
+    idle:   { escala: 0.22, ancoraX: 545, ancoraY: 877 },
+    walk:   { escala: 0.23, ancoraX: 536, ancoraY: 861 },
+    attack: { escala: 0.25, ancoraX: 515, ancoraY: 780 },
+    alcanceDeteccao: 430, alcanceAtaque: 175, alcanceAcerto: 100,
+    tempoAviso: 0.28, tempoAtaque: 0.32, tempoRecarga: 0.70,
+    velPatrulha: 98, velAtaque: 380, hpBarY: 168, sombraR: 60
+  },
+  treant_sapling: {
+    idle:   { escala: 0.30, ancoraX: 511, ancoraY: 858 },
+    walk:   { escala: 0.30, ancoraX: 510, ancoraY: 860 },
+    attack: { escala: 0.29, ancoraX: 512, ancoraY: 869 },
+    alcanceDeteccao: 340, alcanceAtaque: 158, alcanceAcerto: 112,
+    tempoAviso: 0.56, tempoAtaque: 0.42, tempoRecarga: 1.15,
+    velPatrulha: 38, velAtaque: 165, hpBarY: 222, sombraR: 66
+  },
+  goblin_shaman: {
+    idle:   { escala: 0.23, ancoraX: 465, ancoraY: 937 },
+    walk:   { escala: 0.23, ancoraX: 488, ancoraY: 942 },
+    attack: { escala: 0.27, ancoraX: 510, ancoraY: 814 },
+    alcanceDeteccao: 460, alcanceAtaque: 340, alcanceAcerto: 90,
+    tempoAviso: 0.52, tempoAtaque: 0.36, tempoRecarga: 1.35,
+    velPatrulha: 58, velAtaque: 0, hpBarY: 196, sombraR: 50, ranged: true
+  }
+};
+
 const ARQUIVOS = {
-  sky:             "assets/forest/sky.png",
-  far:             "assets/forest/far.png",
-  mid:             "assets/forest/mid.png",
-  ground:          "assets/forest/ground.png",
-  idle:            "assets/characters/player/player_idle.png",
-  walk:            "assets/characters/player/player_walk.png",
-  pergaminho:      "assets/ui/parchment_bg.png",
-  slimeIdle:       "assets/enemies/forest/slime_green/green_forest_slime_idle.png",
-  slimeSquish:     "assets/enemies/forest/slime_green/green_forest_slime_squish.png",
-  slimeAttack:     "assets/enemies/forest/slime_green/green_forest_slime_attack.png",
-  vilaCasa:        "assets/props/village/player_house.jpg",
-  vilaAlquimia:    "assets/props/village/alchemy.jpg",
-  vilaFerreiro:    "assets/props/village/blacksmith.jpg",
-  vilaCarpintaria: "assets/props/village/carpentry.jpg",
-  vilaGuilda:      "assets/props/village/adventurer_guild.jpg",
-  skillTreeBg:     "assets/ui/skills/background/skill_tree_bg.jpg",
-  lineUnlocked:    "assets/ui/skills/connectors/line_unlocked.png",
-  lineLocked:      "assets/ui/skills/connectors/line_locked.png",
-  noduleUnlocked:  "assets/ui/skills/nodes/nodule_unlocked.png",
-  noduleLocked:    "assets/ui/skills/nodes/nodule_locked.png"
+  sky:              "assets/forest/sky.png",
+  far:              "assets/forest/far.png",
+  mid:              "assets/forest/mid.png",
+  ground:           "assets/forest/ground.png",
+  idle:             "assets/characters/player/player_idle.png",
+  walk:             "assets/characters/player/player_walk.png",
+  attackPunch:      "assets/characters/player/attacks/melee/player_punch.png",
+  attackSlash:      "assets/characters/player/attacks/melee/player_slash.png",
+  attackCast:       "assets/characters/player/attacks/ranged/player_cast.png",
+  attackShoot:      "assets/characters/player/attacks/ranged/player_shoot.png",
+  skillCorteDuplo:  "assets/characters/player/skills/icons/skill_corte_duplo.png",
+  skillBolaEnergia: "assets/characters/player/skills/icons/skill_bola_energia.png",
+  skillEscudoLuz:   "assets/characters/player/skills/icons/skill_escudo_luz.png",
+  pergaminho:       "assets/ui/parchment_bg.png",
+  iconeFerreiro:    "assets/ui/crafting/icone_ferreiro.png",
+  iconeCarpintaria: "assets/ui/crafting/icone_carpintaria.png",
+  iconeAlquimia:    "assets/ui/crafting/icone_alquimia.png",
+  qteAnelAlvo:      "assets/ui/qte/qte_anel_alvo.png",
+  qteZonaPerfeita:  "assets/ui/qte/qte_zona_perfeita.png",
+  qteMarcadorTempo: "assets/ui/qte/qte_marcador_tempo.png",
+  slimeIdle:        "assets/enemies/forest/slime_green/green_forest_slime_idle.png",
+  slimeSquish:      "assets/enemies/forest/slime_green/green_forest_slime_squish.png",
+  slimeAttack:      "assets/enemies/forest/slime_green/green_forest_slime_attack.png",
+  vilaCasa:         "assets/props/village/player_house.jpg",
+  vilaAlquimia:     "assets/props/village/alchemy.jpg",
+  vilaFerreiro:     "assets/props/village/blacksmith.jpg",
+  vilaCarpintaria:  "assets/props/village/carpentry.jpg",
+  vilaGuilda:       "assets/props/village/adventurer_guild.jpg",
+  skillTreeBg:      "assets/ui/skills/background/skill_tree_bg.jpg",
+  lineUnlocked:     "assets/ui/skills/connectors/line_unlocked.png",
+  lineLocked:       "assets/ui/skills/connectors/line_locked.png",
+  noduleUnlocked:   "assets/ui/skills/nodes/nodule_unlocked.png",
+  noduleLocked:     "assets/ui/skills/nodes/nodule_locked.png"
 };
 
 const VILA_PAINEL_W = 1320;
@@ -118,9 +199,15 @@ const VILA_LARGURA_TOTAL = VILA_SETORES.length * VILA_PAINEL_W;
 const VILA_PLACA_FLORESTA_X = 6310;
 
 // Retângulos de UI (resolução lógica 720x1280)
-const JOY = { x: 150, y: 1090, raio: 95, botao: 46, zonaMorta: 0.15 };
+const JOY = { x: 146, y: 1094, raio: 94, botao: 45, zonaMorta: 0.15 };
 const BTN_VOLTAR_VILA_HUD = { x: 472, y: 816, w: 206, h: 52 };
-const BTN_USAR_POCAO_HUD  = { x: 478, y: 1066, w: 200, h: 66 };
+const BTN_USAR_POCAO_HUD  = { x: 292, y: 1030, w: 214, h: 58 };
+const BTN_ATAQUE_HUD      = { cx: 616, cy: 1122, r: 66 };
+const SKILLS_HUD = [
+  { id: "corte",  nome: "Corte",  tecla: "1", img: "skillCorteDuplo",  cd: 5.0,  cx: 328, cy: 1142, r: 34 },
+  { id: "bola",   nome: "Orbe",   tecla: "2", img: "skillBolaEnergia", cd: 6.0,  cx: 412, cy: 1142, r: 34 },
+  { id: "escudo", nome: "Escudo", tecla: "3", img: "skillEscudoLuz",   cd: 10.0, cx: 496, cy: 1142, r: 34 }
+];
 
 const BTN_VILA_BAU      = { x: 318, y: 1018, w: 120, h: 68 };
 const BTN_VILA_ARVORE   = { x: 446, y: 1018, w: 120, h: 68 };
@@ -154,6 +241,8 @@ const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const imagens = {};
 const cacheSpritesReceita = new Map();
+const cacheSpritesMaterial = new Map();
+const cacheSpritesInimigo = new Map();
 
 function obterImgReceita(receita, qualidade = "meia_boca") {
   if (!receita || !receita.ativo) return null;
@@ -166,6 +255,50 @@ function obterImgReceita(receita, qualidade = "meia_boca") {
     cacheSpritesReceita.set(caminho, img);
   }
   return img.complete && img.naturalWidth > 0 ? img : null;
+}
+
+function obterImgMaterial(id) {
+  const caminho = MATERIAIS[id]?.sprite;
+  if (!caminho) return null;
+  let img = cacheSpritesMaterial.get(caminho);
+  if (!img) {
+    img = new Image();
+    img.src = caminho;
+    cacheSpritesMaterial.set(caminho, img);
+  }
+  return img.complete && img.naturalWidth > 0 ? img : null;
+}
+
+function obterImgInimigo(tipo, estado) {
+  if (tipo === "slime_green") {
+    return imagens[estado === "attack" ? "slimeAttack" : (estado === "squish" ? "slimeSquish" : "slimeIdle")] || null;
+  }
+  const sprites = INIMIGOS_DATA[tipo]?.sprites;
+  if (!sprites) return null;
+  const caminho = sprites[estado] || sprites.idle;
+  if (!caminho) return null;
+  let img = cacheSpritesInimigo.get(caminho);
+  if (!img) {
+    img = new Image();
+    img.src = caminho;
+    cacheSpritesInimigo.set(caminho, img);
+  }
+  return img.complete && img.naturalWidth > 0 ? img : null;
+}
+
+function precarregarSpritesFloresta() {
+  for (const m of LISTA_MATERIAIS) obterImgMaterial(m.id);
+  for (const [id, data] of Object.entries(INIMIGOS_DATA)) {
+    if (!data.ativo || id === "slime_green") continue;
+    for (const estado of Object.keys(data.sprites || {})) obterImgInimigo(id, estado);
+  }
+}
+
+function obterImgBancada(bancada) {
+  if (bancada === "ferreiro") return imagens.iconeFerreiro || null;
+  if (bancada === "carpintaria") return imagens.iconeCarpintaria || null;
+  if (bancada === "alquimia") return imagens.iconeAlquimia || null;
+  return null;
 }
 
 let progresso = carregarProgresso(ARVORE.porId);
@@ -205,11 +338,24 @@ let proximoInimigoId = 1;
 let inimigos = [];
 let coletaveis = [];
 let textosFlutuantes = [];
+let projeteis = [];
+let efeitosVFX = [];
 let bolsaTemporaria = {};
 let ultimoSpawnDir = 0;
 let ultimoSpawnEsq = 0;
 let ultimoLootDir = 0;
 let ultimoLootEsq = 0;
+
+// Combate & Skills da Jogadora
+let ataqueTempo = 0;
+let ataqueDuracao = 0.28;
+let ataqueCooldown = 0;
+let ataqueTipo = "punch";
+let ataqueDir = 1;
+let ataqueHitFeito = false;
+let skillsCD = { corte: 0, bola: 0, escudo: 0 };
+let escudoLuzTempo = 0;
+let corteDuploTimer = 0;
 
 // Loop Temporal
 let resumoLoop = null;
@@ -429,11 +575,19 @@ function iniciarExpedicao() {
   inimigos = [];
   coletaveis = [];
   textosFlutuantes = [];
+  projeteis = [];
+  efeitosVFX = [];
   bolsaTemporaria = {};
+  ataqueTempo = 0;
+  ataqueCooldown = 0;
+  ataqueHitFeito = false;
+  skillsCD = { corte: 0, bola: 0, escudo: 0 };
+  escudoLuzTempo = 0;
+  corteDuploTimer = 0;
 
-  inimigos.push(criarSlime(330));
-  inimigos.push(criarSlime(700));
-  ultimoSpawnDir = 700;
+  inimigos.push(criarInimigo("slime_green", 330));
+  inimigos.push(criarInimigo("horned_rabbit", 720));
+  ultimoSpawnDir = 720;
   ultimoSpawnEsq = 0;
 
   coletaveis.push(criarColetavel(145, "gosma_verde"));
@@ -453,6 +607,14 @@ function voltarParaVilaIntacta() {
   buffsAtivos = [];
   inimigos = [];
   coletaveis = [];
+  projeteis = [];
+  efeitosVFX = [];
+  ataqueTempo = 0;
+  ataqueCooldown = 0;
+  ataqueHitFeito = false;
+  skillsCD = { corte: 0, bola: 0, escudo: 0 };
+  escudoLuzTempo = 0;
+  corteDuploTimer = 0;
   joyPointer = null;
   joyDX = 0;
   teclas.clear();
@@ -539,6 +701,14 @@ function ativarLoopTemporal(tipoInimigo) {
 
   bolsaTemporaria = {};
   buffsAtivos = [];
+  projeteis = [];
+  efeitosVFX = [];
+  ataqueTempo = 0;
+  ataqueCooldown = 0;
+  ataqueHitFeito = false;
+  skillsCD = { corte: 0, bola: 0, escudo: 0 };
+  escudoLuzTempo = 0;
+  corteDuploTimer = 0;
   joyPointer = null;
   joyDX = 0;
   teclas.clear();
@@ -724,12 +894,27 @@ canvas.addEventListener("pointerdown", e => {
     if (poc) usarConsumivel(poc);
     return;
   }
+  for (const sk of SKILLS_HUD) {
+    if (Math.hypot(p.x - sk.cx, p.y - sk.cy) <= sk.r + 6) {
+      usarSkill(sk.id);
+      return;
+    }
+  }
+  if (Math.hypot(p.x - BTN_ATAQUE_HUD.cx, p.y - BTN_ATAQUE_HUD.cy) <= BTN_ATAQUE_HUD.r + 10) {
+    executarAtaqueBasico();
+    return;
+  }
   if (joyPointer === null && p.x < LARGURA / 2 && p.y > MUNDO_H) {
     joyPointer = e.pointerId;
     canvas.setPointerCapture(e.pointerId);
     moverJoystick(e);
+    return;
   }
-  // Canto inferior direito reservado para o futuro botão de ataque (player_punch.png)
+  if (p.y < MUNDO_H) {
+    if (p.x < HEROI.telaX - 60) direcao = -1;
+    else if (p.x > HEROI.telaX + 60) direcao = 1;
+    executarAtaqueBasico();
+  }
 });
 
 canvas.addEventListener("pointermove", e => {
@@ -846,13 +1031,18 @@ addEventListener("keydown", e => {
     }
   }
   if (cena === "arvore" && e.code === "Escape") { cena = "vila"; return; }
-  if (cena === "floresta" && e.code === "KeyQ") {
-    const poc = obterPrimeiroConsumivel();
-    if (poc) usarConsumivel(poc);
-    return;
+  if (cena === "floresta") {
+    if (e.code === "KeyQ") {
+      const poc = obterPrimeiroConsumivel();
+      if (poc) usarConsumivel(poc);
+      return;
+    }
+    if (e.code === "Space" || e.code === "KeyJ") { executarAtaqueBasico(); return; }
+    if (e.code === "Digit1") { usarSkill("corte"); return; }
+    if (e.code === "Digit2") { usarSkill("bola"); return; }
+    if (e.code === "Digit3") { usarSkill("escudo"); return; }
   }
   teclas.add(e.code);
-  // Futuro gancho para o ataque do jogador: if (cena === "floresta" && e.code === "Space") { ... }
 });
 addEventListener("keyup", e => teclas.delete(e.code));
 addEventListener("blur", () => { teclas.clear(); joyPointer = null; joyDX = 0; arvoreDrag = null; craftDrag = null; });
@@ -864,15 +1054,164 @@ function lerEixo() {
   return Math.abs(joyDX) < JOY.zonaMorta ? 0 : joyDX;
 }
 
-// ===== INIMIGOS E LOOT =====
-function criarSlime(x) {
-  const st = INIMIGOS_DATA.slime_green;
+// ===== COMBATE, SKILLS, INIMIGOS E LOOT =====
+function obterArmaEquipada() {
+  const uid = progresso.equipado?.arma;
+  if (!uid) return null;
+  return progresso.itensCraftados.find(it => it.uid === uid) || null;
+}
+
+function obterTipoAtaqueEquipado() {
+  const arma = obterArmaEquipada();
+  const rec = arma ? RECEITA_POR_ID[arma.receitaId] : null;
+  const st = arma?.subtipo || rec?.subtipo || "";
+  if (st === "bow") return "shoot";
+  if (st === "staff") return "cast";
+  if (st === "sword" || st === "dagger" || st === "axe") return "slash";
+  return "punch";
+}
+
+function aplicarDanoNoInimigo(s, multAtk, dirEmpurro, alcanceExtra = 0, corBase = "#ffe066") {
+  const stats = calcularStatusHeroi();
+  const data = INIMIGOS_DATA[s.tipo] || INIMIGOS_DATA.slime_green;
+  const ehCrit = Math.random() < stats.crit;
+  const bruto = stats.atk * multAtk * (ehCrit ? stats.critMult : 1);
+  // Mantém combate ágil mesmo no Loop #0 com ATQ base 0.5
+  const dano = Math.max(ehCrit ? 22 : 12, bruto - (data.def || 0) * 0.18);
+  s.hp -= dano;
+  s.flashDano = 0.18;
+  s.knockbackVX = dirEmpurro * (210 + alcanceExtra * 0.35);
+  criarTextoFlutuante(
+    `${ehCrit ? "CRIT! " : ""}-${formatarNum(dano)}`,
+    s.x, HEROI.peY - ((INIMIGO_SPECS[s.tipo]?.hpBarY || 140) + 18),
+    ehCrit ? "#ffea56" : corBase
+  );
+  efeitosVFX.push({
+    tipo: "impacto", x: s.x, y: HEROI.peY - 72,
+    dir: dirEmpurro, cor: ehCrit ? "#ffea56" : "#fff4cc",
+    vida: 0.22, vidaMax: 0.22, raio: ehCrit ? 48 : 34
+  });
+
+  if (s.hp <= 0) {
+    efeitosVFX.push({
+      tipo: "morte", x: s.x, y: HEROI.peY - 64,
+      dir: 1, cor: "#f2c14e", vida: 0.36, vidaMax: 0.36, raio: 62
+    });
+    let dropou = false;
+    for (const d of (data.drops || [])) {
+      if (Math.random() < d.chance && MATERIAIS[d.item]) {
+        const espalhar = (Math.random() - 0.5) * 68;
+        coletaveis.push(criarColetavel(s.x + espalhar, d.item));
+        dropou = true;
+      }
+    }
+    if (!dropou && data.drops?.length) {
+      coletaveis.push(criarColetavel(s.x, data.drops[0].item));
+    }
+    criarTextoFlutuante(`${data.nome}!`, s.x, HEROI.peY - 120, "#a6f08c");
+    return true;
+  }
+  return false;
+}
+
+function executarGolpeMelee(alcance, multAtk, corArco, tipoVfx = "slash") {
+  efeitosVFX.push({
+    tipo: tipoVfx, x: heroiX + ataqueDir * 68, y: HEROI.peY - 82,
+    dir: ataqueDir, cor: corArco, vida: 0.24, vidaMax: 0.24, raio: alcance * 0.62
+  });
+  for (let i = inimigos.length - 1; i >= 0; i--) {
+    const s = inimigos[i];
+    const dx = s.x - heroiX;
+    if (dx * ataqueDir >= -34 && Math.abs(dx) <= alcance) {
+      const morreu = aplicarDanoNoInimigo(s, multAtk, ataqueDir, 0, corArco);
+      if (morreu) inimigos.splice(i, 1);
+    }
+  }
+}
+
+function executarAtaqueBasico() {
+  if (cena !== "floresta" || ataqueCooldown > 0) return;
+  ataqueTipo = obterTipoAtaqueEquipado();
+  ataqueDir = direcao;
+  ataqueDuracao = ataqueTipo === "punch" ? 0.24 : (ataqueTipo === "slash" ? 0.26 : 0.30);
+  ataqueCooldown = ataqueDuracao + 0.06;
+  ataqueTempo = ataqueDuracao;
+  ataqueHitFeito = false;
+}
+
+function usarSkill(id) {
+  if (cena !== "floresta") return;
+  const sk = SKILLS_HUD.find(x => x.id === id);
+  if (!sk || (skillsCD[id] || 0) > 0) return;
+  skillsCD[id] = sk.cd;
+
+  if (id === "corte") {
+    ataqueTipo = "slash";
+    ataqueDir = direcao;
+    ataqueDuracao = 0.34;
+    ataqueTempo = 0.34;
+    ataqueCooldown = 0.28;
+    ataqueHitFeito = true;
+    executarGolpeMelee(195, 1.8, "#f2c14e", "corte_duplo");
+    corteDuploTimer = 0.13;
+    criarTextoFlutuante("Corte Duplo!", heroiX, HEROI.peY - 210, "#ffe066");
+  } else if (id === "bola") {
+    ataqueTipo = "cast";
+    ataqueDir = direcao;
+    ataqueDuracao = 0.30;
+    ataqueTempo = 0.30;
+    ataqueCooldown = 0.24;
+    ataqueHitFeito = true;
+    projeteis.push({
+      ehInimigo: false, tipo: "orbe_energia", x: heroiX + direcao * 56, y: HEROI.peY - 94,
+      vx: direcao * 620, multAtk: 2.6, raio: 26, vida: 1.4, perfura: true,
+      atingidos: new Set(), cor: "#5ce1ff"
+    });
+    criarTextoFlutuante("Bola de Energia!", heroiX, HEROI.peY - 210, "#7ee8ff");
+  } else if (id === "escudo") {
+    const stats = calcularStatusHeroi();
+    escudoLuzTempo = 3.5;
+    const cura = stats.hpMax * 0.15;
+    heroiHP = Math.min(stats.hpMax, heroiHP + cura);
+    efeitosVFX.push({
+      tipo: "escudo_pulso", x: heroiX, y: HEROI.peY - 88,
+      dir: 1, cor: "#fff0a6", vida: 0.45, vidaMax: 0.45, raio: 108
+    });
+    criarTextoFlutuante(`Escudo de Luz! +${formatarNum(cura)} HP`, heroiX, HEROI.peY - 210, "#fff0a6");
+  }
+}
+
+function tierFlorestaAtual(distAbs) {
+  if (distAbs >= 2100) return 3;
+  if (distAbs >= 820) return 2;
+  return 1;
+}
+
+function sortearInimigoFloresta(distAbs) {
+  const tier = tierFlorestaAtual(distAbs);
+  const pool = tier === 1
+    ? ["slime_green", "slime_green", "horned_rabbit"]
+    : tier === 2
+      ? ["slime_green", "horned_rabbit", "mushroom_walker", "forest_beetle", "goblin_scout"]
+      : ["mushroom_walker", "forest_beetle", "goblin_scout", "forest_wolf", "forest_wolf", "treant_sapling", "goblin_shaman"];
+  const ativos = pool.filter(id => INIMIGOS_DATA[id]?.ativo);
+  if (ativos.length === 0) return "slime_green";
+  return ativos[Math.floor(Math.random() * ativos.length)];
+}
+
+function criarInimigo(tipo, x) {
+  const st = INIMIGOS_DATA[tipo] || INIMIGOS_DATA.slime_green;
+  const spec = INIMIGO_SPECS[tipo] || INIMIGO_SPECS.slime_green;
   return {
-    id: proximoInimigoId++, tipo: "slime_green", x, yOffset: 0,
+    id: proximoInimigoId++, tipo, x, yOffset: 0,
     direcao: x >= heroiX ? -1 : 1, estado: "patrulha",
     timer: Math.random() * 1.4, cicloPulo: Math.random() * Math.PI * 2,
     origemX: x, alvoPatrulha: x - SLIME.raioPatrulha * 0.6,
-    ataqueDir: -1, danoAplicado: false, hp: st.hp
+    ataqueDir: -1, danoAplicado: false,
+    hp: st.hp, hpMax: st.hp,
+    flashDano: 0, knockbackVX: 0,
+    alcanceDeteccao: spec.alcanceDeteccao,
+    alcanceAtaque: spec.alcanceAtaque
   };
 }
 
@@ -880,7 +1219,7 @@ function criarColetavel(x, itemId) {
   return { x, itemId, fase: Math.random() * Math.PI * 2 };
 }
 
-function gerenciarSpawnSlimes() {
+function gerenciarSpawnInimigos() {
   inimigos = inimigos.filter(s => Math.abs(s.x - heroiX) <= SLIME.distDespawn);
   if (inimigos.length >= SLIME.maxAtivos) return;
   const pode = x => inimigos.every(s => Math.abs(s.x - x) >= SLIME.espacoMinimo);
@@ -888,18 +1227,18 @@ function gerenciarSpawnSlimes() {
   const bd = heroiX + (LARGURA - HEROI.telaX);
   if (bd - ultimoSpawnDir >= SLIME.spawnIntervalo) {
     const x = bd + 90 + Math.random() * 170;
-    if (pode(x)) { inimigos.push(criarSlime(x)); ultimoSpawnDir = x; } else ultimoSpawnDir = bd;
+    if (pode(x)) { inimigos.push(criarInimigo(sortearInimigoFloresta(Math.abs(x)), x)); ultimoSpawnDir = x; } else ultimoSpawnDir = bd;
   }
   const be = heroiX - HEROI.telaX;
   if (ultimoSpawnEsq - be >= SLIME.spawnIntervalo) {
     const x = be - 90 - Math.random() * 170;
-    if (pode(x)) { inimigos.push(criarSlime(x)); ultimoSpawnEsq = x; } else ultimoSpawnEsq = be;
+    if (pode(x)) { inimigos.push(criarInimigo(sortearInimigoFloresta(Math.abs(x)), x)); ultimoSpawnEsq = x; } else ultimoSpawnEsq = be;
   }
 }
 
 function gerenciarSpawnLoot(stats) {
   coletaveis = coletaveis.filter(c => Math.abs(c.x - heroiX) <= SLIME.distDespawn);
-  if (coletaveis.length >= 14) return;
+  if (coletaveis.length >= 16) return;
   const bd = heroiX + (LARGURA - HEROI.telaX);
   if (bd - ultimoLootDir >= stats.intervaloLoot) {
     coletaveis.push(criarColetavel(bd + 60 + Math.random() * 140, sortearLootEstrada()));
@@ -918,6 +1257,11 @@ function criarTextoFlutuante(texto, x, y, cor) {
 
 function aplicarDanoNoHeroi(tipoInimigo, origemX) {
   if (cena !== "floresta" || invulnTempo > 0) return;
+  if (escudoLuzTempo > 0) {
+    criarTextoFlutuante("Bloqueado!", heroiX, HEROI.peY - 205, "#fff0a6");
+    invulnTempo = 0.25;
+    return;
+  }
   const stats = calcularStatusHeroi();
   const enemy = INIMIGOS_DATA[tipoInimigo] || INIMIGOS_DATA.slime_green;
   const danoFinal = Math.max(1, enemy.atk - stats.def);
@@ -940,47 +1284,79 @@ function aplicarDanoNoHeroi(tipoInimigo, origemX) {
   if (heroiHP <= 0) ativarLoopTemporal(tipoInimigo);
 }
 
-function atualizarSlime(s, dt) {
+function atualizarInimigo(s, dt) {
+  const data = INIMIGOS_DATA[s.tipo] || INIMIGOS_DATA.slime_green;
+  const spec = INIMIGO_SPECS[s.tipo] || INIMIGO_SPECS.slime_green;
   const distX = heroiX - s.x, distAbs = Math.abs(distX);
+  const ehSlime = s.tipo === "slime_green";
   s.timer += dt;
+  if (s.flashDano > 0) s.flashDano = Math.max(0, s.flashDano - dt);
+  if (Math.abs(s.knockbackVX) > 5) {
+    s.x += s.knockbackVX * dt;
+    s.knockbackVX *= Math.pow(0.015, dt);
+  } else s.knockbackVX = 0;
+
   switch (s.estado) {
     case "patrulha":
-      if (cena === "floresta" && distAbs <= SLIME.alcanceDeteccao) { s.estado = "persegue"; s.timer = 0; break; }
+      if (cena === "floresta" && distAbs <= spec.alcanceDeteccao) { s.estado = "persegue"; s.timer = 0; break; }
       if (Math.abs(s.alvoPatrulha - s.x) < 10) {
         s.origemX = s.x; s.direcao *= -1;
         s.alvoPatrulha = s.origemX + s.direcao * (70 + Math.random() * SLIME.raioPatrulha * 0.6);
       } else {
         s.direcao = s.alvoPatrulha >= s.x ? 1 : -1;
-        s.x += s.direcao * SLIME.velocidadePatrulha * dt;
+        s.x += s.direcao * spec.velPatrulha * dt;
       }
-      s.cicloPulo += dt * 4.2; s.yOffset = Math.max(0, Math.sin(s.cicloPulo)) * 12;
+      s.cicloPulo += dt * (ehSlime ? 4.2 : 6.0);
+      s.yOffset = ehSlime ? Math.max(0, Math.sin(s.cicloPulo)) * 12 : Math.abs(Math.sin(s.cicloPulo)) * 5;
       break;
     case "persegue":
-      if (cena !== "floresta" || distAbs > SLIME.alcanceDeteccao * 1.45) { s.estado = "patrulha"; s.origemX = s.x; s.alvoPatrulha = s.x + s.direcao * 80; break; }
+      if (cena !== "floresta" || distAbs > spec.alcanceDeteccao * 1.48) {
+        s.estado = "patrulha"; s.origemX = s.x; s.alvoPatrulha = s.x + s.direcao * 80; break;
+      }
       s.direcao = distX >= 0 ? 1 : -1;
-      if (distAbs <= SLIME.alcanceAtaque) { s.estado = "prepara"; s.timer = 0; s.yOffset = 0; break; }
-      s.cicloPulo += dt * 7.2;
-      const fp = Math.sin(s.cicloPulo);
-      s.yOffset = Math.max(0, fp) * 26;
-      s.x += s.direcao * SLIME.velocidadePersegue * (fp > 0 ? 1.25 : 0.45) * dt;
+      if (distAbs <= spec.alcanceAtaque) { s.estado = "prepara"; s.timer = 0; s.yOffset = 0; break; }
+      s.cicloPulo += dt * (ehSlime ? 7.2 : 9.0);
+      if (ehSlime) {
+        const fp = Math.sin(s.cicloPulo);
+        s.yOffset = Math.max(0, fp) * 26;
+        s.x += s.direcao * data.vel * (fp > 0 ? 1.25 : 0.45) * dt;
+      } else {
+        s.yOffset = Math.abs(Math.sin(s.cicloPulo)) * (s.tipo === "horned_rabbit" ? 18 : 7);
+        s.x += s.direcao * data.vel * dt;
+      }
       break;
     case "prepara":
       s.direcao = distX >= 0 ? 1 : -1; s.yOffset = 0;
-      if (s.timer >= SLIME.tempoAviso) { s.estado = "ataca"; s.timer = 0; s.ataqueDir = s.direcao; s.danoAplicado = false; }
+      if (s.timer >= spec.tempoAviso) {
+        s.estado = "ataca"; s.timer = 0; s.ataqueDir = s.direcao; s.danoAplicado = false;
+      }
       break;
     case "ataca": {
-      const p = Math.min(1, s.timer / SLIME.tempoAtaque);
-      s.x += s.ataqueDir * SLIME.velocidadeAtaque * (1 - p * 0.45) * dt;
-      s.yOffset = Math.sin(p * Math.PI) * 34;
-      if (!s.danoAplicado && p >= 0.12 && p <= 0.85 && Math.abs(heroiX - s.x) <= SLIME.alcanceAcerto) {
-        s.danoAplicado = true; aplicarDanoNoHeroi(s.tipo, s.x);
+      const p = Math.min(1, s.timer / spec.tempoAtaque);
+      if (spec.ranged) {
+        if (!s.danoAplicado && p >= 0.35) {
+          s.danoAplicado = true;
+          projeteis.push({
+            ehInimigo: true, tipoInimigo: s.tipo, x: s.x + s.ataqueDir * 44, y: HEROI.peY - 88,
+            vx: s.ataqueDir * 330, raio: 16, vida: 2.0, cor: "#66ff9c"
+          });
+        }
+      } else {
+        s.x += s.ataqueDir * spec.velAtaque * (1 - p * 0.45) * dt;
+        s.yOffset = ehSlime ? Math.sin(p * Math.PI) * 34 : Math.sin(p * Math.PI) * (s.tipo === "forest_wolf" || s.tipo === "horned_rabbit" ? 24 : 10);
+        if (!s.danoAplicado && p >= 0.12 && p <= 0.85 && Math.abs(heroiX - s.x) <= spec.alcanceAcerto) {
+          s.danoAplicado = true; aplicarDanoNoHeroi(s.tipo, s.x);
+        }
       }
-      if (s.timer >= SLIME.tempoAtaque) { s.estado = "recarga"; s.timer = 0; s.yOffset = 0; }
+      if (s.timer >= spec.tempoAtaque) { s.estado = "recarga"; s.timer = 0; s.yOffset = 0; }
       break;
     }
     case "recarga":
       s.yOffset = 0;
-      if (s.timer >= SLIME.tempoRecarga) { s.estado = (cena === "floresta" && distAbs <= SLIME.alcanceDeteccao) ? "persegue" : "patrulha"; s.timer = 0; }
+      if (s.timer >= spec.tempoRecarga) {
+        s.estado = (cena === "floresta" && distAbs <= spec.alcanceDeteccao) ? "persegue" : "patrulha";
+        s.timer = 0;
+      }
       break;
   }
 }
@@ -1019,6 +1395,40 @@ function atualizar(dt) {
   const stats = calcularStatusHeroi();
   if (invulnTempo > 0) invulnTempo = Math.max(0, invulnTempo - dt);
   if (flashDano > 0) flashDano = Math.max(0, flashDano - dt);
+  if (ataqueCooldown > 0) ataqueCooldown = Math.max(0, ataqueCooldown - dt);
+  if (escudoLuzTempo > 0) escudoLuzTempo = Math.max(0, escudoLuzTempo - dt);
+  if (corteDuploTimer > 0) {
+    corteDuploTimer = Math.max(0, corteDuploTimer - dt);
+    if (corteDuploTimer === 0) executarGolpeMelee(215, 1.8, "#ff9955", "corte_duplo");
+  }
+  for (const k of Object.keys(skillsCD)) {
+    if (skillsCD[k] > 0) skillsCD[k] = Math.max(0, skillsCD[k] - dt);
+  }
+
+  if (ataqueTempo > 0) {
+    ataqueTempo = Math.max(0, ataqueTempo - dt);
+    const prog = 1 - ataqueTempo / Math.max(0.01, ataqueDuracao);
+    if (!ataqueHitFeito && prog >= 0.28) {
+      ataqueHitFeito = true;
+      if (ataqueTipo === "shoot") {
+        projeteis.push({
+          ehInimigo: false, tipo: "flecha", x: heroiX + ataqueDir * 52, y: HEROI.peY - 96,
+          vx: ataqueDir * 760, multAtk: 1.25, raio: 18, vida: 1.15, perfura: false,
+          atingidos: new Set(), cor: "#f6e6c4"
+        });
+      } else if (ataqueTipo === "cast") {
+        projeteis.push({
+          ehInimigo: false, tipo: "orbe_arcano", x: heroiX + ataqueDir * 52, y: HEROI.peY - 96,
+          vx: ataqueDir * 540, multAtk: 1.35, raio: 20, vida: 1.35, perfura: false,
+          atingidos: new Set(), cor: "#80e8ff"
+        });
+      } else if (ataqueTipo === "slash") {
+        executarGolpeMelee(168, 1.25, "#fff2c2", "slash");
+      } else {
+        executarGolpeMelee(138, 1.0, "#ffd480", "punch");
+      }
+    }
+  }
 
   for (let i = buffsAtivos.length - 1; i >= 0; i--) {
     buffsAtivos[i].tempo -= dt;
@@ -1029,10 +1439,14 @@ function atualizar(dt) {
   else knockbackVX = 0;
 
   const eixo = lerEixo();
-  if (eixo !== 0) { heroiX += eixo * stats.velocidade * dt; direcao = eixo > 0 ? 1 : -1; tempoAndando += dt; }
-  else tempoAndando = 0;
+  const fatorAndar = ataqueTempo > 0 ? 0.35 : 1.0;
+  if (eixo !== 0) {
+    heroiX += eixo * stats.velocidade * fatorAndar * dt;
+    if (ataqueTempo <= 0) direcao = eixo > 0 ? 1 : -1;
+    tempoAndando += dt;
+  } else tempoAndando = 0;
 
-  gerenciarSpawnSlimes();
+  gerenciarSpawnInimigos();
   gerenciarSpawnLoot(stats);
 
   for (let i = coletaveis.length - 1; i >= 0; i--) {
@@ -1046,9 +1460,37 @@ function atualizar(dt) {
     }
   }
 
+  // Projéteis (flechas, orbes arcanos, Bola de Energia e magia do Xamã Goblin)
+  for (let i = projeteis.length - 1; i >= 0; i--) {
+    const pr = projeteis[i];
+    pr.x += pr.vx * dt;
+    pr.vida -= dt;
+    if (pr.vida <= 0) { projeteis.splice(i, 1); continue; }
+    if (pr.ehInimigo) {
+      if (Math.abs(pr.x - heroiX) <= 44 + pr.raio) {
+        aplicarDanoNoHeroi(pr.tipoInimigo, pr.x);
+        projeteis.splice(i, 1);
+        if (cena !== "floresta") break;
+      }
+    } else {
+      let remover = false;
+      for (let j = inimigos.length - 1; j >= 0; j--) {
+        const s = inimigos[j];
+        if (pr.atingidos.has(s.id)) continue;
+        if (Math.abs(pr.x - s.x) <= 48 + pr.raio) {
+          pr.atingidos.add(s.id);
+          const morreu = aplicarDanoNoInimigo(s, pr.multAtk, pr.vx >= 0 ? 1 : -1, 45, pr.cor);
+          if (morreu) inimigos.splice(j, 1);
+          if (!pr.perfura) { remover = true; break; }
+        }
+      }
+      if (remover) projeteis.splice(i, 1);
+    }
+  }
+
   for (let i = 0; i < inimigos.length; i++) {
-    atualizarSlime(inimigos[i], dt);
     if (cena !== "floresta") break;
+    atualizarInimigo(inimigos[i], dt);
   }
 
   for (let i = 0; i < inimigos.length; i++) {
@@ -1056,6 +1498,11 @@ function atualizar(dt) {
       const a = inimigos[i], b = inimigos[j], diff = b.x - a.x, abs = Math.abs(diff);
       if (abs < 76) { const emp = (76 - abs) * 3.0 * dt, dir = diff >= 0 ? 1 : -1; a.x -= dir * emp * 0.5; b.x += dir * emp * 0.5; }
     }
+  }
+
+  for (let i = efeitosVFX.length - 1; i >= 0; i--) {
+    efeitosVFX[i].vida -= dt;
+    if (efeitosVFX[i].vida <= 0) efeitosVFX.splice(i, 1);
   }
 
   for (let i = textosFlutuantes.length - 1; i >= 0; i--) {
@@ -1099,29 +1546,127 @@ function desenharCenaFloresta() {
     const m = MATERIAIS[c.itemId], y = HEROI.peY - 26 + Math.sin(c.fase) * 6;
     ctx.fillStyle = "rgba(60, 35, 10, 0.22)"; ctx.beginPath(); ctx.ellipse(tx, HEROI.peY, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = m.brilho + "55"; ctx.beginPath(); ctx.arc(tx, y, 25, 0, Math.PI * 2); ctx.fill();
-    desenharIconeMaterial(ctx, c.itemId, tx, y, 36);
+    desenharIconeMaterial(ctx, c.itemId, tx, y, 40, obterImgMaterial(c.itemId));
   }
 
   for (const s of inimigos) {
     const tx = HEROI.telaX + (s.x - heroiX);
-    if (tx < -160 || tx > LARGURA + 160) continue;
-    let chave = s.estado === "ataca" ? "attack" : (s.estado === "prepara" ? "squish" : (s.yOffset < 5 ? "squish" : "idle"));
+    if (tx < -180 || tx > LARGURA + 180) continue;
+    const ehSlime = s.tipo === "slime_green";
+    const infoSpec = INIMIGO_SPECS[s.tipo] || INIMIGO_SPECS.slime_green;
+    let chave;
+    if (ehSlime) {
+      chave = s.estado === "ataca" ? "attack" : (s.estado === "prepara" ? "squish" : (s.yOffset < 5 ? "squish" : "idle"));
+    } else {
+      chave = s.estado === "ataca" ? "attack" : ((s.estado === "patrulha" || s.estado === "persegue") && Math.floor(s.cicloPulo / Math.PI) % 2 === 0 ? "walk" : "idle");
+    }
+    const spec = infoSpec[chave] || infoSpec.idle;
+    const img = obterImgInimigo(s.tipo, chave) || obterImgInimigo(s.tipo, "idle");
     let sx = 1, sy = 1, tr = 0;
-    if (s.estado === "prepara") { sx = 1.12; sy = 0.86; tr = Math.sin(s.timer * 42) * 3.5; }
+    if (s.estado === "prepara") { sx = 1.09; sy = 0.90; tr = Math.sin(s.timer * 42) * 3.5; }
     else if (s.estado === "recarga") { const r = Math.sin(s.timer * 7) * 0.04; sx = 1 + r; sy = 1 - r; }
-    const spec = SLIME.sprites[chave], img = imagens[spec.img];
     const fs = Math.max(0.65, 1 - s.yOffset / 90);
-    ctx.fillStyle = "rgba(60, 35, 10, 0.25)"; ctx.beginPath(); ctx.ellipse(tx, HEROI.peY, 44 * fs, 11 * fs, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.save(); ctx.translate(tx + tr, HEROI.peY - s.yOffset); ctx.scale((s.direcao > 0 ? -1 : 1) * spec.escala * sx, spec.escala * sy); ctx.drawImage(img, -spec.ancoraX, -spec.ancoraY); ctx.restore();
+    ctx.fillStyle = "rgba(60, 35, 10, 0.25)";
+    ctx.beginPath(); ctx.ellipse(tx, HEROI.peY, (infoSpec.sombraR || 44) * fs, 11 * fs, 0, 0, Math.PI * 2); ctx.fill();
+    if (img) {
+      ctx.save();
+      ctx.translate(tx + tr, HEROI.peY - s.yOffset);
+      if (s.flashDano > 0) ctx.filter = "brightness(1.85) saturate(1.4)";
+      ctx.scale((s.direcao > 0 ? -1 : 1) * spec.escala * sx, spec.escala * sy);
+      ctx.drawImage(img, -spec.ancoraX, -spec.ancoraY);
+      ctx.restore();
+    }
+    // Barra de vida do inimigo (visível ao sofrer dano ou preparar ataque)
+    if (s.hp < s.hpMax) {
+      const bw = 74, bh = 10, bx = tx - bw / 2, by = HEROI.peY - s.yOffset - (infoSpec.hpBarY || 140);
+      const frac = Math.max(0, Math.min(1, s.hp / Math.max(1, s.hpMax)));
+      ctx.fillStyle = "#2b160d"; ctx.beginPath(); ctx.roundRect(bx - 2, by - 2, bw + 4, bh + 4, 5); ctx.fill();
+      ctx.fillStyle = "#e0483e"; ctx.beginPath(); ctx.roundRect(bx, by, bw * frac, bh, 4); ctx.fill();
+    }
   }
 
-  const andando = tempoAndando > 0, imgH = imagens[andando && Math.floor(tempoAndando / PASSO) % 2 === 0 ? "walk" : "idle"];
-  const pulo = andando ? Math.abs(Math.sin(tempoAndando / PASSO * Math.PI)) * 7 : 0;
-  ctx.fillStyle = "rgba(60, 35, 10, 0.25)"; ctx.beginPath(); ctx.ellipse(HEROI.telaX, HEROI.peY, 55, 13, 0, 0, Math.PI * 2); ctx.fill();
+  // Heroína (idle, walk e 4 animações de ataque conforme arma equipada)
+  let imgH;
+  const andando = tempoAndando > 0;
+  if (ataqueTempo > 0) {
+    imgH = ataqueTipo === "slash" ? imagens.attackSlash
+      : ataqueTipo === "shoot" ? imagens.attackShoot
+      : ataqueTipo === "cast" ? imagens.attackCast
+      : imagens.attackPunch;
+  } else {
+    imgH = imagens[andando && Math.floor(tempoAndando / PASSO) % 2 === 0 ? "walk" : "idle"];
+  }
+  const pulo = (andando && ataqueTempo <= 0) ? Math.abs(Math.sin(tempoAndando / PASSO * Math.PI)) * 7 : 0;
+  const dirHeroi = ataqueTempo > 0 ? ataqueDir : direcao;
+  const avancoAtk = ataqueTempo > 0 ? Math.sin((1 - ataqueTempo / Math.max(0.01, ataqueDuracao)) * Math.PI) * 14 * ataqueDir : 0;
+  ctx.fillStyle = "rgba(60, 35, 10, 0.25)";
+  ctx.beginPath(); ctx.ellipse(HEROI.telaX + avancoAtk, HEROI.peY, 55, 13, 0, 0, Math.PI * 2); ctx.fill();
+
+  if (escudoLuzTempo > 0) {
+    const pulso = 0.55 + Math.sin(performance.now() * 0.012) * 0.25;
+    ctx.save();
+    const g = ctx.createRadialGradient(HEROI.telaX + avancoAtk, HEROI.peY - 96, 20, HEROI.telaX + avancoAtk, HEROI.peY - 96, 98);
+    g.addColorStop(0, "rgba(255, 240, 166, 0.12)");
+    g.addColorStop(1, `rgba(255, 224, 102, ${(pulso * 0.55).toFixed(2)})`);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(HEROI.telaX + avancoAtk, HEROI.peY - 96, 98, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = `rgba(255, 246, 196, ${pulso.toFixed(2)})`; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(HEROI.telaX + avancoAtk, HEROI.peY - 96, 98, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
   ctx.save();
   if (invulnTempo > 0 && Math.floor(invulnTempo * 14) % 2 === 0) ctx.globalAlpha = 0.45;
-  ctx.translate(HEROI.telaX, HEROI.peY - pulo); ctx.scale(direcao * HEROI.escala, HEROI.escala); ctx.drawImage(imgH, -HEROI.ancoraX, -HEROI.ancoraY);
+  ctx.translate(HEROI.telaX + avancoAtk, HEROI.peY - pulo);
+  ctx.scale(dirHeroi * HEROI.escala, HEROI.escala);
+  ctx.drawImage(imgH, -HEROI.ancoraX, -HEROI.ancoraY);
   ctx.restore();
+
+  // Efeitos VFX de combate
+  for (const fx of efeitosVFX) {
+    const t = Math.max(0, fx.vida / fx.vidaMax);
+    const fxX = HEROI.telaX + (fx.x - heroiX);
+    ctx.save();
+    ctx.globalAlpha = t;
+    ctx.translate(fxX, fx.y);
+    if (fx.tipo === "slash" || fx.tipo === "corte_duplo") {
+      ctx.scale(fx.dir, 1);
+      ctx.strokeStyle = fx.cor;
+      ctx.lineWidth = fx.tipo === "corte_duplo" ? 18 * t : 13 * t;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(-18, 0, fx.raio, -1.05, 1.05);
+      ctx.stroke();
+    } else if (fx.tipo === "punch") {
+      ctx.strokeStyle = fx.cor; ctx.lineWidth = 8 * t;
+      ctx.beginPath(); ctx.arc(0, 0, fx.raio * (1.2 - t * 0.5), 0, Math.PI * 2); ctx.stroke();
+    } else if (fx.tipo === "impacto" || fx.tipo === "morte" || fx.tipo === "escudo_pulso") {
+      ctx.strokeStyle = fx.cor; ctx.lineWidth = 6 * t;
+      ctx.beginPath(); ctx.arc(0, 0, fx.raio * (1.35 - t * 0.8), 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Projéteis em voo
+  for (const pr of projeteis) {
+    const px = HEROI.telaX + (pr.x - heroiX);
+    if (px < -80 || px > LARGURA + 80) continue;
+    ctx.save();
+    ctx.translate(px, pr.y);
+    if (pr.tipo === "flecha") {
+      ctx.scale(pr.vx >= 0 ? 1 : -1, 1);
+      ctx.strokeStyle = "#f0d8a8"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(18, 0); ctx.stroke();
+      ctx.fillStyle = "#ffe9a8"; ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(12, -8); ctx.lineTo(12, 8); ctx.closePath(); ctx.fill();
+    } else {
+      const gr = ctx.createRadialGradient(0, 0, 2, 0, 0, pr.raio * 1.4);
+      gr.addColorStop(0, "#ffffff");
+      gr.addColorStop(0.45, pr.cor);
+      gr.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.arc(0, 0, pr.raio * 1.4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
 
   ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 26px sans-serif";
   for (const t of textosFlutuantes) {
@@ -1140,6 +1685,12 @@ function desenharCenaFloresta() {
   ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "bold 19px sans-serif";
   ctx.fillText(`LOOP #${progresso.loops}`, 36, 42);
   ctx.fillStyle = "#f2c14e"; ctx.textAlign = "right"; ctx.fillText(`${progresso.pontosLoop} pts`, 250, 42);
+
+  const distM = Math.round(Math.abs(heroiX) / 10);
+  const tierF = tierFlorestaAtual(Math.abs(heroiX));
+  caixa(500, 18, 202, 42, 14, "rgba(27, 18, 12, 0.72)", "#a6f08c", 2);
+  ctx.fillStyle = "#c8ffad"; ctx.textAlign = "center"; ctx.font = "bold 16px sans-serif";
+  ctx.fillText(`Floresta ${distM}m · Nv.${tierF}`, 601, 39);
 
   // Buffs ativos
   buffsAtivos.slice(0, 3).forEach((b, i) => {
@@ -1166,27 +1717,70 @@ function desenharCenaFloresta() {
   desenharBarraVida(160, 886, 518, 36, 18, stats.hpMax);
 
   const qtdBolsa = totalItens(bolsaTemporaria);
-  caixa(320, 948, 358, 92, 16, "rgba(240, 216, 168, 0.92)", qtdBolsa > 0 ? "#c93a32" : "#6e4726", 4);
-  ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 18px sans-serif";
-  ctx.fillText(`Mochila (${qtdBolsa} em risco)`, 338, 976);
+  caixa(292, 940, 396, 76, 16, "rgba(240, 216, 168, 0.92)", qtdBolsa > 0 ? "#c93a32" : "#6e4726", 4);
+  ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 16px sans-serif";
+  ctx.fillText(`Mochila (${qtdBolsa} em risco)`, 310, 962);
   const top3 = Object.keys(bolsaTemporaria).filter(k => bolsaTemporaria[k] > 0).slice(0, 3);
   if (top3.length === 0) {
-    ctx.fillStyle = "#6e4726"; ctx.font = "16px sans-serif"; ctx.fillText("Ande para coletar materiais", 338, 1012);
+    ctx.fillStyle = "#6e4726"; ctx.font = "15px sans-serif"; ctx.fillText("Ande e lute para coletar materiais", 310, 992);
   } else {
     top3.forEach((id, i) => {
-      desenharIconeMaterial(ctx, id, 352 + i * 108, 1014, 24);
-      ctx.fillStyle = "#41220f"; ctx.font = "bold 19px sans-serif"; ctx.fillText("×" + bolsaTemporaria[id], 370 + i * 108, 1015);
+      desenharIconeMaterial(ctx, id, 326 + i * 118, 992, 26, obterImgMaterial(id));
+      ctx.fillStyle = "#41220f"; ctx.font = "bold 18px sans-serif"; ctx.fillText("×" + bolsaTemporaria[id], 346 + i * 118, 993);
     });
   }
 
   // Atalho consumível craftado
   const poc = obterPrimeiroConsumivel();
-  caixa(BTN_USAR_POCAO_HUD.x, BTN_USAR_POCAO_HUD.y, BTN_USAR_POCAO_HUD.w, BTN_USAR_POCAO_HUD.h, 16, poc ? "#2d6a22" : "#6e5a47", "#41220f", 4);
+  caixa(BTN_USAR_POCAO_HUD.x, BTN_USAR_POCAO_HUD.y, BTN_USAR_POCAO_HUD.w, BTN_USAR_POCAO_HUD.h, 14, poc ? "#2d6a22" : "#6e5a47", "#41220f", 4);
   ctx.fillStyle = poc ? "#f6fff0" : "#d9cbb8"; ctx.textAlign = "center";
-  ctx.font = "bold 17px sans-serif";
-  ctx.fillText(poc ? poc.nome.slice(0, 18) : "Sem poção [Q]", BTN_USAR_POCAO_HUD.x + 100, BTN_USAR_POCAO_HUD.y + 24);
-  ctx.font = "bold 14px sans-serif";
-  ctx.fillText(poc ? `Usar [Q] (×${poc.qtd})` : "Crafte na Alquimia", BTN_USAR_POCAO_HUD.x + 100, BTN_USAR_POCAO_HUD.y + 47);
+  ctx.font = "bold 16px sans-serif";
+  ctx.fillText(poc ? poc.nome.slice(0, 18) : "Sem poção [Q]", BTN_USAR_POCAO_HUD.x + 107, BTN_USAR_POCAO_HUD.y + 21);
+  ctx.font = "bold 13px sans-serif";
+  ctx.fillText(poc ? `Usar [Q] (×${poc.qtd})` : "Crafte na Alquimia", BTN_USAR_POCAO_HUD.x + 107, BTN_USAR_POCAO_HUD.y + 42);
+
+  // 3 Skills Ativas (Corte Duplo, Bola de Energia, Escudo de Luz)
+  for (const sk of SKILLS_HUD) {
+    const cd = skillsCD[sk.id] || 0;
+    const pronta = cd <= 0;
+    circulo(sk.cx, sk.cy, sk.r, pronta ? "#3b2314" : "#241913", pronta ? "#f2c14e" : "#6e5a47", 4);
+    const imgSk = imagens[sk.img];
+    if (imgSk) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(sk.cx, sk.cy, sk.r - 4, 0, Math.PI * 2); ctx.clip();
+      if (!pronta) ctx.filter = "grayscale(0.85) brightness(0.45)";
+      ctx.drawImage(imgSk, sk.cx - sk.r + 3, sk.cy - sk.r + 3, (sk.r - 3) * 2, (sk.r - 3) * 2);
+      ctx.restore();
+    }
+    if (!pronta) {
+      ctx.fillStyle = "#fff"; ctx.font = "bold 20px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(cd.toFixed(1), sk.cx, sk.cy + 1);
+    }
+    ctx.fillStyle = "#41220f"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(`[${sk.tecla}] ${sk.nome}`, sk.cx, sk.cy + sk.r + 14);
+  }
+
+  // Botão de Ataque Principal (muda conforme arma equipada!)
+  const tipoAtkBtn = obterTipoAtaqueEquipado();
+  const armaEq = obterArmaEquipada();
+  const recArma = armaEq ? RECEITA_POR_ID[armaEq.receitaId] : null;
+  const pressAtk = ataqueTempo > 0 ? 0.93 : 1.0;
+  circulo(BTN_ATAQUE_HUD.cx, BTN_ATAQUE_HUD.cy, BTN_ATAQUE_HUD.r * pressAtk, "#c93a32", "#f2c14e", 6);
+  if (recArma) {
+    desenharIconeReceita(ctx, recArma, BTN_ATAQUE_HUD.cx, BTN_ATAQUE_HUD.cy - 6, 76 * pressAtk, armaEq.qualidade, obterImgReceita(recArma, armaEq.qualidade));
+  } else {
+    const imgAtk = imagens[tipoAtkBtn === "slash" ? "attackSlash" : tipoAtkBtn === "shoot" ? "attackShoot" : tipoAtkBtn === "cast" ? "attackCast" : "attackPunch"];
+    if (imgAtk) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(BTN_ATAQUE_HUD.cx, BTN_ATAQUE_HUD.cy, (BTN_ATAQUE_HUD.r - 8) * pressAtk, 0, Math.PI * 2); ctx.clip();
+      ctx.drawImage(imgAtk, BTN_ATAQUE_HUD.cx - 52, BTN_ATAQUE_HUD.cy - 62, 104, 104);
+      ctx.restore();
+    }
+  }
+  ctx.fillStyle = "#fff"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center";
+  ctx.lineWidth = 3; ctx.strokeStyle = "#41220f";
+  ctx.strokeText("ATACAR [Espaço]", BTN_ATAQUE_HUD.cx, BTN_ATAQUE_HUD.cy + BTN_ATAQUE_HUD.r + 14);
+  ctx.fillText("ATACAR [Espaço]", BTN_ATAQUE_HUD.cx, BTN_ATAQUE_HUD.cy + BTN_ATAQUE_HUD.r + 14);
 
   // Joystick
   circulo(JOY.x, JOY.y, JOY.raio, "rgba(116, 73, 34, 0.35)");
@@ -1296,7 +1890,7 @@ function desenharModalBau() {
       if (y + 54 < 210 || y > 690) return;
       const qtd = progresso.bauSalvo[m.id] || 0;
       caixa(x, y, 288, 54, 12, qtd > 0 ? "#e3c58e" : "#cbb38a", RARIDADES[m.raridade].cor, 2);
-      desenharIconeMaterial(ctx, m.id, x + 28, y + 27, 30);
+      desenharIconeMaterial(ctx, m.id, x + 28, y + 27, 34, obterImgMaterial(m.id));
       ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 14px sans-serif";
       ctx.fillText(m.nome, x + 52, y + 20);
       ctx.fillStyle = "#6e4726"; ctx.font = "12px sans-serif";
@@ -1329,11 +1923,13 @@ function desenharCenaVila() {
   ctx.save(); ctx.translate(htx, VILA_PE_Y - pulo); ctx.scale(vilaDirecao * HEROI.escala, HEROI.escala); ctx.drawImage(imgH, -HEROI.ancoraX, -HEROI.ancoraY); ctx.restore();
 
   if (!modalVila && inter) {
-    const px = Math.max(150, Math.min(LARGURA - 150, inter.x - camX));
+    const px = Math.max(155, Math.min(LARGURA - 155, inter.x - camX));
     const py = 330 + Math.sin(performance.now() * 0.004) * 5;
-    caixa(px - 140, py - 24, 280, 48, 16, "rgba(27,18,12,0.88)", "#f2c14e", 3);
+    const imgB = obterImgBancada(inter.tipo);
+    caixa(px - 150, py - 26, 300, 52, 16, "rgba(27,18,12,0.88)", "#f2c14e", 3);
+    if (imgB) ctx.drawImage(imgB, px - 138, py - 20, 40, 40);
     ctx.fillStyle = "#f2c14e"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 18px sans-serif";
-    ctx.fillText(inter.rotulo, px, py);
+    ctx.fillText(inter.rotulo, imgB ? px + 18 : px, py);
   }
 
   caixa(16, 16, 268, 62, 16, "rgba(32,74,30,0.88)", "#a6f08c", 3);
@@ -1412,8 +2008,10 @@ function desenharCenaBancada() {
   caixa(BTN_CRAFT_VOLTAR.x, BTN_CRAFT_VOLTAR.y, BTN_CRAFT_VOLTAR.w, BTN_CRAFT_VOLTAR.h, 14, "#8a5a2b", "#41220f", 4);
   ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 20px sans-serif";
   ctx.fillText("← Vila", BTN_CRAFT_VOLTAR.x + 75, BTN_CRAFT_VOLTAR.y + 27);
-  ctx.fillStyle = "#f2c14e"; ctx.font = "bold 27px sans-serif"; ctx.fillText(titulos[bancadaAtual] || "Bancada", 418, 42);
-  ctx.fillStyle = "#e6cfa3"; ctx.font = "bold 16px sans-serif"; ctx.fillText(qteNomes[bancadaAtual] || "", 418, 76);
+  const imgBancada = obterImgBancada(bancadaAtual);
+  if (imgBancada) ctx.drawImage(imgBancada, 198, 22, 64, 64);
+  ctx.fillStyle = "#f2c14e"; ctx.font = "bold 27px sans-serif"; ctx.fillText(titulos[bancadaAtual] || "Bancada", 448, 42);
+  ctx.fillStyle = "#e6cfa3"; ctx.font = "bold 16px sans-serif"; ctx.fillText(qteNomes[bancadaAtual] || "", 448, 76);
 
   const lista = receitasPorBancada(bancadaAtual);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 112, LARGURA, 820); ctx.clip();
@@ -1454,7 +2052,7 @@ function desenharCenaBancada() {
     const have = progresso.bauSalvo[id] || 0;
     const ix = 36 + i * 224;
     caixa(ix, 1034, 212, 92, 14, "#3d2616", have >= need ? "#6ec94b" : "#c93a32", 3);
-    desenharIconeMaterial(ctx, id, ix + 34, 1080, 34);
+    desenharIconeMaterial(ctx, id, ix + 34, 1080, 40, obterImgMaterial(id));
     ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "left"; ctx.font = "bold 14px sans-serif";
     ctx.fillText(MATERIAIS[id].nome.slice(0, 16), ix + 62, 1064);
     ctx.fillStyle = have >= need ? "#a6f08c" : "#ff998c"; ctx.font = "bold 20px sans-serif";
@@ -1531,17 +2129,29 @@ function desenharCenaQTE() {
     return;
   }
 
-  // Minigame visual diferente por bancada!
+  // Minigame visual diferente por bancada com os assets de QTE!
   if (qteSessao.bancada === "carpintaria") {
     // Anel contraindo sobre alvo dourado
-    const cx = LARGURA / 2, cy = 690;
+    const cx = LARGURA / 2, cy = 700;
     const alvoR = 72 + (1 - qteSessao.alvoCentro) * 140;
     const meioW = qteSessao.zonaMeia * 140;
     const perfW = qteSessao.zonaPerfeita * 140;
-    ctx.strokeStyle = "rgba(105,176,217,0.45)"; ctx.lineWidth = Math.max(12, meioW);
+    if (imagens.qteAnelAlvo) {
+      const sz = alvoR * 2.28;
+      ctx.save(); ctx.globalAlpha = 0.86;
+      ctx.drawImage(imagens.qteAnelAlvo, cx - sz / 2, cy - sz / 2, sz, sz);
+      ctx.restore();
+    }
+    ctx.strokeStyle = "rgba(105,176,217,0.48)"; ctx.lineWidth = Math.max(12, meioW);
     ctx.beginPath(); ctx.arc(cx, cy, alvoR, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = "rgba(242,193,78,0.85)"; ctx.lineWidth = Math.max(6, perfW);
+    ctx.strokeStyle = "rgba(242,193,78,0.88)"; ctx.lineWidth = Math.max(6, perfW);
     ctx.beginPath(); ctx.arc(cx, cy, alvoR, 0, Math.PI * 2); ctx.stroke();
+    if (imagens.qteZonaPerfeita) {
+      const sz = alvoR * 2.38;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.sin(performance.now() * 0.002) * 0.25);
+      ctx.drawImage(imagens.qteZonaPerfeita, -sz / 2, -sz / 2, sz, sz);
+      ctx.restore();
+    }
     const curR = 72 + (1 - qteSessao.pos) * 140;
     ctx.strokeStyle = "#fff"; ctx.lineWidth = 7;
     ctx.beginPath(); ctx.arc(cx, cy, curR, 0, Math.PI * 2); ctx.stroke();
@@ -1556,7 +2166,11 @@ function desenharCenaQTE() {
     ctx.fillStyle = "#f2c14e";
     ctx.fillRect(pzX, by + 5, qteSessao.zonaPerfeita * bw, bh - 10);
     const curX = bx + qteSessao.pos * bw;
-    ctx.fillStyle = "#fff"; ctx.fillRect(curX - 6, by - 14, 12, bh + 28);
+    if (imagens.qteMarcadorTempo) {
+      ctx.drawImage(imagens.qteMarcadorTempo, 385, 202, 253, 619, curX - 24, by - 26, 48, bh + 52);
+    } else {
+      ctx.fillStyle = "#fff"; ctx.fillRect(curX - 6, by - 14, 12, bh + 28);
+    }
   }
 
   if (qteSessao.feedbackTempo > 0 && qteSessao.ultimoAcerto) {
@@ -1791,7 +2405,10 @@ function carregar(nome, caminho) {
 redimensionar();
 aviso("Carregando...");
 Promise.all(Object.entries(ARQUIVOS).map(([n, c]) => carregar(n, c)))
-  .then(() => requestAnimationFrame(agora => { anterior = agora; requestAnimationFrame(loop); }))
+  .then(() => {
+    precarregarSpritesFloresta();
+    requestAnimationFrame(agora => { anterior = agora; requestAnimationFrame(loop); });
+  })
   .catch(caminho => aviso("Não encontrei: " + caminho));
 </script>
 </body>

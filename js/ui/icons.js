@@ -1,7 +1,15 @@
-// ===== ÍCONES PROCEDURAIS ESTILIZADOS (FALLBACK ATÉ VOCÊ SUBIR OS PNGs) =====
+// ===== ÍCONES DE MATERIAIS E RECEITAS (PNG REAL + FALLBACK PROCEDURAL) =====
 import { MATERIAIS } from "../data/materials.js";
 
-export function desenharIconeMaterial(ctx, id, cx, cy, tam) {
+export function desenharIconeMaterial(ctx, id, cx, cy, tam, spriteImg = null) {
+  if (spriteImg && spriteImg.complete && spriteImg.naturalWidth > 0) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.drawImage(spriteImg, -tam * 0.58, -tam * 0.58, tam * 1.16, tam * 1.16);
+    ctx.restore();
+    return;
+  }
+
   const info = MATERIAIS[id] || { cor: "#b8b0a0", brilho: "#ffffff", categoria: "drops" };
   ctx.save();
   ctx.translate(cx, cy);

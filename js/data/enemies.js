@@ -1,6 +1,6 @@
 // ===== CATÁLOGO DE INIMIGOS (12 INIMIGOS) =====
-// Apenas `slime_green` está ativo agora (usa seus 3 sprites reais).
-// Os demais ficam prontos e marcados com ativo: false até você adicionar as imagens.
+// Todos os 8 inimigos da Floresta (Área 1) estão ativos com seus sprites reais.
+// Inimigos de Caverna/Ruínas e o Boss ficam prontos com ativo: false até futuras áreas.
 
 export const INIMIGOS_DATA = {
   slime_green: {
@@ -18,7 +18,7 @@ export const INIMIGOS_DATA = {
     ]
   },
   horned_rabbit: {
-    id: "horned_rabbit", nome: "Coelho Chifrudo", regiao: "floresta", tier: 1, ativo: false,
+    id: "horned_rabbit", nome: "Coelho Chifrudo", regiao: "floresta", tier: 1, ativo: true,
     hp: 160, atk: 18, def: 6, vel: 195, ia: "investida_rapida",
     sprites: {
       idle:   "assets/enemies/forest/horned_rabbit/idle.png",
@@ -31,7 +31,7 @@ export const INIMIGOS_DATA = {
     ]
   },
   mushroom_walker: {
-    id: "mushroom_walker", nome: "Cogumelo Andarilho", regiao: "floresta", tier: 2, ativo: false,
+    id: "mushroom_walker", nome: "Cogumelo Andarilho", regiao: "floresta", tier: 2, ativo: true,
     hp: 260, atk: 24, def: 12, vel: 92, ia: "nuvem_esporo",
     sprites: {
       idle:   "assets/enemies/forest/mushroom_walker/idle.png",
@@ -46,7 +46,7 @@ export const INIMIGOS_DATA = {
     ]
   },
   forest_beetle: {
-    id: "forest_beetle", nome: "Besouro da Floresta", regiao: "floresta", tier: 2, ativo: false,
+    id: "forest_beetle", nome: "Besouro da Floresta", regiao: "floresta", tier: 2, ativo: true,
     hp: 340, atk: 29, def: 22, vel: 108, ia: "tanque",
     sprites: {
       idle:   "assets/enemies/forest/forest_beetle/idle.png",
@@ -59,7 +59,7 @@ export const INIMIGOS_DATA = {
     ]
   },
   goblin_scout: {
-    id: "goblin_scout", nome: "Goblin Batedor", regiao: "floresta", tier: 2, ativo: false,
+    id: "goblin_scout", nome: "Goblin Batedor", regiao: "floresta", tier: 2, ativo: true,
     hp: 420, atk: 38, def: 16, vel: 168, ia: "escaramuca",
     sprites: {
       idle:   "assets/enemies/forest/goblin_scout/idle.png",
@@ -74,7 +74,7 @@ export const INIMIGOS_DATA = {
     ]
   },
   forest_wolf: {
-    id: "forest_wolf", nome: "Lobo da Floresta", regiao: "floresta", tier: 3, ativo: false,
+    id: "forest_wolf", nome: "Lobo da Floresta", regiao: "floresta", tier: 3, ativo: true,
     hp: 650, atk: 54, def: 22, vel: 230, ia: "cacador",
     sprites: {
       idle:   "assets/enemies/forest/forest_wolf/idle.png",
@@ -87,7 +87,7 @@ export const INIMIGOS_DATA = {
     ]
   },
   treant_sapling: {
-    id: "treant_sapling", nome: "Broto de Treant", regiao: "floresta", tier: 3, ativo: false,
+    id: "treant_sapling", nome: "Broto de Treant", regiao: "floresta", tier: 3, ativo: true,
     hp: 980, atk: 68, def: 42, vel: 78, ia: "guardiao",
     sprites: {
       idle:   "assets/enemies/forest/treant_sapling/idle.png",
@@ -104,7 +104,7 @@ export const INIMIGOS_DATA = {
     ]
   },
   goblin_shaman: {
-    id: "goblin_shaman", nome: "Xamã Goblin", regiao: "floresta", tier: 3, ativo: false,
+    id: "goblin_shaman", nome: "Xamã Goblin", regiao: "floresta", tier: 3, ativo: true,
     hp: 760, atk: 82, def: 24, vel: 118, ia: "distancia_magia",
     sprites: {
       idle:   "assets/enemies/forest/goblin_shaman/idle.png",
