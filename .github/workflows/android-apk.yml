@@ -1,0 +1,51 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/android-apk.yml'
+      - 'android/**'
+      - 'assets/**'
+      - 'index.html'
+      - 'js/**'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Package offline game
+        run: |
+          mkdir -p android/app/src/main/assets/game
+          cp index.html android/app/src/main/assets/game/
+          cp -R assets js android/app/src/main/assets/game/
+      - name: Build signed debug APK
+        run: gradle --no-daemon --project-dir android assembleDebug
+      - name: Publish downloadable APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Ouroboros-Everbound.apk
+          gh release create "apk-${GITHUB_RUN_NUMBER}" Ouroboros-Everbound.apk \
+            --title "Ouroboros: Everbound Android APK" \
+            --notes "Instale este APK para jogar Ouroboros: Everbound offline no Android."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ouroboros-Everbound-Android-APK
+          path: Ouroboros-Everbound.apk
+          if-no-files-found: error
