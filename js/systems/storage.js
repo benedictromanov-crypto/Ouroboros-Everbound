@@ -6,6 +6,8 @@ export function criarProgressoPadrao() {
   return {
     versao: 2,
     loops: 0,
+    nivel: 1,
+    xp: 0,
     pontosLoop: 0,
     nosDesbloqueados: ["loop_temporal"],
     statusRoubados: { hp: 0, atk: 0, def: 0 },
@@ -54,6 +56,8 @@ export function carregarProgresso(arvorePorId) {
     const progresso = {
       versao: 2,
       loops: Number.isFinite(d.loops) ? Math.max(0, Math.floor(d.loops)) : 0,
+      nivel: Number.isFinite(d.nivel) ? Math.max(1, Math.floor(d.nivel)) : 1,
+      xp: Number.isFinite(d.xp) ? Math.max(0, Math.floor(d.xp)) : 0,
       pontosLoop: Number.isFinite(d.pontosLoop) ? Math.max(0, Math.floor(d.pontosLoop)) : 0,
       nosDesbloqueados: nos,
       statusRoubados: {

@@ -56,9 +56,9 @@ export function criarSessaoQTE(receita, eff) {
     bonusLento = eff.qteLentoAlquimia || 0;
   }
 
-  const vel = Math.max(0.55, rar.qteVel * velMat * Math.max(0.45, 1 - bonusLento));
-  const zonaBase = Math.min(0.42, Math.max(0.11, 0.24 * rar.qteZona * zonaMat * (1 + bonusZona)));
-  const zonaPerf = Math.min(0.24, Math.max(0.05, zonaBase * 0.42));
+  const vel = Math.max(0.70, rar.qteVel * 1.18 * velMat * Math.max(0.48, 1 - bonusLento));
+  const zonaBase = Math.min(0.38, Math.max(0.09, 0.20 * rar.qteZona * zonaMat * (1 + bonusZona)));
+  const zonaPerf = Math.min(0.20, Math.max(0.04, zonaBase * 0.38));
 
   return {
     receita,
@@ -68,7 +68,7 @@ export function criarSessaoQTE(receita, eff) {
     notas: [],                // 0 = horrivel, 1 = meia_boca, 2 = perfeito
     pos: 0,                   // cursor 0..1 (barra ou anel)
     dir: 1,
-    vel: vel * (receita.bancada === "alquimia" ? 0.85 : 1.0),
+    vel: vel * (receita.bancada === "alquimia" ? 0.88 : 1.0),
     alvoCentro: 0.35 + Math.random() * 0.38,
     zonaMeia: zonaBase,
     zonaPerfeita: zonaPerf,
@@ -125,8 +125,8 @@ export function finalizarCraft(progresso, qte, eff) {
   const media = qte.notas.length > 0 ? soma / qte.notas.length : 0;
 
   let qualidadeId = "horrivel";
-  if (media >= 1.55) qualidadeId = "perfeito";
-  else if (media >= 0.72) qualidadeId = "meia_boca";
+  if (media >= 1.65) qualidadeId = "perfeito";
+  else if (media >= 0.80) qualidadeId = "meia_boca";
 
   const receita = qte.receita;
 

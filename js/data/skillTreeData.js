@@ -98,13 +98,13 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
     case "tempo": {
       if (maravilha) return {
         nome: `Âncora Eterna ${anel}`,
-        efeito: { ancoraExtra: 1, invulnAdd: 0.08, bonusEssencia: 0.16 },
-        desc: "+1 uso de Âncora do Instante (sobrevive com 1 HP), +0,08s invulnerável e +16% Essência por abate."
+        efeito: { ancoraExtra: 1, invulnAdd: 0.08, bonusEssencia: 0.16, bonusXp: 0.14 },
+        desc: "+1 uso de Âncora do Instante (sobrevive com 1 HP), +0,08s invulnerável, +16% Essência e +14% XP por abate."
       };
       if (grande && rng() < 0.55) return {
         nome: `Memória do Loop ${anel}`,
-        efeito: { bonusPontoChance: 0.05, bonusEssencia: 0.09 },
-        desc: "+5% chance de +1 Ponto extra no Loop e +9% Essência de abates para pontos da árvore."
+        efeito: { bonusPontoChance: 0.05, bonusEssencia: 0.09, bonusXp: 0.08 },
+        desc: "+5% chance de +1 Ponto extra no Loop, +9% Essência e +8% XP por abate."
       };
       if (rng() < 0.5) {
         const v = +(0.02 * mult).toFixed(3);
@@ -147,8 +147,8 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
     case "combate": {
       if (maravilha) return {
         nome: `Lâmina do Infinito ${anel}`,
-        efeito: { atkBase: +(0.9 * mult).toFixed(2), critChance: 0.018, critMult: 0.08, danoSkillMonstro: 0.18 },
-        desc: `+${(0.9 * mult).toFixed(1).replace(".", ",")} ATQ base, +1,8% crítico, +8% dano crítico e +18% dano em habilidades roubadas.`
+        efeito: { atkBase: +(0.9 * mult).toFixed(2), critChance: 0.018, critMult: 0.08, danoSkillMonstro: 0.18, bonusXp: 0.10 },
+        desc: `+${(0.9 * mult).toFixed(1).replace(".", ",")} ATQ base, +1,8% crítico, +8% dano crítico, +18% dano em skills roubadas e +10% XP.`
       };
       const roll = rng();
       if (roll < 0.52) {
@@ -169,15 +169,15 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
       const dsm = +(0.022 * mult).toFixed(3);
       return {
         nome: grande ? `Instinto Selvagem` : `Fúria Mimética`,
-        efeito: { danoSkillMonstro: dsm, bonusEssencia: grande ? 0.05 : 0.02 },
-        desc: `+${(dsm * 100).toFixed(1)}% dano em habilidades de monstros e +${grande ? 5 : 2}% Essência por abate.`
+        efeito: { danoSkillMonstro: dsm, bonusEssencia: grande ? 0.05 : 0.02, bonusXp: grande ? 0.06 : 0.03 },
+        desc: `+${(dsm * 100).toFixed(1)}% dano em habilidades de monstros, +${grande ? 5 : 2}% Essência e +${grande ? 6 : 3}% XP.`
       };
     }
     case "corpo": {
       if (maravilha) return {
         nome: `Corpo Imortal ${anel}`,
-        efeito: { hpBase: +(2.8 * mult).toFixed(1), defBase: +(0.9 * mult).toFixed(2), hpPct: 0.025 },
-        desc: `+${(2.8 * mult).toFixed(1).replace(".", ",")} HP base, +${(0.9 * mult).toFixed(2).replace(".", ",")} DEF e +2,5% HP máx.`
+        efeito: { hpBase: +(2.8 * mult).toFixed(1), defBase: +(0.9 * mult).toFixed(2), hpPct: 0.025, bonusXp: 0.10 },
+        desc: `+${(2.8 * mult).toFixed(1).replace(".", ",")} HP base, +${(0.9 * mult).toFixed(2).replace(".", ",")} DEF, +2,5% HP máx. e +10% XP.`
       };
       if (rng() < 0.62) {
         const hp = +(0.58 * mult * Math.min(2.8, escalaAnel * 0.72)).toFixed(2);
@@ -255,14 +255,14 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
         if (anel >= 8) {
           return {
             nome: `Pacto da Vila ${anel}`,
-            efeito: { pctSalvarLoop: 0.05, chanceReembolsoCraft: 0.08, raioColeta: 14, rouboHabMult: 1.35, bonusEssencia: 0.12 },
-            desc: "Salva +5% extra ao morrer, +8% reembolso, ×1,35 chance de Roubar Habilidade e +12% Essência por abate."
+            efeito: { pctSalvarLoop: 0.05, chanceReembolsoCraft: 0.08, raioColeta: 14, rouboHabMult: 1.35, bonusEssencia: 0.12, bonusXp: 0.10 },
+            desc: "Salva +5% extra ao morrer, +8% reembolso, ×1,35 Roubar Habilidade, +12% Essência e +10% XP por abate."
           };
         }
         return {
           nome: `Pacto da Vila ${anel}`,
-          efeito: { pctSalvarLoop: 0.05, chanceReembolsoCraft: 0.08, raioColeta: 14, bonusEssencia: 0.10 },
-          desc: "Salva +5% extra ao morrer, +8% reembolso em craft Horrível, +14 alcance e +10% Essência."
+          efeito: { pctSalvarLoop: 0.05, chanceReembolsoCraft: 0.08, raioColeta: 14, bonusEssencia: 0.10, bonusXp: 0.10 },
+          desc: "Salva +5% extra ao morrer, +8% reembolso, +14 alcance, +10% Essência e +10% XP."
         };
       }
       const roll = rng();
@@ -280,8 +280,8 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
         const add = +(0.0000004 * Math.min(2.5, escalaAnel * 0.7) * mult).toFixed(7);
         return {
           nome: grande ? `Amuleto do Mimético` : `Estilhaço de Alma`,
-          efeito: { rouboHabAdd: add, bonusEssencia: +(0.03 * mult).toFixed(3) },
-          desc: `+${(add * 100).toFixed(5).replace(".", ",")}% chance base de Roubar Habilidade e +${(3.0 * mult).toFixed(1)}% Essência por abate.`
+          efeito: { rouboHabAdd: add, bonusEssencia: +(0.03 * mult).toFixed(3), bonusXp: +(0.03 * mult).toFixed(3) },
+          desc: `+${(add * 100).toFixed(5).replace(".", ",")}% chance base de Roubar Habilidade, +${(3.0 * mult).toFixed(1)}% Essência e XP.`
         };
       }
       return {
@@ -350,13 +350,13 @@ export function gerarArvoreOuroboros() {
       anelAnterior.push({ no, ang });
     } else {
       const portais = {
-        tempo:      { nome: "Reflexo Temporal",  efeito: { invulnAdd: 0.25, bonusEssencia: 0.08 }, desc: "+0,25s de invulnerabilidade após sofrer dano e +8% Essência por abate." },
+        tempo:      { nome: "Reflexo Temporal",  efeito: { invulnAdd: 0.25, bonusEssencia: 0.08, bonusXp: 0.08 }, desc: "+0,25s invulnerável após dano, +8% Essência e +8% XP por abate." },
         forja:      { nome: "Mãos na Bigorna",   efeito: { qteZonaForja: 0.08, bonusCraftForja: 0.05 }, desc: "Forja: +8% zona perfeita e +5% nos status forjados." },
         combate:    { nome: "Punho Teimoso",     efeito: { atkBase: 1.2 }, desc: "+1,2 de ATQ base. Caminho para Corte Duplo [1]." },
         corpo:      { nome: "Casca Frágil",      efeito: { hpBase: 3.5 }, desc: "+3,5 de HP máximo base. Caminho para Escudo de Luz [3]." },
         marcenaria: { nome: "Formão Firme",      efeito: { qteZonaMarcenaria: 0.08, bonusCraftMarcenaria: 0.05 }, desc: "Marcenaria: +8% zona de corte e +5% em equipamentos de madeira." },
         alquimia:   { nome: "Caldeirão Estável", efeito: { qteZonaAlquimia: 0.08, potenciaPocao: 0.08 }, desc: "Alquimia: +8% zona estável e +8% potência em poções. Caminho para Bola de Energia [2]." },
-        reliquia:   { nome: "Olho de Coletor",   efeito: { freqLoot: 0.20, raioColeta: 30, bonusEssencia: 0.06 }, desc: "+20% frequência de materiais, +30 alcance e +6% Essência por abate." }
+        reliquia:   { nome: "Olho de Coletor",   efeito: { freqLoot: 0.20, raioColeta: 30, bonusEssencia: 0.06, bonusXp: 0.06 }, desc: "+20% frequência de materiais, +30 alcance, +6% Essência e +6% XP." }
       }[ramo];
       const no = registrar({
         id: `n_1_${ramo}`,
@@ -417,8 +417,8 @@ export function gerarArvoreOuroboros() {
       const ehMaior = !ehMaravilha && (anel % 3 === 0 || i % 7 === 0);
       let tier = ehMaravilha ? "maravilha" : (ehMaior ? "maior" : "menor");
 
-      // Custo gradual: evolução lenta e constante (1..5 pts conforme o anel e importância)
-      const custoBase = 1 + Math.floor((anel - 1) / 14);
+      // Custo gradual: anéis externos exigem muito mais pontos para equilibrar a dificuldade
+      const custoBase = 1 + Math.floor((anel - 1) / 10);
       let custo = custoBase + (ehMaravilha ? 3 : (ehMaior ? 1 : 0));
 
       const jitter = ehMaravilha ? 0 : (rng() - 0.5) * 14;
@@ -451,7 +451,7 @@ export function gerarArvoreOuroboros() {
         info = {
           nome: "Escudo de Luz [3]",
           efeito: { liberaSkillEscudo: true, hpBase: 2.5, defBase: 0.5 },
-          desc: "Habilidade Ativa [3]: desbloqueia Escudo de Luz (invulnerável 3,5s e cura 15% HP). +2,5 HP e +0,5 DEF."
+          desc: "Habilidade Ativa [3]: desbloqueia Escudo de Luz (invulnerável 3,0s e cura 15% HP). +2,5 HP e +0,5 DEF."
         };
       } else if (!colocouBola && anel === 3 && ramo === "alquimia") {
         colocouBola = true;
@@ -600,6 +600,7 @@ export function calcularEfeitosArvore(arvore, idsDesbloqueados) {
     rouboHabAdd: 0,
     rouboHabMult: 1,
     bonusEssencia: 0,
+    bonusXp: 0,
     danoSkillMonstro: 0,
     ecoInimigoBonus: 0,
     invulnAdd: 0,
@@ -644,6 +645,7 @@ export function calcularEfeitosArvore(arvore, idsDesbloqueados) {
     if (e.rouboHabAdd) eff.rouboHabAdd += e.rouboHabAdd;
     if (e.rouboHabMult) eff.rouboHabMult *= e.rouboHabMult;
     if (e.bonusEssencia) eff.bonusEssencia += e.bonusEssencia;
+    if (e.bonusXp) eff.bonusXp += e.bonusXp;
     if (e.danoSkillMonstro) eff.danoSkillMonstro += e.danoSkillMonstro;
     if (e.ecoInimigoBonus) eff.ecoInimigoBonus += e.ecoInimigoBonus;
     if (e.invulnAdd) eff.invulnAdd += e.invulnAdd;

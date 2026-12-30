@@ -46,10 +46,10 @@ const HEROI = {
   escala: 0.27,
   ancoraX: 506,
   ancoraY: 955,
-  hpBase: 10,
-  atkBase: 0.5,
+  hpBase: 12,
+  atkBase: 1.0,
   defBase: 0,
-  tempoInvulnBase: 0.85,
+  tempoInvulnBase: 0.65,
   tempoFlash: 0.26
 };
 
@@ -59,20 +59,20 @@ const SLIME = {
     squish: { img: "slimeSquish", escala: 0.20, ancoraX: 511, ancoraY: 776 },
     attack: { img: "slimeAttack", escala: 0.16, ancoraX: 512, ancoraY: 755 }
   },
-  velocidadePatrulha: 58,
-  velocidadePersegue: 128,
-  velocidadeAtaque: 280,
-  alcanceDeteccao: 320,
-  alcanceAtaque: 128,
-  alcanceAcerto: 78,
-  tempoAviso: 0.38,
-  tempoAtaque: 0.34,
-  tempoRecarga: 0.85,
+  velocidadePatrulha: 68,
+  velocidadePersegue: 148,
+  velocidadeAtaque: 310,
+  alcanceDeteccao: 360,
+  alcanceAtaque: 136,
+  alcanceAcerto: 84,
+  tempoAviso: 0.30,
+  tempoAtaque: 0.30,
+  tempoRecarga: 0.68,
   raioPatrulha: 130,
-  maxAtivos: 4,
-  espacoMinimo: 220,
+  maxAtivos: 5,
+  espacoMinimo: 200,
   distDespawn: 1500,
-  spawnIntervalo: 360
+  spawnIntervalo: 285
 };
 
 const CAMADAS = [
@@ -88,65 +88,65 @@ const INIMIGO_SPECS = {
     idle:   { escala: 0.20, ancoraX: 512, ancoraY: 776 },
     squish: { escala: 0.20, ancoraX: 511, ancoraY: 776 },
     attack: { escala: 0.16, ancoraX: 512, ancoraY: 755 },
-    alcanceDeteccao: 320, alcanceAtaque: 128, alcanceAcerto: 78,
-    tempoAviso: 0.38, tempoAtaque: 0.34, tempoRecarga: 0.85,
-    velPatrulha: 58, velAtaque: 280, hpBarY: 132, sombraR: 44
+    alcanceDeteccao: 360, alcanceAtaque: 136, alcanceAcerto: 84,
+    tempoAviso: 0.30, tempoAtaque: 0.30, tempoRecarga: 0.68,
+    velPatrulha: 68, velAtaque: 310, hpBarY: 132, sombraR: 44
   },
   horned_rabbit: {
     idle:   { escala: 0.19, ancoraX: 512, ancoraY: 837 },
     walk:   { escala: 0.18, ancoraX: 532, ancoraY: 859 },
     attack: { escala: 0.21, ancoraX: 511, ancoraY: 771 },
-    alcanceDeteccao: 360, alcanceAtaque: 155, alcanceAcerto: 84,
-    tempoAviso: 0.30, tempoAtaque: 0.28, tempoRecarga: 0.72,
-    velPatrulha: 82, velAtaque: 340, hpBarY: 142, sombraR: 46
+    alcanceDeteccao: 400, alcanceAtaque: 165, alcanceAcerto: 90,
+    tempoAviso: 0.24, tempoAtaque: 0.26, tempoRecarga: 0.58,
+    velPatrulha: 92, velAtaque: 375, hpBarY: 142, sombraR: 46
   },
   mushroom_walker: {
     idle:   { escala: 0.22, ancoraX: 515, ancoraY: 865 },
     walk:   { escala: 0.18, ancoraX: 517, ancoraY: 922 },
     attack: { escala: 0.22, ancoraX: 461, ancoraY: 821 },
-    alcanceDeteccao: 300, alcanceAtaque: 135, alcanceAcerto: 94,
-    tempoAviso: 0.48, tempoAtaque: 0.38, tempoRecarga: 0.98,
-    velPatrulha: 46, velAtaque: 185, hpBarY: 162, sombraR: 50
+    alcanceDeteccao: 340, alcanceAtaque: 144, alcanceAcerto: 100,
+    tempoAviso: 0.38, tempoAtaque: 0.35, tempoRecarga: 0.80,
+    velPatrulha: 54, velAtaque: 215, hpBarY: 162, sombraR: 50
   },
   forest_beetle: {
     idle:   { escala: 0.22, ancoraX: 515, ancoraY: 819 },
     walk:   { escala: 0.24, ancoraX: 513, ancoraY: 760 },
     attack: { escala: 0.22, ancoraX: 519, ancoraY: 825 },
-    alcanceDeteccao: 330, alcanceAtaque: 142, alcanceAcerto: 92,
-    tempoAviso: 0.42, tempoAtaque: 0.34, tempoRecarga: 0.92,
-    velPatrulha: 55, velAtaque: 295, hpBarY: 138, sombraR: 58
+    alcanceDeteccao: 370, alcanceAtaque: 150, alcanceAcerto: 96,
+    tempoAviso: 0.34, tempoAtaque: 0.32, tempoRecarga: 0.74,
+    velPatrulha: 64, velAtaque: 330, hpBarY: 138, sombraR: 58
   },
   goblin_scout: {
     idle:   { escala: 0.22, ancoraX: 503, ancoraY: 940 },
     walk:   { escala: 0.23, ancoraX: 562, ancoraY: 887 },
     attack: { escala: 0.24, ancoraX: 486, ancoraY: 833 },
-    alcanceDeteccao: 390, alcanceAtaque: 148, alcanceAcerto: 92,
-    tempoAviso: 0.34, tempoAtaque: 0.30, tempoRecarga: 0.78,
-    velPatrulha: 76, velAtaque: 290, hpBarY: 184, sombraR: 50
+    alcanceDeteccao: 430, alcanceAtaque: 156, alcanceAcerto: 96,
+    tempoAviso: 0.27, tempoAtaque: 0.28, tempoRecarga: 0.62,
+    velPatrulha: 86, velAtaque: 325, hpBarY: 184, sombraR: 50
   },
   forest_wolf: {
     idle:   { escala: 0.22, ancoraX: 545, ancoraY: 877 },
     walk:   { escala: 0.23, ancoraX: 536, ancoraY: 861 },
     attack: { escala: 0.25, ancoraX: 515, ancoraY: 780 },
-    alcanceDeteccao: 430, alcanceAtaque: 175, alcanceAcerto: 100,
-    tempoAviso: 0.28, tempoAtaque: 0.32, tempoRecarga: 0.70,
-    velPatrulha: 98, velAtaque: 380, hpBarY: 168, sombraR: 60
+    alcanceDeteccao: 470, alcanceAtaque: 186, alcanceAcerto: 106,
+    tempoAviso: 0.22, tempoAtaque: 0.30, tempoRecarga: 0.56,
+    velPatrulha: 112, velAtaque: 420, hpBarY: 168, sombraR: 60
   },
   treant_sapling: {
     idle:   { escala: 0.30, ancoraX: 511, ancoraY: 858 },
     walk:   { escala: 0.30, ancoraX: 510, ancoraY: 860 },
     attack: { escala: 0.29, ancoraX: 512, ancoraY: 869 },
-    alcanceDeteccao: 340, alcanceAtaque: 158, alcanceAcerto: 112,
-    tempoAviso: 0.56, tempoAtaque: 0.42, tempoRecarga: 1.15,
-    velPatrulha: 38, velAtaque: 165, hpBarY: 222, sombraR: 66
+    alcanceDeteccao: 380, alcanceAtaque: 166, alcanceAcerto: 118,
+    tempoAviso: 0.45, tempoAtaque: 0.38, tempoRecarga: 0.92,
+    velPatrulha: 46, velAtaque: 195, hpBarY: 222, sombraR: 66
   },
   goblin_shaman: {
     idle:   { escala: 0.23, ancoraX: 465, ancoraY: 937 },
     walk:   { escala: 0.23, ancoraX: 488, ancoraY: 942 },
     attack: { escala: 0.27, ancoraX: 510, ancoraY: 814 },
-    alcanceDeteccao: 460, alcanceAtaque: 340, alcanceAcerto: 90,
-    tempoAviso: 0.52, tempoAtaque: 0.36, tempoRecarga: 1.35,
-    velPatrulha: 58, velAtaque: 0, hpBarY: 196, sombraR: 50, ranged: true
+    alcanceDeteccao: 500, alcanceAtaque: 360, alcanceAcerto: 94,
+    tempoAviso: 0.42, tempoAtaque: 0.33, tempoRecarga: 1.05,
+    velPatrulha: 68, velAtaque: 0, hpBarY: 196, sombraR: 50, ranged: true
   }
 };
 
@@ -204,10 +204,10 @@ const BTN_VOLTAR_VILA_HUD = { x: 472, y: 816, w: 206, h: 52 };
 const BTN_USAR_POCAO_HUD  = { x: 268, y: 1030, w: 258, h: 56 };
 const BTN_ATAQUE_HUD      = { cx: 626, cy: 1126, r: 60 };
 const SKILLS_HUD = [
-  { id: "corte",   nome: "Corte",   tecla: "1", img: "skillCorteDuplo",  cd: 5.0,  cx: 282, cy: 1146, r: 28, reqEff: "liberaSkillCorte" },
-  { id: "bola",    nome: "Orbe",    tecla: "2", img: "skillBolaEnergia", cd: 6.0,  cx: 358, cy: 1146, r: 28, reqEff: "liberaSkillBola" },
-  { id: "escudo",  nome: "Escudo",  tecla: "3", img: "skillEscudoLuz",   cd: 10.0, cx: 434, cy: 1146, r: 28, reqEff: "liberaSkillEscudo" },
-  { id: "monstro", nome: "Monstro", tecla: "4", img: null,               cd: 5.0,  cx: 510, cy: 1146, r: 28, reqEff: "desbloqueiaRouboHab" }
+  { id: "corte",   nome: "Corte",   tecla: "1", img: "skillCorteDuplo",  cd: 5.5,  cx: 282, cy: 1146, r: 28, reqEff: "liberaSkillCorte" },
+  { id: "bola",    nome: "Orbe",    tecla: "2", img: "skillBolaEnergia", cd: 6.5,  cx: 358, cy: 1146, r: 28, reqEff: "liberaSkillBola" },
+  { id: "escudo",  nome: "Escudo",  tecla: "3", img: "skillEscudoLuz",   cd: 12.0, cx: 434, cy: 1146, r: 28, reqEff: "liberaSkillEscudo" },
+  { id: "monstro", nome: "Monstro", tecla: "4", img: null,               cd: 5.5,  cx: 510, cy: 1146, r: 28, reqEff: "desbloqueiaRouboHab" }
 ];
 
 const BTN_VILA_DIF      = { x: 474, y: 72,  w: 230, h: 40 };
@@ -428,7 +428,12 @@ function alternarDificuldade() {
 
 function metaEssenciaPonto() {
   const n = progresso.pontosPorAbateTotal || 0;
-  return Math.round(100 * Math.pow(1.12, Math.min(35, n)) + n * 18);
+  return Math.round(150 * Math.pow(1.16, Math.min(35, n)) + n * 28);
+}
+
+function metaXpNivel(nv = progresso.nivel || 1) {
+  const lvl = Math.max(1, nv);
+  return Math.round(90 * Math.pow(1.24, Math.min(45, lvl - 1)) + (lvl - 1) * 35);
 }
 
 function formatarChanceHab(prob) {
@@ -467,6 +472,14 @@ function skillDesbloqueada(id) {
 function calcularStatusHeroi() {
   const eff = obterEfeitos();
   const equip = somarStatsEquipados(progresso);
+  const nivel = Math.max(1, progresso.nivel || 1);
+  const niveisExtras = Math.max(0, nivel - 1);
+
+  const hpNivel = niveisExtras * 4.5;
+  const atkNivel = niveisExtras * 0.65;
+  const defNivel = niveisExtras * 0.30;
+  const critNivel = niveisExtras * 0.002;
+  const velNivel = Math.min(90, niveisExtras * 2.0);
 
   let buffAtk = 0, buffDef = 0, buffVel = 0, buffRouboMult = 1;
   for (const b of buffsAtivos) {
@@ -487,14 +500,16 @@ function calcularStatusHeroi() {
   }
 
   return {
+    nivel,
+    niveisExtras,
     eff,
     equip,
-    hpMax: (HEROI.hpBase + eff.hpBase + equip.hpMax + hpRoubado) * (1 + eff.hpPct),
-    atk: HEROI.atkBase + eff.atkBase + equip.atk + buffAtk + atkRoubado,
-    def: HEROI.defBase + eff.defBase + equip.def + buffDef + defRoubado,
-    crit: Math.min(0.95, eff.critChance + equip.crit),
+    hpMax: (HEROI.hpBase + hpNivel + eff.hpBase + equip.hpMax + hpRoubado) * (1 + eff.hpPct),
+    atk: HEROI.atkBase + atkNivel + eff.atkBase + equip.atk + buffAtk + atkRoubado,
+    def: HEROI.defBase + defNivel + eff.defBase + equip.def + buffDef + defRoubado,
+    crit: Math.min(0.95, critNivel + eff.critChance + equip.crit),
     critMult: 1.5 + eff.critMult,
-    velocidade: VELOCIDADE_BASE + eff.velAdd + equip.vel + buffVel,
+    velocidade: VELOCIDADE_BASE + velNivel + eff.velAdd + equip.vel + buffVel,
     tempoInvuln: HEROI.tempoInvulnBase + eff.invulnAdd,
     ancorasMax: eff.ancoraExtra,
     taxaRoubo,
@@ -1200,7 +1215,7 @@ function registrarAbateInimigo(s) {
   progresso.abatesTotais = (progresso.abatesTotais || 0) + 1;
   progresso.abatesPorInimigo[s.tipo] = (progresso.abatesPorInimigo[s.tipo] || 0) + 1;
 
-  const essBase = 24 + (data.tier || 1) * 14 + (tierF - 1) * 10;
+  const essBase = 20 + (data.tier || 1) * 12 + (tierF - 1) * 9;
   const essGanha = essBase * dif.multPontos * (1 + stats.eff.bonusEssencia);
   progresso.essenciaPontos = (progresso.essenciaPontos || 0) + essGanha;
 
@@ -1215,9 +1230,32 @@ function registrarAbateInimigo(s) {
     criarTextoFlutuante(`+${pontosGanhos} Ponto da Árvore!`, s.x, HEROI.peY - 175, "#f2c14e");
   }
 
+  // Ganho de XP e subida de Nível
+  const distMult = 1 + Math.min(2.0, Math.abs(s.x) / 4500);
+  const xpBase = 22 + (data.tier || 1) * 16 + (tierF - 1) * 14;
+  const xpGanho = Math.round(xpBase * dif.multXp * distMult * (1 + (stats.eff.bonusXp || 0)));
+  progresso.nivel = Math.max(1, progresso.nivel || 1);
+  progresso.xp = (progresso.xp || 0) + xpGanho;
+  let subiuNivel = 0;
+  while (progresso.xp >= metaXpNivel(progresso.nivel)) {
+    progresso.xp -= metaXpNivel(progresso.nivel);
+    progresso.nivel += 1;
+    progresso.pontosLoop += 1;
+    subiuNivel += 1;
+  }
+  if (subiuNivel > 0) {
+    const novosStats = calcularStatusHeroi();
+    heroiHP = novosStats.hpMax;
+    efeitosVFX.push({
+      tipo: "escudo_pulso", x: heroiX, y: HEROI.peY - 88,
+      dir: 1, cor: "#f2c14e", vida: 0.60, vidaMax: 0.60, raio: 120
+    });
+    criarTextoFlutuante(`LEVEL UP! Nv.${progresso.nivel} (+${subiuNivel} pt)`, heroiX, HEROI.peY - 210, "#ffe066");
+  }
+
   for (const d of DIFICULDADES) {
     if (d.reqAbates > 0 && progresso.abatesTotais === d.reqAbates) {
-      criarTextoFlutuante(`Dificuldade ${d.nome} liberada!`, heroiX, HEROI.peY - 235, d.cor);
+      criarTextoFlutuante(`Dificuldade ${d.nome} liberada!`, heroiX, HEROI.peY - 240, d.cor);
     }
   }
 
@@ -1231,7 +1269,7 @@ function registrarAbateInimigo(s) {
         tipo: "escudo_pulso", x: s.x, y: HEROI.peY - 82,
         dir: 1, cor: hab.cor || "#d182e0", vida: 0.65, vidaMax: 0.65, raio: 125
       });
-      criarTextoFlutuante(`HABILIDADE ROUBADA: ${hab.nome}!`, heroiX, HEROI.peY - 255, hab.cor || "#f2c14e");
+      criarTextoFlutuante(`HABILIDADE ROUBADA: ${hab.nome}!`, heroiX, HEROI.peY - 270, hab.cor || "#f2c14e");
     }
   }
   salvarProgresso(progresso);
@@ -1243,8 +1281,8 @@ function aplicarDanoNoInimigo(s, multAtk, dirEmpurro, alcanceExtra = 0, corBase 
   const ehCrit = Math.random() < Math.min(0.95, stats.crit + critExtra);
   const bruto = stats.atk * multAtk * (ehCrit ? stats.critMult : 1);
   const defInimigo = s.defEscala ?? data.def ?? 0;
-  // Mantém combate ágil mesmo no Loop #0 com ATQ base 0.5
-  const dano = Math.max(ehCrit ? 22 : 12, bruto - defInimigo * 0.18);
+  // Defesa inimiga agora reduz mais dano e o piso mínimo é bem menor: exige evolução real
+  const dano = Math.max(ehCrit ? 7 : 3.5, bruto - defInimigo * 0.30);
   s.hp -= dano;
   s.flashDano = 0.18;
   s.knockbackVX = dirEmpurro * (210 + alcanceExtra * 0.35);
@@ -1432,7 +1470,7 @@ function usarSkill(id) {
     criarTextoFlutuante("Bola de Energia!", heroiX, HEROI.peY - 210, "#7ee8ff");
   } else if (id === "escudo") {
     const stats = calcularStatusHeroi();
-    escudoLuzTempo = 3.5;
+    escudoLuzTempo = 3.0;
     const cura = stats.hpMax * 0.15;
     heroiHP = Math.min(stats.hpMax, heroiHP + cura);
     efeitosVFX.push({
@@ -1465,7 +1503,7 @@ function criarInimigo(tipo, x) {
   const st = INIMIGOS_DATA[tipo] || INIMIGOS_DATA.slime_green;
   const spec = INIMIGO_SPECS[tipo] || INIMIGO_SPECS.slime_green;
   const dif = obterDificuldadeAtual();
-  const escala = dif.multStats * (1 + Math.min(0.6, Math.abs(x) / 9000));
+  const escala = dif.multStats * (1 + Math.abs(x) / 3800);
   const hpEsc = Math.round(st.hp * escala);
   return {
     id: proximoInimigoId++, tipo, x, yOffset: 0,
@@ -1782,7 +1820,7 @@ function atualizar(dt) {
   }
 }
 
-// ===== DESENHO: BARRA DE VIDA & FLORESTA =====
+// ===== DESENHO: BARRA DE VIDA, XP & FLORESTA =====
 function desenharBarraVida(x, y, w, h, raio, hpMax) {
   const frac = Math.max(0, Math.min(1, heroiHP / Math.max(1, hpMax)));
   ctx.beginPath(); ctx.roundRect(x, y, w, h, raio); ctx.fillStyle = "#4a2518"; ctx.fill();
@@ -1791,9 +1829,25 @@ function desenharBarraVida(x, y, w, h, raio, hpMax) {
     ctx.fillStyle = flashDano > 0 ? "#e85a4f" : "#c93a32";
     ctx.fillRect(x, y, w * frac, h); ctx.restore();
   }
-  ctx.beginPath(); ctx.roundRect(x, y, w, h, raio); ctx.lineWidth = 5; ctx.strokeStyle = "#41220f"; ctx.stroke();
-  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 20px sans-serif";
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, raio); ctx.lineWidth = 4; ctx.strokeStyle = "#41220f"; ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 18px sans-serif";
   ctx.fillText(`${formatarHP(heroiHP)} / ${formatarNum(hpMax)}`, x + w / 2, y + h / 2 + 1);
+}
+
+function desenharBarraXP(x, y, w, h, raio, xp, xpMax, nivel) {
+  const frac = Math.max(0, Math.min(1, xp / Math.max(1, xpMax)));
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, raio); ctx.fillStyle = "#2b190e"; ctx.fill();
+  if (frac > 0) {
+    ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, raio); ctx.clip();
+    const gr = ctx.createLinearGradient(x, y, x + w, y);
+    gr.addColorStop(0, "#3b8bc4");
+    gr.addColorStop(1, "#f2c14e");
+    ctx.fillStyle = gr;
+    ctx.fillRect(x, y, w * frac, h); ctx.restore();
+  }
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, raio); ctx.lineWidth = 3; ctx.strokeStyle = "#41220f"; ctx.stroke();
+  ctx.fillStyle = "#fff8e8"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 12px sans-serif";
+  ctx.fillText(`XP ${xp} / ${xpMax}  ·  Nv.${nivel}`, x + w / 2, y + h / 2 + 1);
 }
 
 function desenharCenaFloresta() {
@@ -1993,15 +2047,17 @@ function desenharCenaFloresta() {
   desenharPergaminho(MUNDO_H, ALTURA - MUNDO_H);
   circulo(92, 876, 46, "#f2c14e");
   ctx.fillStyle = "#41220f"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = "bold 20px sans-serif"; ctx.fillText("LV", 92, 860);
-  ctx.font = "bold 34px sans-serif"; ctx.fillText("1", 92, 889);
+  ctx.font = "bold 20px sans-serif"; ctx.fillText("LV", 92, 858);
+  ctx.font = stats.nivel >= 100 ? "bold 26px sans-serif" : "bold 34px sans-serif";
+  ctx.fillText(String(stats.nivel), 92, 889);
 
-  ctx.textAlign = "left"; ctx.font = "bold 31px sans-serif"; ctx.fillText("Aventureira", 160, 845);
+  ctx.textAlign = "left"; ctx.font = "bold 30px sans-serif"; ctx.fillText("Aventureira", 160, 840);
   caixa(BTN_VOLTAR_VILA_HUD.x, BTN_VOLTAR_VILA_HUD.y, BTN_VOLTAR_VILA_HUD.w, BTN_VOLTAR_VILA_HUD.h, 14, "#8a5a2b", "#41220f", 4);
   ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "center"; ctx.font = "bold 20px sans-serif";
   ctx.fillText("← Voltar à Vila", BTN_VOLTAR_VILA_HUD.x + 103, BTN_VOLTAR_VILA_HUD.y + 27);
 
-  desenharBarraVida(160, 886, 518, 36, 18, stats.hpMax);
+  desenharBarraVida(160, 872, 518, 32, 16, stats.hpMax);
+  desenharBarraXP(160, 910, 518, 18, 9, progresso.xp || 0, metaXpNivel(stats.nivel), stats.nivel);
 
   const qtdBolsa = totalItens(bolsaTemporaria);
   caixa(292, 940, 396, 76, 16, "rgba(240, 216, 168, 0.92)", qtdBolsa > 0 ? "#c93a32" : "#6e4726", 4);
@@ -2136,18 +2192,22 @@ function desenharModalBau() {
   if (abaBau === "status") {
     const stats = calcularStatusHeroi();
     const dif = obterDificuldadeAtual();
+    const xpMeta = metaXpNivel(stats.nivel);
     caixa(66, 214, 588, 224, 18, "#e3c58e", "#41220f", 4);
     ctx.save(); ctx.beginPath(); ctx.roundRect(82, 232, 140, 186, 14); ctx.fillStyle = "#f6e6c4"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#41220f"; ctx.stroke(); ctx.clip();
     ctx.translate(152, 404); ctx.scale(0.165, 0.165); ctx.drawImage(imagens.idle, -HEROI.ancoraX, -HEROI.ancoraY); ctx.restore();
 
-    ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 21px sans-serif";
-    ctx.fillText(`Loop #${progresso.loops} · Abates: ${progresso.abatesTotais || 0}`, 240, 240);
+    ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 19px sans-serif";
+    ctx.fillText(`Nv.${stats.nivel} · Loop #${progresso.loops}`, 240, 238);
     caixa(BTN_BAU_DIF.x, BTN_BAU_DIF.y, BTN_BAU_DIF.w, BTN_BAU_DIF.h, 10, "#4a2e1a", dif.cor, 3);
     ctx.fillStyle = dif.cor; ctx.textAlign = "center"; ctx.font = "bold 14px sans-serif";
     ctx.fillText(`Dif: ${dif.nome} ▾`, BTN_BAU_DIF.x + BTN_BAU_DIF.w / 2, BTN_BAU_DIF.y + 18);
 
-    ctx.textAlign = "left"; ctx.font = "bold 15px sans-serif"; ctx.fillStyle = "#2d6a22";
-    ctx.fillText(`Roubo: ${stats.taxaRoubo > 0 ? (stats.taxaRoubo * 100).toFixed(4).replace(".", ",") + "%" : "Bloqueado (1 pt na Árvore)"}`, 240, 274);
+    ctx.textAlign = "left"; ctx.font = "bold 14px sans-serif"; ctx.fillStyle = "#2d5f8a";
+    ctx.fillText(`XP: ${progresso.xp || 0} / ${xpMeta} · Abates: ${progresso.abatesTotais || 0}`, 240, 266);
+
+    ctx.font = "bold 14px sans-serif"; ctx.fillStyle = "#2d6a22";
+    ctx.fillText(`Roubo: ${stats.taxaRoubo > 0 ? (stats.taxaRoubo * 100).toFixed(4).replace(".", ",") + "%" : "Bloqueado (1 pt na Árvore)"}`, 240, 290);
 
     const rows = [
       ["HP", formatarNum(stats.hpMax), formatarDec(progresso.statusRoubados.hp * stats.eff.rouboMult), "#c93a32"],
@@ -2156,7 +2216,7 @@ function desenharModalBau() {
       ["CRIT", `${(stats.crit * 100).toFixed(1).replace(".", ",")}%`, `Vel: ${Math.round(stats.velocidade)}`, "#6e4726"]
     ];
     rows.forEach(([l, v, extra, cor], i) => {
-      const ly = 310 + i * 31;
+      const ly = 320 + i * 29;
       ctx.fillStyle = cor; ctx.textAlign = "left"; ctx.font = "bold 18px sans-serif"; ctx.fillText(`${l}: ${v}`, 240, ly);
       ctx.fillStyle = "#2d6a22"; ctx.textAlign = "right"; ctx.font = "bold 15px sans-serif"; ctx.fillText(i < 3 ? `(+${extra})` : extra, 636, ly);
     });
@@ -2340,11 +2400,13 @@ function desenharCenaVila() {
   desenharPergaminho(MUNDO_H, ALTURA - MUNDO_H);
   circulo(92, 858, 46, "#f2c14e");
   ctx.fillStyle = "#41220f"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = "bold 20px sans-serif"; ctx.fillText("LV", 92, 842);
-  ctx.font = "bold 34px sans-serif"; ctx.fillText("1", 92, 871);
-  ctx.textAlign = "left"; ctx.font = "bold 30px sans-serif"; ctx.fillText("Aventureira", 160, 830);
-  ctx.fillStyle = "#2d6a22"; ctx.font = "bold 16px sans-serif"; ctx.textAlign = "right"; ctx.fillText("Sem inimigos · Vida cheia", 688, 832);
-  desenharBarraVida(160, 862, 528, 34, 17, stats.hpMax);
+  ctx.font = "bold 20px sans-serif"; ctx.fillText("LV", 92, 840);
+  ctx.font = stats.nivel >= 100 ? "bold 26px sans-serif" : "bold 34px sans-serif";
+  ctx.fillText(String(stats.nivel), 92, 871);
+  ctx.textAlign = "left"; ctx.font = "bold 29px sans-serif"; ctx.fillText("Aventureira", 160, 824);
+  ctx.fillStyle = "#2d6a22"; ctx.font = "bold 16px sans-serif"; ctx.textAlign = "right"; ctx.fillText("Sem inimigos · Vida cheia", 688, 826);
+  desenharBarraVida(160, 850, 528, 30, 15, stats.hpMax);
+  desenharBarraXP(160, 886, 528, 18, 9, progresso.xp || 0, metaXpNivel(stats.nivel), stats.nivel);
 
   // Minimapa da Vila
   caixa(32, 924, 656, 62, 14, "rgba(240,216,168,0.92)", "#6e4726", 3);
