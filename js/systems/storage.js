@@ -1,27 +1,51 @@
-// ===== PERSISTÊNCIA LOCAL (localStorage v2, com migração automática da v1) =====
+// ===== PERSISTÊNCIA LOCAL (localStorage v3, com migração automática da v1/v2) =====
+import { gerarContratos } from "../data/worldData.js";
+
+export const SAVE_KEY_V3 = "ouroboros_everbound_save_v3";
 export const SAVE_KEY_V2 = "ouroboros_everbound_save_v2";
 const SAVE_KEY_V1 = "ouroboros_everbound_save_v1";
 
 export function criarProgressoPadrao() {
   return {
-    versao: 2,
+    versao: 3,
     loops: 0,
     nivel: 1,
     xp: 0,
+    ouro: 60,
+    ouroGanhoTotal: 60,
+    pedrasRefino: 2,
+    pergEncanto: 0,
+    chavesTesouro: 1,
+    biomaAtual: "floresta",
     pontosLoop: 0,
     nosDesbloqueados: ["loop_temporal"],
     statusRoubados: { hp: 0, atk: 0, def: 0 },
-    bauSalvo: {},           // mapa { materialId: qtd }
-    itensCraftados: [],     // [{ uid, receitaId, nome, tipo, slot, qualidade, stats, efeito, qtd }]
-    equipado: { arma: null, armadura: null, escudo: null, acessorio: null }, // uid
+    bauSalvo: {},
+    itensCraftados: [],
+    equipado: { arma: null, armadura: null, escudo: null, acessorio: null },
     mortesPorInimigo: {},
     abatesTotais: 0,
     abatesPorInimigo: {},
+    elitesDerrotados: 0,
+    bossesDerrotados: 0,
+    bausAbertos: 0,
+    maiorCombo: 0,
+    maiorRefino: 0,
+    encantamentosFeitos: 0,
     essenciaPontos: 0,
     pontosPorAbateTotal: 0,
     dificuldade: 0,
     habilidadesMonstros: [],
     habilidadeMonstroEquipada: null,
+    petsDesbloqueados: [],
+    petEquipado: null,
+    petNiveis: {},
+    tituloEquipado: "novata",
+    conquistas: [],
+    contratos: gerarContratos(101, 1),
+    contratosCompletos: 0,
+    ascensoes: 0,
+    cristaisAsc: 0,
     craftsTotais: { horrivel: 0, meia_boca: 0, perfeito: 0 },
     proximoUid: 1
   };
@@ -30,11 +54,15 @@ export function criarProgressoPadrao() {
 export function carregarProgresso(arvorePorId) {
   const base = criarProgressoPadrao();
   try {
-    let bruto = localStorage.getItem(SAVE_KEY_V2);
-    let veioV1 = false;
+    let bruto = localStorage.getItem(SAVE_KEY_V3);
+    let migrou = false;
+    if (!bruto) {
+      bruto = localStorage.getItem(SAVE_KEY_V2);
+      migrou = Boolean(bruto);
+    }
     if (!bruto) {
       bruto = localStorage.getItem(SAVE_KEY_V1);
-      veioV1 = Boolean(bruto);
+      migrou = Boolean(bruto);
     }
     if (!bruto) return base;
 
@@ -53,11 +81,26 @@ export function carregarProgresso(arvorePorId) {
       ? d.habilidadeMonstroEquipada
       : (habs[0] || null);
 
+    const pets = Array.isArray(d.petsDesbloqueados)
+      ? d.petsDesbloqueados.filter(x => typeof x === "string")
+      : [];
+    const petEq = (typeof d.petEquipado === "string" && pets.includes(d.petEquipado))
+      ? d.petEquipado
+      : (pets[0] || null);
+
+    const nivel = Number.isFinite(d.nivel) ? Math.max(1, Math.floor(d.nivel)) : 1;
+
     const progresso = {
-      versao: 2,
+      versao: 3,
       loops: Number.isFinite(d.loops) ? Math.max(0, Math.floor(d.loops)) : 0,
-      nivel: Number.isFinite(d.nivel) ? Math.max(1, Math.floor(d.nivel)) : 1,
+      nivel,
       xp: Number.isFinite(d.xp) ? Math.max(0, Math.floor(d.xp)) : 0,
+      ouro: Number.isFinite(d.ouro) ? Math.max(0, Math.floor(d.ouro)) : base.ouro,
+      ouroGanhoTotal: Number.isFinite(d.ouroGanhoTotal) ? Math.max(0, Math.floor(d.ouroGanhoTotal)) : base.ouroGanhoTotal,
+      pedrasRefino: Number.isFinite(d.pedrasRefino) ? Math.max(0, Math.floor(d.pedrasRefino)) : base.pedrasRefino,
+      pergEncanto: Number.isFinite(d.pergEncanto) ? Math.max(0, Math.floor(d.pergEncanto)) : 0,
+      chavesTesouro: Number.isFinite(d.chavesTesouro) ? Math.max(0, Math.floor(d.chavesTesouro)) : base.chavesTesouro,
+      biomaAtual: typeof d.biomaAtual === "string" ? d.biomaAtual : "floresta",
       pontosLoop: Number.isFinite(d.pontosLoop) ? Math.max(0, Math.floor(d.pontosLoop)) : 0,
       nosDesbloqueados: nos,
       statusRoubados: {
@@ -73,18 +116,33 @@ export function carregarProgresso(arvorePorId) {
       mortesPorInimigo: (d.mortesPorInimigo && typeof d.mortesPorInimigo === "object") ? d.mortesPorInimigo : {},
       abatesTotais: Number.isFinite(d.abatesTotais) ? Math.max(0, Math.floor(d.abatesTotais)) : 0,
       abatesPorInimigo: (d.abatesPorInimigo && typeof d.abatesPorInimigo === "object") ? d.abatesPorInimigo : {},
+      elitesDerrotados: Number.isFinite(d.elitesDerrotados) ? Math.max(0, Math.floor(d.elitesDerrotados)) : 0,
+      bossesDerrotados: Number.isFinite(d.bossesDerrotados) ? Math.max(0, Math.floor(d.bossesDerrotados)) : 0,
+      bausAbertos: Number.isFinite(d.bausAbertos) ? Math.max(0, Math.floor(d.bausAbertos)) : 0,
+      maiorCombo: Number.isFinite(d.maiorCombo) ? Math.max(0, Math.floor(d.maiorCombo)) : 0,
+      maiorRefino: Number.isFinite(d.maiorRefino) ? Math.max(0, Math.floor(d.maiorRefino)) : 0,
+      encantamentosFeitos: Number.isFinite(d.encantamentosFeitos) ? Math.max(0, Math.floor(d.encantamentosFeitos)) : 0,
       essenciaPontos: Number.isFinite(d.essenciaPontos) ? Math.max(0, d.essenciaPontos) : 0,
       pontosPorAbateTotal: Number.isFinite(d.pontosPorAbateTotal) ? Math.max(0, Math.floor(d.pontosPorAbateTotal)) : 0,
       dificuldade: Number.isFinite(d.dificuldade) ? Math.max(0, Math.min(3, Math.floor(d.dificuldade))) : 0,
       habilidadesMonstros: habs,
       habilidadeMonstroEquipada: habEq,
+      petsDesbloqueados: pets,
+      petEquipado: petEq,
+      petNiveis: (d.petNiveis && typeof d.petNiveis === "object") ? d.petNiveis : {},
+      tituloEquipado: typeof d.tituloEquipado === "string" ? d.tituloEquipado : "novata",
+      conquistas: Array.isArray(d.conquistas) ? d.conquistas.filter(x => typeof x === "string") : [],
+      contratos: Array.isArray(d.contratos) && d.contratos.length > 0 ? d.contratos : gerarContratos(101, nivel),
+      contratosCompletos: Number.isFinite(d.contratosCompletos) ? Math.max(0, Math.floor(d.contratosCompletos)) : 0,
+      ascensoes: Number.isFinite(d.ascensoes) ? Math.max(0, Math.floor(d.ascensoes)) : 0,
+      cristaisAsc: Number.isFinite(d.cristaisAsc) ? Math.max(0, Math.floor(d.cristaisAsc)) : 0,
       craftsTotais: (d.craftsTotais && typeof d.craftsTotais === "object")
         ? { horrivel: d.craftsTotais.horrivel || 0, meia_boca: d.craftsTotais.meia_boca || 0, perfeito: d.craftsTotais.perfeito || 0 }
         : { horrivel: 0, meia_boca: 0, perfeito: 0 },
       proximoUid: Number.isFinite(d.proximoUid) ? Math.max(1, Math.floor(d.proximoUid)) : 1
     };
 
-    if (veioV1) salvarProgresso(progresso);
+    if (migrou) salvarProgresso(progresso);
     return progresso;
   } catch {
     return base;
@@ -93,7 +151,7 @@ export function carregarProgresso(arvorePorId) {
 
 export function salvarProgresso(progresso) {
   try {
-    localStorage.setItem(SAVE_KEY_V2, JSON.stringify(progresso));
+    localStorage.setItem(SAVE_KEY_V3, JSON.stringify(progresso));
   } catch {
     // ignora erro se o navegador bloquear localStorage
   }

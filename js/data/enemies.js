@@ -158,7 +158,7 @@ export const INIMIGOS_DATA = {
     ]
   },
   cave_bat: {
-    id: "cave_bat", nome: "Morcego da Caverna", regiao: "caverna", tier: 4, ativo: false,
+    id: "cave_bat", nome: "Morcego da Caverna", regiao: "caverna", tier: 4, ativo: true,
     hp: 1950, atk: 175, def: 58, vel: 272, ia: "voador",
     habilidade: { id: "grito_sonico", nome: "Grito Sônico", cd: 5.0, cor: "#a28cff", desc: "Onda sônica perfurante (3,5× ATQ)." },
     sprites: {
@@ -173,12 +173,12 @@ export const INIMIGOS_DATA = {
     ]
   },
   stone_golem: {
-    id: "stone_golem", nome: "Golem de Pedra", regiao: "caverna", tier: 4, ativo: false,
+    id: "stone_golem", nome: "Golem de Pedra", regiao: "caverna", tier: 4, ativo: true,
     hp: 4200, atk: 245, def: 150, vel: 82, ia: "colosso",
     habilidade: { id: "terremoto", nome: "Terremoto Colossal", cd: 8.0, cor: "#c99b66", desc: "Abalo sísmico (4,2× ATQ em área)." },
     sprites: {
       idle:   "assets/enemies/cave/stone_golem/idle.png",
-      walk:   "assets/enemies/cave/stone_golem/walk.png",
+      walk:   "assets/enemies/cave/stone_golem/special.png",
       attack: "assets/enemies/cave/stone_golem/attack.png"
     },
     drops: [
@@ -188,12 +188,12 @@ export const INIMIGOS_DATA = {
     ]
   },
   shadow_knight: {
-    id: "shadow_knight", nome: "Cavaleiro das Sombras", regiao: "ruinas", tier: 5, ativo: false,
+    id: "shadow_knight", nome: "Cavaleiro das Sombras", regiao: "ruinas", tier: 5, ativo: true,
     hp: 7500, atk: 390, def: 215, vel: 186, ia: "duelista",
     habilidade: { id: "corte_abisso", nome: "Corte do Abismo", cd: 6.0, cor: "#b84eff", desc: "Lâmina sombria de 4,8× ATQ." },
     sprites: {
       idle:   "assets/enemies/ruins/shadow_knight/idle.png",
-      walk:   "assets/enemies/ruins/shadow_knight/walk.png",
+      walk:   "assets/enemies/ruins/shadow_knight/special.png",
       attack: "assets/enemies/ruins/shadow_knight/attack.png"
     },
     drops: [
@@ -202,7 +202,7 @@ export const INIMIGOS_DATA = {
     ]
   },
   ouroboros_warden: {
-    id: "ouroboros_warden", nome: "Guardião Ouroboros", regiao: "ruinas", tier: 6, boss: true, ativo: false,
+    id: "ouroboros_warden", nome: "Guardião Ouroboros", regiao: "ruinas", tier: 6, boss: true, ativo: true,
     hp: 25000, atk: 840, def: 420, vel: 168, ia: "chefe_loop",
     habilidade: { id: "colapso_ouroboros", nome: "Colapso Ouroboros", cd: 9.0, cor: "#f2c14e", desc: "Explosão temporal (6,5× ATQ em grande área)." },
     sprites: {
