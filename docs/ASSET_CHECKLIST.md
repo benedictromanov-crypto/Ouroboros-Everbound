@@ -34,9 +34,9 @@ Este documento lista **exatamente** tudo o que já está ativo no jogo e tudo o 
 
 ---
 
-## 3. Materiais — Área 1: Floresta (32 total, zero Ouroboros — **31 ativos / 1 pendente**)
+## 3. Materiais — Área 1: Floresta (32 total, zero Ouroboros — **32/32 ativos**)
 
-**Tamanho recomendado:** `256×256` ou `512×512` PNG transparente. *(Os 31 ativos abaixo já estão na pasta com `ativo: true` em `js/data/materials.js`; falta apenas conectar o carregador de imagem em `desenharIconeMaterial` para exibi-los no Canvas.)*
+**Tamanho recomendado:** `256×256` ou `512×512` PNG transparente. *(Todos os 32 materiais estão na pasta com `ativo: true` em `js/data/materials.js`; falta apenas conectar o carregador de imagem em `desenharIconeMaterial` para exibi-los no Canvas.)*
 
 ### Drops de Inimigos (8) — `assets/items/materials/drops/` (8/8 ativos)
 | ID | Nome | Raridade | Origem | Caminho |
@@ -81,10 +81,10 @@ Este documento lista **exatamente** tudo o que já está ativo no jogo e tudo o 
 | `carvao_brasa` | Carvão de Brasa (**ATIVO**) | Incomum | Troncos Queimados / Acampamento | `assets/items/materials/ores/carvao_brasa.png` |
 | `cristal_arcano` | Cristal Arcano (**ATIVO**) | Raro | Clareira Antiga / Xamã | `assets/items/materials/ores/cristal_arcano.png` |
 
-### Essências Naturais da Floresta (5) — `assets/items/materials/arcane/` (4/5 ativos)
+### Essências Naturais da Floresta (5) — `assets/items/materials/arcane/` (5/5 ativos)
 | ID | Nome | Raridade | Origem | Caminho |
 |---|---|---|---|---|
-| `poeira_estelar` | Poeira Estelar | Incomum | Clareiras / Xamã Goblin | `assets/items/materials/arcane/poeira_estelar.png` |
+| `poeira_estelar` | Poeira Estelar (**ATIVO**) | Incomum | Clareiras / Xamã Goblin | `assets/items/materials/arcane/poeira_estelar.png` |
 | `ambar_floresta` | Âmbar da Floresta (**ATIVO**) | Raro | Seiva Antiga / Broto de Treant | `assets/items/materials/arcane/ambar_floresta.png` |
 | `nucleo_treant` | Núcleo de Treant (**ATIVO**) | Épico | Broto de Treant (raro) | `assets/items/materials/arcane/nucleo_treant.png` |
 | `seiva_ancia` | Seiva Anciã (**ATIVO**) | Lendário | Árvore Anciã / Xamã (raro) | `assets/items/materials/arcane/seiva_ancia.png` |

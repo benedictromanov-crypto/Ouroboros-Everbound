@@ -1,6 +1,6 @@
 // ===== CATÁLOGO DE MATERIAIS — ÁREA 1: FLORESTA (32 MATERIAIS) =====
 // Nenhum material envolve Ouroboros ou áreas futuras — tudo é da 1ª área (Floresta/Vila).
-// 31/32 sprites estão ativos com PNGs no caminho indicado; apenas poeira_estelar segue ativo: false.
+// Todos os 32/32 sprites estão ativos com PNGs no caminho indicado!
 // (Observação: desenharIconeMaterial ainda desenha ícones procedurais até conectar o carregador de imagens de materiais.)
 
 export const RARIDADES = {
@@ -186,7 +186,7 @@ export const MATERIAIS = {
   poeira_estelar: {
     id: "poeira_estelar", nome: "Poeira Estelar", categoria: "arcane", raridade: "incomum",
     cor: "#d4b55a", brilho: "#fff4b8", origem: "Clareiras da Floresta / Xamã Goblin",
-    qteMod: { vel: 1.2, zona: 0.86 }, ativo: false,
+    qteMod: { vel: 1.2, zona: 0.86 }, ativo: true,
     sprite: "assets/items/materials/arcane/poeira_estelar.png"
   },
   ambar_floresta: {
