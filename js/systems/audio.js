@@ -1,11 +1,35 @@
 // ===== MOTOR DE ÁUDIO PROCEDURAL (WEB AUDIO API) =====
 // Funciona 100% offline sem arquivos externos. Respeita desbloqueio automático por gesto do usuário.
 
+const AUDIO_KEY = "ouroboros_audio_config_v1";
 let audioCtx = null;
 let mudo = false;
+let volume = 0.7;
+
+try {
+  if (typeof localStorage !== "undefined") {
+    const salvo = JSON.parse(localStorage.getItem(AUDIO_KEY) || "null");
+    if (salvo && typeof salvo === "object") {
+      if (typeof salvo.mudo === "boolean") mudo = salvo.mudo;
+      if (Number.isFinite(salvo.volume)) volume = Math.max(0, Math.min(1, salvo.volume));
+    }
+  }
+} catch {
+  // ignora indisponibilidade de storage
+}
+
+function salvarConfigAudio() {
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(AUDIO_KEY, JSON.stringify({ mudo, volume }));
+    }
+  } catch {
+    // ignora falhas de quota
+  }
+}
 
 function garantirCtx() {
-  if (mudo) return null;
+  if (mudo || volume <= 0.001) return null;
   if (!audioCtx && typeof window !== "undefined") {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (AC) audioCtx = new AC();
@@ -17,15 +41,38 @@ function garantirCtx() {
 }
 
 export function somEstaMudo() {
-  return mudo;
+  return mudo || volume <= 0.001;
+}
+
+export function obterVolume() {
+  return volume;
+}
+
+export function definirVolume(valor, tocarPreview = false) {
+  const v = Math.max(0, Math.min(1, Number(valor)));
+  if (!Number.isFinite(v)) return volume;
+  volume = Math.round(v * 100) / 100;
+  if (volume > 0 && mudo) mudo = false;
+  if (volume <= 0) mudo = true;
+  salvarConfigAudio();
+  if (tocarPreview && !mudo && volume > 0) tocarSom("clique");
+  return volume;
+}
+
+export function ajustarVolume(delta, tocarPreview = true) {
+  return definirVolume(volume + delta, tocarPreview);
 }
 
 export function definirMudo(valor) {
   mudo = Boolean(valor);
+  if (!mudo && volume <= 0.001) volume = 0.5;
+  salvarConfigAudio();
 }
 
 export function alternarMudo() {
   mudo = !mudo;
+  if (!mudo && volume <= 0.001) volume = 0.5;
+  salvarConfigAudio();
   if (!mudo) tocarSom("clique");
   return mudo;
 }
@@ -37,13 +84,14 @@ function tom(freqIni, freqFim, dur, tipo = "sine", vol = 0.08, atraso = 0) {
     const t0 = c.currentTime + atraso;
     const osc = c.createOscillator();
     const ganho = c.createGain();
+    const pico = Math.max(0.0001, vol * volume);
     osc.type = tipo;
     osc.frequency.setValueAtTime(Math.max(40, freqIni), t0);
     if (freqFim !== freqIni) {
       osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqFim), t0 + dur);
     }
     ganho.gain.setValueAtTime(0.0001, t0);
-    ganho.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+    ganho.gain.linearRampToValueAtTime(pico, t0 + 0.012);
     ganho.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(ganho);
     ganho.connect(c.destination);
@@ -55,7 +103,7 @@ function tom(freqIni, freqFim, dur, tipo = "sine", vol = 0.08, atraso = 0) {
 }
 
 export function tocarSom(id) {
-  if (mudo) return;
+  if (mudo || volume <= 0.001) return;
   switch (id) {
     case "soco":      tom(180, 75, 0.09, "triangle", 0.09); break;
     case "corte":     tom(620, 180, 0.11, "sawtooth", 0.055); break;

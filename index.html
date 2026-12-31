@@ -324,6 +324,116 @@
   .relic-btn.proibida .relic-cat { color: #f2c14e; }
   .relic-desc { font-size: 13px; font-weight: 600; color: #2b190e; line-height: 1.3; }
   .relic-btn.proibida .relic-desc { color: #f6e6c4; }
+
+  /* ===== MENU DE OPÇÕES (VOLUME, HORIZONTAL & EXPEDIÇÃO) ===== */
+  .portal-chip, .mod-btn, .cfg-btn { transition: none !important; }
+  .cfg-card {
+    width: 100%; max-width: 540px;
+    background: linear-gradient(180deg, #f3dca8 0%, #dfc082 100%);
+    border: 4px solid #41220f;
+    box-shadow: 0 0 0 3px #f2c14e, 0 24px 60px rgba(0, 0, 0, 0.86);
+    border-radius: 20px;
+    padding: 18px 16px;
+    color: #2b190e;
+    max-height: 94vh;
+    overflow-y: auto;
+  }
+  .cfg-card.qd {
+    background:
+      linear-gradient(180deg, rgba(46, 10, 18, 0.96) 0%, rgba(16, 3, 7, 0.99) 100%),
+      url("assets/ui/fundo_quebra_dimensional.png") center/cover no-repeat;
+    border-color: #ff2438;
+    box-shadow: 0 0 0 2px #4a0b15, 0 24px 64px rgba(0, 0, 0, 0.94);
+    color: #ffe8eb;
+  }
+  .cfg-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .cfg-top .exp-title { font-size: 20px; text-align: left; }
+  .cfg-card.qd .exp-title { color: #ff5c6c; }
+  .cfg-card.qd .exp-sec-titulo { color: #ff8090; }
+  .cfg-close {
+    width: 40px; height: 40px; border-radius: 10px;
+    border: 3px solid #41220f; background: #a3251e; color: #fff8e8;
+    font-size: 18px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+  }
+  .cfg-box {
+    background: rgba(65, 34, 15, 0.10);
+    border: 2px solid #8a5a2b;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .cfg-card.qd .cfg-box {
+    background: rgba(25, 6, 12, 0.65);
+    border-color: #7d3b46;
+  }
+  .cfg-vol-row {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .cfg-vol-btn {
+    width: 44px; height: 40px; border-radius: 10px;
+    border: 2px solid #41220f; background: #6e4726; color: #fff8e8;
+    font-size: 20px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+  }
+  .cfg-vol-btn.mudo { background: #a3251e; border-color: #ff9988; }
+  .cfg-vol-slider {
+    flex: 1; height: 28px; accent-color: #c93a32; cursor: pointer;
+  }
+  .cfg-vol-pct {
+    min-width: 46px; text-align: right; font-size: 15px; font-weight: 900;
+    color: #41220f;
+  }
+  .cfg-card.qd .cfg-vol-pct { color: #ffe066; }
+  .cfg-ori-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .cfg-btn {
+    min-height: 44px; padding: 8px 10px; border-radius: 10px;
+    border: 3px solid #6e4726; background: #ebd09b; color: #2b190e;
+    font-size: 13px; font-weight: 900; cursor: pointer;
+  }
+  .cfg-card.qd .cfg-btn {
+    background: rgba(42, 18, 26, 0.9); border-color: #7d3b46; color: #f6e6c4;
+  }
+  .cfg-btn.ativo {
+    background: #2f5c24; border-color: #a6f08c; color: #fff;
+  }
+  .cfg-card.qd .cfg-btn.ativo {
+    background: #4e1022; border-color: #f2c14e; color: #fff;
+  }
+  .cfg-sec-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 8px 0 6px;
+  }
+  .cfg-sec-head .exp-sec-titulo { margin: 0; }
+  .cfg-mini-actions { display: flex; gap: 6px; }
+  .cfg-mini-btn {
+    padding: 4px 9px; border-radius: 8px; border: 2px solid #41220f;
+    background: #8a5a2b; color: #fff8e8; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .cfg-nota {
+    font-size: 11px; font-weight: 700; color: #5e3c20; text-align: center;
+    margin: 6px 0 10px; line-height: 1.3;
+  }
+  .cfg-card.qd .cfg-nota { color: #f6cfa3; }
+  .cfg-cols { display: flex; flex-direction: column; }
+  body.horizontal .cfg-card,
+  body.horizontal .exp-card {
+    max-width: 900px;
+  }
+  body.horizontal .cfg-top-grid {
+    display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px;
+  }
+  body.horizontal .cfg-cols,
+  body.horizontal .exp-cols {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start;
+  }
+  body.horizontal .exp-card .portal-grid,
+  body.horizontal .cfg-card .portal-grid {
+    grid-template-columns: 1fr;
+  }
 </style>
 </head>
 <body>
@@ -364,14 +474,68 @@
       <div id="exp-subtitle" class="exp-sub">Selecione exatamente quais portais e pactos aparecem na corrida</div>
     </div>
     <div id="exp-qd-info" class="exp-qd-info"></div>
-    <div class="exp-sec-titulo">Portais da Estrada (aparecem rápido na corrida)</div>
-    <div id="exp-portal-list" class="portal-grid"></div>
-    <div class="exp-sec-titulo">Pactos de Risco e Recompensa</div>
-    <div id="exp-mod-list" class="mod-grid"></div>
+    <div class="exp-cols">
+      <div>
+        <div class="exp-sec-titulo">Portais da Estrada (sorteio instantâneo)</div>
+        <div id="exp-portal-list" class="portal-grid"></div>
+      </div>
+      <div>
+        <div class="exp-sec-titulo">Pactos de Risco e Recompensa</div>
+        <div id="exp-mod-list" class="mod-grid"></div>
+      </div>
+    </div>
     <div class="exp-actions">
       <button id="exp-cancel-btn" class="btn-sec" type="button">Voltar</button>
       <button id="exp-start-btn" class="btn-prim" type="button">Iniciar Expedição</button>
     </div>
+  </div>
+</div>
+
+<div id="settings-modal" class="overlay-modal oculto">
+  <div id="cfg-card" class="cfg-card">
+    <div class="cfg-top">
+      <div class="exp-title">OPÇÕES · ÁUDIO, TELA & EXPEDIÇÃO</div>
+      <button id="cfg-close-btn" class="cfg-close" type="button" aria-label="Fechar">✕</button>
+    </div>
+    <div class="cfg-top-grid">
+      <div class="cfg-box">
+        <div class="exp-sec-titulo" style="margin-top:0">Volume do Áudio</div>
+        <div class="cfg-vol-row">
+          <button id="cfg-vol-down" class="cfg-vol-btn" type="button" aria-label="Diminuir volume">−</button>
+          <input id="cfg-vol-slider" class="cfg-vol-slider" type="range" min="0" max="100" step="5" value="70">
+          <button id="cfg-vol-up" class="cfg-vol-btn" type="button" aria-label="Aumentar volume">+</button>
+          <span id="cfg-vol-pct" class="cfg-vol-pct">70%</span>
+          <button id="cfg-vol-mute" class="cfg-vol-btn" type="button" aria-label="Mutar">♪</button>
+        </div>
+      </div>
+      <div class="cfg-box">
+        <div class="exp-sec-titulo" style="margin-top:0">Orientação do Jogo</div>
+        <div class="cfg-ori-grid">
+          <button id="cfg-ori-vert" class="cfg-btn" type="button">Vertical (9:16)</button>
+          <button id="cfg-ori-horiz" class="cfg-btn" type="button">Horizontal (16:9)</button>
+        </div>
+      </div>
+    </div>
+    <div class="cfg-cols">
+      <div>
+        <div class="cfg-sec-head">
+          <div class="exp-sec-titulo">Portais da Expedição</div>
+          <div class="cfg-mini-actions">
+            <button id="cfg-portais-all" class="cfg-mini-btn" type="button">Ligar Todos</button>
+            <button id="cfg-portais-none" class="cfg-mini-btn" type="button">Desligar Todos</button>
+          </div>
+        </div>
+        <div id="cfg-portal-list" class="portal-grid"></div>
+      </div>
+      <div>
+        <div class="cfg-sec-head">
+          <div class="exp-sec-titulo">Pactos da Expedição</div>
+        </div>
+        <div id="cfg-mod-list" class="mod-grid"></div>
+      </div>
+    </div>
+    <div class="cfg-nota">A tela de expedição segue exatamente o que estiver ligado aqui. No sorteio aleatório da estrada, se cair algo desligado, apenas continua sem nada (instantâneo).</div>
+    <button id="cfg-done-btn" class="btn-prim" style="width:100%" type="button">Concluir</button>
   </div>
 </div>
 
@@ -398,7 +562,7 @@ import {
   TITULOS, TITULO_POR_ID, ITENS_LOJA, CONQUISTAS, PORTAIS_ESTRADA,
   gerarContratos, gerarMissaoGuildaFase, obterRankCombo, maestriaInimigo
 } from "./js/data/worldData.js";
-import { tocarSom, alternarMudo, somEstaMudo } from "./js/systems/audio.js";
+import { tocarSom, alternarMudo, somEstaMudo, obterVolume, definirVolume, ajustarVolume } from "./js/systems/audio.js";
 import { ABAS_BAU, maxScrollAbaExtra, desenharAbaExtra, descreverEncanto } from "./js/systems/worldUI.js";
 import { obterRankPorIndex, checarRequisitosRankUp, obterBuffsRank } from "./js/data/rankSystem.js";
 import { desenharHeroiCompleto, desenharEmblemaRank } from "./js/systems/playerSprites.js";
@@ -628,6 +792,7 @@ const SKILLS_HUD = [
 const BTN_VILA_DIF      = { x: 474, y: 72,  w: 230, h: 38 };
 const BTN_VILA_BIOMA    = { x: 474, y: 116, w: 230, h: 38 };
 const BTN_MUTE          = { x: 418, y: 16,  w: 48,  h: 48 };
+const BTN_CONFIG        = { x: 418, y: 70,  w: 48,  h: 40 };
 const BTN_DASH_HUD      = { cx: 618, cy: 1004, r: 36 };
 const BTN_VILA_BAU      = { x: 318, y: 1018, w: 120, h: 68 };
 const BTN_VILA_ARVORE   = { x: 446, y: 1018, w: 120, h: 68 };
@@ -664,7 +829,49 @@ const ARVORE = gerarArvoreOuroboros();
 
 // ===== ESTADO =====
 const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+const displayCtx = canvas.getContext("2d");
+const bufferCanvas = document.createElement("canvas");
+bufferCanvas.width = LARGURA;
+bufferCanvas.height = ALTURA;
+const bufferCtx = bufferCanvas.getContext("2d");
+bufferCtx.imageSmoothingQuality = "high";
+let ctx = displayCtx;
+
+const UI_PREFS_KEY = "ouroboros_ui_prefs_v1";
+const HORIZ_W = 1280, HORIZ_H = 720;
+const HORIZ_WORLD = { x: 0, y: 0, w: 699, h: 720, s: 720 / MUNDO_H };
+const HORIZ_PANEL_S = (HORIZ_W - HORIZ_WORLD.w) / LARGURA;
+const HORIZ_PANEL_H = Math.round((ALTURA - MUNDO_H) * HORIZ_PANEL_S);
+const HORIZ_PANEL = {
+  x: HORIZ_WORLD.w,
+  y: Math.round((HORIZ_H - HORIZ_PANEL_H) / 2),
+  w: HORIZ_W - HORIZ_WORLD.w,
+  h: HORIZ_PANEL_H,
+  s: HORIZ_PANEL_S
+};
+const HORIZ_FULL_S = HORIZ_H / ALTURA;
+const HORIZ_FULL_W = Math.round(LARGURA * HORIZ_FULL_S);
+const HORIZ_FULL = { x: Math.round((HORIZ_W - HORIZ_FULL_W) / 2), y: 0, w: HORIZ_FULL_W, h: HORIZ_H, s: HORIZ_FULL_S };
+
+let modoHorizontal = false;
+try {
+  const uiSalvo = JSON.parse(localStorage.getItem(UI_PREFS_KEY) || "null");
+  if (uiSalvo && typeof uiSalvo.modoHorizontal === "boolean") {
+    modoHorizontal = uiSalvo.modoHorizontal;
+  }
+} catch {
+  // ignora indisponibilidade de storage
+}
+function salvarUiPrefs() {
+  try {
+    localStorage.setItem(UI_PREFS_KEY, JSON.stringify({ modoHorizontal }));
+  } catch {
+    // ignora falhas de quota
+  }
+}
+function emLayoutSplitHorizontal() {
+  return modoHorizontal && (cena === "floresta" || (cena === "vila" && !modalVila));
+}
 const imagens = {};
 const cacheSpritesReceita = new Map();
 const cacheSpritesMaterial = new Map();
@@ -832,6 +1039,7 @@ let avisoVila = "";
 let avisoVilaTempo = 0;
 let quebraIntroAtiva = false;
 let expeditionModalAberto = false;
+let settingsModalAberto = false;
 let hitstopTempo = 0;
 let shakeTempo = 0;
 let shakeMag = 0;
@@ -1592,20 +1800,51 @@ function usarConsumivel(item) {
 
 // ===== TELA E HELPERS =====
 function redimensionar() {
-  const escala = Math.min(innerWidth / LARGURA, innerHeight / ALTURA);
+  const baseW = modoHorizontal ? HORIZ_W : LARGURA;
+  const baseH = modoHorizontal ? HORIZ_H : ALTURA;
+  document.body.classList.toggle("horizontal", modoHorizontal);
+  const escala = Math.min(innerWidth / baseW, innerHeight / baseH);
   const dpr = Math.min(devicePixelRatio || 1, 2);
-  canvas.style.width  = LARGURA * escala + "px";
-  canvas.style.height = ALTURA * escala + "px";
-  canvas.width  = Math.round(LARGURA * escala * dpr);
-  canvas.height = Math.round(ALTURA * escala * dpr);
-  ctx.setTransform(canvas.width / LARGURA, 0, 0, canvas.height / ALTURA, 0, 0);
-  ctx.imageSmoothingQuality = "high";
+  canvas.style.width  = Math.round(baseW * escala) + "px";
+  canvas.style.height = Math.round(baseH * escala) + "px";
+  canvas.width  = Math.round(baseW * escala * dpr);
+  canvas.height = Math.round(baseH * escala * dpr);
+  displayCtx.setTransform(canvas.width / baseW, 0, 0, canvas.height / baseH, 0, 0);
+  displayCtx.imageSmoothingQuality = "high";
+  bufferCtx.imageSmoothingQuality = "high";
 }
 addEventListener("resize", redimensionar);
 
+function definirModoHorizontal(ativo) {
+  const novo = Boolean(ativo);
+  if (modoHorizontal === novo) return;
+  modoHorizontal = novo;
+  salvarUiPrefs();
+  redimensionar();
+  tocarSom("clique");
+  if (settingsModalAberto) renderizarMenuConfig();
+}
+
 function posicaoNoJogo(e) {
   const r = canvas.getBoundingClientRect();
-  return { x: (e.clientX - r.left) * LARGURA / r.width, y: (e.clientY - r.top) * ALTURA / r.height };
+  if (!modoHorizontal) {
+    return { x: (e.clientX - r.left) * LARGURA / r.width, y: (e.clientY - r.top) * ALTURA / r.height };
+  }
+  const hx = (e.clientX - r.left) * HORIZ_W / r.width;
+  const hy = (e.clientY - r.top) * HORIZ_H / r.height;
+  if (emLayoutSplitHorizontal()) {
+    if (hx >= HORIZ_WORLD.x && hx < HORIZ_WORLD.x + HORIZ_WORLD.w) {
+      return { x: hx / HORIZ_WORLD.s, y: hy / HORIZ_WORLD.s };
+    }
+    if (hx >= HORIZ_PANEL.x && hx <= HORIZ_PANEL.x + HORIZ_PANEL.w && hy >= HORIZ_PANEL.y && hy <= HORIZ_PANEL.y + HORIZ_PANEL.h) {
+      return { x: (hx - HORIZ_PANEL.x) / HORIZ_PANEL.s, y: MUNDO_H + (hy - HORIZ_PANEL.y) / HORIZ_PANEL.s };
+    }
+    return { x: -999, y: -999 };
+  }
+  if (hx >= HORIZ_FULL.x && hx <= HORIZ_FULL.x + HORIZ_FULL.w) {
+    return { x: (hx - HORIZ_FULL.x) / HORIZ_FULL.s, y: hy / HORIZ_FULL.s };
+  }
+  return { x: -999, y: -999 };
 }
 
 function dentroDoRet(p, b) {
@@ -1664,36 +1903,90 @@ const elExpModList = document.getElementById("exp-mod-list");
 const elExpCancelBtn = document.getElementById("exp-cancel-btn");
 const elExpStartBtn = document.getElementById("exp-start-btn");
 
-function obterPortaisPermitidos() {
-  const qd = Boolean(progresso.quebraDimensional);
-  const eff = obterEfeitos();
-  const ativos = Array.isArray(progresso.portaisAtivos) ? new Set(progresso.portaisAtivos) : new Set(PORTAIS_ESTRADA.map(p => p.id));
-  return PORTAIS_ESTRADA.filter(p => {
-    if (p.exclusivoQD && !qd) return false;
-    if (p.reqReliquias && !eff.liberaReliquias && !qd) return false;
-    return ativos.has(p.id);
-  });
-}
+const elCfgModal = document.getElementById("settings-modal");
+const elCfgCard = document.getElementById("cfg-card");
+const elCfgCloseBtn = document.getElementById("cfg-close-btn");
+const elCfgDoneBtn = document.getElementById("cfg-done-btn");
+const elCfgVolDown = document.getElementById("cfg-vol-down");
+const elCfgVolUp = document.getElementById("cfg-vol-up");
+const elCfgVolSlider = document.getElementById("cfg-vol-slider");
+const elCfgVolPct = document.getElementById("cfg-vol-pct");
+const elCfgVolMute = document.getElementById("cfg-vol-mute");
+const elCfgOriVert = document.getElementById("cfg-ori-vert");
+const elCfgOriHoriz = document.getElementById("cfg-ori-horiz");
+const elCfgPortalList = document.getElementById("cfg-portal-list");
+const elCfgModList = document.getElementById("cfg-mod-list");
+const elCfgPortaisAll = document.getElementById("cfg-portais-all");
+const elCfgPortaisNone = document.getElementById("cfg-portais-none");
 
-function renderizarPortalExpedicao() {
-  const qd = Boolean(progresso.quebraDimensional);
-  const eff = obterEfeitos();
-  elExpCard.classList.toggle("qd", qd);
-  const bioma = obterBiomaAtual();
-  const dif = obterDificuldadeAtual();
-  elExpSub.textContent = `${bioma.nome} · Dificuldade ${dif.nome} · Escolha os portais e pactos`;
-  if (qd) {
-    const nvS = obterBencaoNivel("bencao_sangue_eterno");
-    const nvP = obterBencaoNivel("bencao_passos_abismo");
-    const nvT = obterBencaoNivel("bencao_colecionador_proibido");
-    elExpQdInfo.textContent = `QUEBRA DIMENSIONAL (3× Cura/Buffs/Pts) · Frag.: ${progresso.fragmentosProibidos || 0} · Sangue Nv.${nvS} / Passos Nv.${nvP} / Tomo Nv.${nvT}`;
-  }
-
+function garantirConfigPortais() {
   if (!Array.isArray(progresso.portaisAtivos)) {
     progresso.portaisAtivos = ["bau", "altar_cura", "totem_furia", "meteoro"];
   }
+  if (!Array.isArray(progresso.modificadoresAtivos)) {
+    progresso.modificadoresAtivos = [];
+  }
+}
+
+function obterPortaisElegiveis() {
+  const qd = Boolean(progresso.quebraDimensional);
+  const eff = obterEfeitos();
+  return PORTAIS_ESTRADA.filter(p => {
+    if (p.exclusivoQD && !qd) return false;
+    if (p.reqReliquias && !eff.liberaReliquias && !qd) return false;
+    return true;
+  });
+}
+
+function obterPortaisPermitidos() {
+  garantirConfigPortais();
+  const ativos = new Set(progresso.portaisAtivos);
+  return obterPortaisElegiveis().filter(p => ativos.has(p.id));
+}
+
+function sortearPortalOuVazio() {
+  const elegiveis = obterPortaisElegiveis();
+  if (elegiveis.length === 0) return null;
+  garantirConfigPortais();
+  const sorteado = elegiveis[Math.floor(Math.random() * elegiveis.length)];
+  return progresso.portaisAtivos.includes(sorteado.id) ? sorteado : null;
+}
+
+function sincronizarEventosAtivosNoMapa() {
+  garantirConfigPortais();
+  const ativos = new Set(progresso.portaisAtivos);
+  eventosMapa = eventosMapa.filter(ev => !ev.usado && ativos.has(ev.tipo));
+}
+
+function alternarPortalExpedicao(id) {
+  garantirConfigPortais();
+  const idx = progresso.portaisAtivos.indexOf(id);
+  if (idx >= 0) progresso.portaisAtivos.splice(idx, 1);
+  else progresso.portaisAtivos.push(id);
+  sincronizarEventosAtivosNoMapa();
+  salvarProgresso(progresso);
+  tocarSom("clique");
+  if (expeditionModalAberto) renderizarPortalExpedicao();
+  if (settingsModalAberto) renderizarMenuConfig();
+}
+
+function alternarModificadorExpedicao(id) {
+  garantirConfigPortais();
+  const idx = progresso.modificadoresAtivos.indexOf(id);
+  if (idx >= 0) progresso.modificadoresAtivos.splice(idx, 1);
+  else progresso.modificadoresAtivos.push(id);
+  salvarProgresso(progresso);
+  tocarSom("clique");
+  if (expeditionModalAberto) renderizarPortalExpedicao();
+  if (settingsModalAberto) renderizarMenuConfig();
+}
+
+function preencherListasExpedicao(elPortalList, elModList) {
+  const qd = Boolean(progresso.quebraDimensional);
+  const eff = obterEfeitos();
+  garantirConfigPortais();
   const portaisSel = new Set(progresso.portaisAtivos);
-  elExpPortalList.innerHTML = "";
+  elPortalList.innerHTML = "";
   for (const p of PORTAIS_ESTRADA) {
     const bloqueado = (p.exclusivoQD && !qd) || (p.reqReliquias && !eff.liberaReliquias && !qd);
     const ativo = !bloqueado && portaisSel.has(p.id);
@@ -1703,7 +1996,7 @@ function renderizarPortalExpedicao() {
     btn.disabled = bloqueado;
     const statusTxt = p.exclusivoQD && !qd
       ? "SÓ QUEBRA"
-      : (p.reqReliquias && !eff.liberaReliquias && !qd ? "ÁRVORE ANEL 3" : (ativo ? "ATIVO" : "DESATIVADO"));
+      : (p.reqReliquias && !eff.liberaReliquias && !qd ? "ÁRVORE ANEL 3" : (ativo ? "ATIVO" : "DESLIGADO"));
     btn.innerHTML = `
       <div class="mod-top">
         <div class="mod-head">
@@ -1715,20 +2008,13 @@ function renderizarPortalExpedicao() {
       <div class="mod-recomp">${p.desc}</div>
     `;
     if (!bloqueado) {
-      btn.addEventListener("click", () => {
-        const idx = progresso.portaisAtivos.indexOf(p.id);
-        if (idx >= 0) progresso.portaisAtivos.splice(idx, 1);
-        else progresso.portaisAtivos.push(p.id);
-        tocarSom("clique");
-        salvarProgresso(progresso);
-        renderizarPortalExpedicao();
-      });
+      btn.addEventListener("click", () => alternarPortalExpedicao(p.id));
     }
-    elExpPortalList.appendChild(btn);
+    elPortalList.appendChild(btn);
   }
 
-  const ativos = new Set(progresso.modificadoresAtivos || []);
-  elExpModList.innerHTML = "";
+  const ativos = new Set(progresso.modificadoresAtivos);
+  elModList.innerHTML = "";
   for (const mod of MODIFICADORES_RUN) {
     const bloqueado = mod.exclusivoQD && !qd;
     const ativo = !bloqueado && ativos.has(mod.id);
@@ -1742,28 +2028,71 @@ function renderizarPortalExpedicao() {
           <img class="mod-thumb" src="${MAPA_PACTO_ICONE[mod.id] || "assets/ui/pactos/pacto_ganancia.png"}" alt="">
           <span>${mod.nome}${mod.exclusivoQD ? " [Quebra]" : ""}</span>
         </div>
-        <span>${bloqueado ? "BLOQUEADO" : (ativo ? "ATIVO" : "ATIVAR")}</span>
+        <span>${bloqueado ? "BLOQUEADO" : (ativo ? "ATIVO" : "DESLIGADO")}</span>
       </div>
       <div class="mod-risco">Risco: ${mod.risco}</div>
       <div class="mod-recomp">Recompensa: ${mod.recompensa}</div>
     `;
     if (!bloqueado) {
-      btn.addEventListener("click", () => {
-        if (!Array.isArray(progresso.modificadoresAtivos)) progresso.modificadoresAtivos = [];
-        const idx = progresso.modificadoresAtivos.indexOf(mod.id);
-        if (idx >= 0) progresso.modificadoresAtivos.splice(idx, 1);
-        else progresso.modificadoresAtivos.push(mod.id);
-        tocarSom("clique");
-        salvarProgresso(progresso);
-        renderizarPortalExpedicao();
-      });
+      btn.addEventListener("click", () => alternarModificadorExpedicao(mod.id));
     }
-    elExpModList.appendChild(btn);
+    elModList.appendChild(btn);
   }
+}
+
+function atualizarAudioUI() {
+  const pct = Math.round(obterVolume() * 100);
+  const mudoAgora = somEstaMudo();
+  elCfgVolSlider.value = String(mudoAgora ? 0 : pct);
+  elCfgVolPct.textContent = mudoAgora ? "0%" : `${pct}%`;
+  elCfgVolMute.classList.toggle("mudo", mudoAgora);
+  elCfgVolMute.textContent = mudoAgora ? "✕" : "♪";
+}
+
+function renderizarMenuConfig() {
+  const qd = Boolean(progresso.quebraDimensional);
+  elCfgCard.classList.toggle("qd", qd);
+  atualizarAudioUI();
+  elCfgOriVert.classList.toggle("ativo", !modoHorizontal);
+  elCfgOriHoriz.classList.toggle("ativo", modoHorizontal);
+  preencherListasExpedicao(elCfgPortalList, elCfgModList);
+}
+
+function abrirMenuConfig() {
+  if (quebraIntroAtiva || !progresso.criacaoConcluida) return;
+  if (expeditionModalAberto) fecharPortalExpedicao();
+  joyPointer = null;
+  joyDX = 0;
+  teclas.clear();
+  settingsModalAberto = true;
+  renderizarMenuConfig();
+  elCfgModal.classList.remove("oculto");
+  tocarSom("clique");
+}
+
+function fecharMenuConfig() {
+  settingsModalAberto = false;
+  elCfgModal.classList.add("oculto");
+}
+
+function renderizarPortalExpedicao() {
+  const qd = Boolean(progresso.quebraDimensional);
+  elExpCard.classList.toggle("qd", qd);
+  const bioma = obterBiomaAtual();
+  const dif = obterDificuldadeAtual();
+  elExpSub.textContent = `${bioma.nome} · Dificuldade ${dif.nome} · Seguindo suas opções salvas`;
+  if (qd) {
+    const nvS = obterBencaoNivel("bencao_sangue_eterno");
+    const nvP = obterBencaoNivel("bencao_passos_abismo");
+    const nvT = obterBencaoNivel("bencao_colecionador_proibido");
+    elExpQdInfo.textContent = `QUEBRA DIMENSIONAL (3× Cura/Buffs/Pts) · Frag.: ${progresso.fragmentosProibidos || 0} · Sangue Nv.${nvS} / Passos Nv.${nvP} / Tomo Nv.${nvT}`;
+  }
+  preencherListasExpedicao(elExpPortalList, elExpModList);
 }
 
 function abrirPortalExpedicao() {
   if (cena !== "vila" || modalVila || quebraIntroAtiva || !progresso.criacaoConcluida) return;
+  if (settingsModalAberto) fecharMenuConfig();
   joyPointer = null;
   joyDX = 0;
   teclas.clear();
@@ -1777,6 +2106,31 @@ function fecharPortalExpedicao() {
   expeditionModalAberto = false;
   elExpModal.classList.add("oculto");
 }
+
+elCfgCloseBtn.addEventListener("click", () => { tocarSom("clique"); fecharMenuConfig(); });
+elCfgDoneBtn.addEventListener("click", () => { tocarSom("clique"); fecharMenuConfig(); });
+elCfgVolDown.addEventListener("click", () => { ajustarVolume(-0.1, true); atualizarAudioUI(); });
+elCfgVolUp.addEventListener("click", () => { ajustarVolume(0.1, true); atualizarAudioUI(); });
+elCfgVolSlider.addEventListener("input", () => { definirVolume(Number(elCfgVolSlider.value) / 100, false); atualizarAudioUI(); });
+elCfgVolSlider.addEventListener("change", () => { if (!somEstaMudo()) tocarSom("clique"); });
+elCfgVolMute.addEventListener("click", () => { alternarMudo(); atualizarAudioUI(); });
+elCfgOriVert.addEventListener("click", () => definirModoHorizontal(false));
+elCfgOriHoriz.addEventListener("click", () => definirModoHorizontal(true));
+elCfgPortaisAll.addEventListener("click", () => {
+  progresso.portaisAtivos = obterPortaisElegiveis().map(p => p.id);
+  salvarProgresso(progresso);
+  tocarSom("clique");
+  renderizarMenuConfig();
+  if (expeditionModalAberto) renderizarPortalExpedicao();
+});
+elCfgPortaisNone.addEventListener("click", () => {
+  progresso.portaisAtivos = [];
+  sincronizarEventosAtivosNoMapa();
+  salvarProgresso(progresso);
+  tocarSom("clique");
+  renderizarMenuConfig();
+  if (expeditionModalAberto) renderizarPortalExpedicao();
+});
 
 function concederReliquiaAutomatica(garantirProibida = false, motivo = "Relíquia") {
   const qd = Boolean(progresso.quebraDimensional);
@@ -1905,14 +2259,11 @@ function iniciarExpedicao() {
   coletaveis.push(criarColetavel(480, "erva_floresta"));
   coletaveis.push(criarColetavel(590, "graveto_antigo"));
 
-  const permitidos = obterPortaisPermitidos();
-  if (permitidos.length > 0) {
-    const p1 = permitidos[0];
-    const p2 = permitidos[permitidos.length > 1 ? 1 : 0];
-    eventosMapa.push(criarEventoMapa(360, p1.id));
-    eventosMapa.push(criarEventoMapa(680, p2.id));
-    ultimoEventoDir = 680;
-  }
+  const p1 = sortearPortalOuVazio();
+  const p2 = sortearPortalOuVazio();
+  if (p1) eventosMapa.push(criarEventoMapa(360, p1.id));
+  if (p2) eventosMapa.push(criarEventoMapa(680, p2.id));
+  ultimoEventoDir = 680;
   ultimoLootDir = 590;
   ultimoLootEsq = 0;
 
@@ -2171,6 +2522,8 @@ function criarEventoMapa(x, tipo) {
 function ativarEventoMapa(ev) {
   if (ev.usado) return;
   ev.usado = true;
+  garantirConfigPortais();
+  if (!progresso.portaisAtivos.includes(ev.tipo)) return;
   const stats = calcularStatusHeroi();
   const qdMult = progresso.quebraDimensional ? 3 : 1;
   if (ev.tipo === "bau") {
@@ -2243,19 +2596,18 @@ function ativarEventoMapa(ev) {
 function gerenciarEventosMapa() {
   eventosMapa = eventosMapa.filter(ev => !ev.usado && Math.abs(ev.x - heroiX) <= 1700);
   if (eventosMapa.length >= 6) return;
-  const permitidos = obterPortaisPermitidos();
-  if (permitidos.length === 0) return;
-  const sortear = () => permitidos[Math.floor(Math.random() * permitidos.length)].id;
   const bd = heroiX + (LARGURA - HEROI.telaX);
   if (bd - ultimoEventoDir >= 340) {
     const x = bd + 80 + Math.random() * 140;
-    eventosMapa.push(criarEventoMapa(x, sortear()));
+    const sorteado = sortearPortalOuVazio();
+    if (sorteado) eventosMapa.push(criarEventoMapa(x, sorteado.id));
     ultimoEventoDir = x;
   }
   const be = heroiX - HEROI.telaX;
   if (ultimoEventoEsq - be >= 340) {
     const x = be - 80 - Math.random() * 140;
-    eventosMapa.push(criarEventoMapa(x, sortear()));
+    const sorteado = sortearPortalOuVazio();
+    if (sorteado) eventosMapa.push(criarEventoMapa(x, sorteado.id));
     ultimoEventoEsq = x;
   }
 }
@@ -2426,7 +2778,7 @@ function teleportarEstacaoVila(dest) {
 }
 
 canvas.addEventListener("pointerdown", e => {
-  if (!progresso.criacaoConcluida || quebraIntroAtiva || expeditionModalAberto) return;
+  if (!progresso.criacaoConcluida || quebraIntroAtiva || expeditionModalAberto || settingsModalAberto) return;
   const p = posicaoNoJogo(e);
 
   if (cena === "qte") {
@@ -2464,6 +2816,7 @@ canvas.addEventListener("pointerdown", e => {
 
   if (cena === "vila") {
     if (dentroDoRet(p, BTN_MUTE)) { alternarMudo(); return; }
+    if (dentroDoRet(p, BTN_CONFIG)) { abrirMenuConfig(); return; }
     if (modalVila === "bau") {
       if (dentroDoRet(p, BTN_MODAL_FECHAR)) { modalVila = null; confirmandoReset = false; tocarSom("clique"); return; }
       // Abas do modal do Baú (2 linhas simétricas: 6 + 6 = 12 abas)
@@ -2691,6 +3044,7 @@ canvas.addEventListener("pointerdown", e => {
 
   // Floresta
   if (dentroDoRet(p, BTN_MUTE)) { alternarMudo(); return; }
+  if (dentroDoRet(p, BTN_CONFIG)) { abrirMenuConfig(); return; }
   if (dentroDoRet(p, BTN_VOLTAR_VILA_HUD)) { voltarParaVilaIntacta(); return; }
   if (dentroDoRet(p, BTN_USAR_POCAO_HUD)) {
     const poc = obterPrimeiroConsumivel();
@@ -2994,7 +3348,7 @@ canvas.addEventListener("pointercancel", encerrarPointer);
 canvas.addEventListener("contextmenu", e => e.preventDefault());
 
 canvas.addEventListener("wheel", e => {
-  if (!progresso.criacaoConcluida || quebraIntroAtiva || expeditionModalAberto) return;
+  if (!progresso.criacaoConcluida || quebraIntroAtiva || expeditionModalAberto || settingsModalAberto) return;
   if (cena === "arvore") {
     e.preventDefault();
     arvoreZoom = Math.max(0.22, Math.min(1.5, arvoreZoom + (e.deltaY < 0 ? 0.1 : -0.1)));
@@ -3011,6 +3365,10 @@ canvas.addEventListener("wheel", e => {
 
 addEventListener("keydown", e => {
   if (!progresso.criacaoConcluida || quebraIntroAtiva) return;
+  if (settingsModalAberto) {
+    if (e.code === "Escape" || e.code === "KeyO") fecharMenuConfig();
+    return;
+  }
   if (expeditionModalAberto) {
     if (e.code === "Escape") fecharPortalExpedicao();
     else if (e.code === "Enter") { fecharPortalExpedicao(); iniciarExpedicao(); }
@@ -3018,6 +3376,7 @@ addEventListener("keydown", e => {
   }
   if (["ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
   if (e.code === "KeyM") { alternarMudo(); return; }
+  if (e.code === "KeyO") { abrirMenuConfig(); return; }
   if (cena === "qte" && (e.code === "Space" || e.code === "Enter")) {
     if (qteResultado) { qteSessao = null; qteResultado = null; cena = "bancada"; }
     else acionarGolpeQTE();
@@ -3842,7 +4201,7 @@ function atualizarInimigo(s, dt) {
 
 // ===== LÓGICA =====
 function atualizar(dt) {
-  if (!progresso.criacaoConcluida || quebraIntroAtiva || expeditionModalAberto) return;
+  if (!progresso.criacaoConcluida || quebraIntroAtiva || expeditionModalAberto || settingsModalAberto) return;
   if (avisoVilaTempo > 0) avisoVilaTempo = Math.max(0, avisoVilaTempo - dt);
   if (shakeTempo > 0) shakeTempo = Math.max(0, shakeTempo - dt);
   for (let i = toasts.length - 1; i >= 0; i--) {
@@ -4555,6 +4914,9 @@ function desenharCenaFloresta() {
     ctx.fillStyle = somEstaMudo() ? "#ff7b6b" : "#f2c14e"; ctx.textAlign = "center"; ctx.font = "bold 16px sans-serif";
     ctx.fillText(somEstaMudo() ? "✕" : "♪", BTN_MUTE.x + 24, BTN_MUTE.y + 24);
   }
+  caixa(BTN_CONFIG.x, BTN_CONFIG.y, BTN_CONFIG.w, BTN_CONFIG.h, 11, "rgba(27,18,12,0.82)", "#f2c14e", 2);
+  ctx.fillStyle = "#f2c14e"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 20px sans-serif";
+  ctx.fillText("⚙", BTN_CONFIG.x + BTN_CONFIG.w / 2, BTN_CONFIG.y + BTN_CONFIG.h / 2 + 1);
 
   if (runAtiva.reliquias.length > 0 || runAtiva.modificadores.length > 0 || progresso.quebraDimensional) {
     caixa(282, 18, 128, 48, 12, progresso.quebraDimensional ? "rgba(56,10,18,0.86)" : "rgba(27,18,12,0.78)", progresso.quebraDimensional ? "#ff3b4e" : "#78ffe0", 2);
@@ -5205,6 +5567,9 @@ function desenharCenaVila() {
     ctx.fillStyle = somEstaMudo() ? "#ff7b6b" : "#f2c14e"; ctx.textAlign = "center"; ctx.font = "bold 16px sans-serif";
     ctx.fillText(somEstaMudo() ? "✕" : "♪", BTN_MUTE.x + 24, BTN_MUTE.y + 24);
   }
+  caixa(BTN_CONFIG.x, BTN_CONFIG.y, BTN_CONFIG.w, BTN_CONFIG.h, 11, "rgba(27,18,12,0.84)", "#f2c14e", 2);
+  ctx.fillStyle = "#f2c14e"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 20px sans-serif";
+  ctx.fillText("⚙", BTN_CONFIG.x + BTN_CONFIG.w / 2, BTN_CONFIG.y + BTN_CONFIG.h / 2 + 1);
 
   caixa(474, 16, 230, 48, 16, "rgba(27,18,12,0.82)", "#f2c14e", 3);
   const imgOuroV = obterImgCaminho("assets/ui/icons/ouro.png");
@@ -5753,6 +6118,62 @@ function desenharCenaArvore() {
 }
 
 function desenhar() {
+  if (modoHorizontal) {
+    ctx = bufferCtx;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, LARGURA, ALTURA);
+    if (cena === "vila") desenharCenaVila();
+    else if (cena === "floresta") desenharCenaFloresta();
+    else if (cena === "arvore") desenharCenaArvore();
+    else if (cena === "loop_resumo") desenharCenaLoopResumo();
+    else if (cena === "bancada") desenharCenaBancada();
+    else if (cena === "qte") desenharCenaQTE();
+    ctx = displayCtx;
+
+    ctx.fillStyle = "#1b120c";
+    ctx.fillRect(0, 0, HORIZ_W, HORIZ_H);
+    if (emLayoutSplitHorizontal()) {
+      const gradSide = ctx.createLinearGradient(HORIZ_PANEL.x, 0, HORIZ_W, HORIZ_H);
+      gradSide.addColorStop(0, "#2f1b10");
+      gradSide.addColorStop(0.5, "#1f120b");
+      gradSide.addColorStop(1, "#2f1b10");
+      ctx.fillStyle = gradSide;
+      ctx.fillRect(HORIZ_PANEL.x, 0, HORIZ_PANEL.w, HORIZ_H);
+
+      // Mundo na esquerda em escala máxima limpa
+      ctx.drawImage(bufferCanvas, 0, 0, LARGURA, MUNDO_H, HORIZ_WORLD.x, HORIZ_WORLD.y, HORIZ_WORLD.w, HORIZ_WORLD.h);
+      // Painel/HUD/Controles na direita sem distorção
+      ctx.drawImage(bufferCanvas, 0, MUNDO_H, LARGURA, ALTURA - MUNDO_H, HORIZ_PANEL.x, HORIZ_PANEL.y, HORIZ_PANEL.w, HORIZ_PANEL.h);
+
+      // Divisor dourado e cabeçalho/rodapé discretos
+      ctx.fillStyle = "#f2c14e";
+      ctx.fillRect(HORIZ_WORLD.w - 2, 0, 4, HORIZ_H);
+      ctx.fillStyle = "#41220f";
+      ctx.fillRect(HORIZ_PANEL.x + 2, HORIZ_PANEL.y - 3, HORIZ_PANEL.w - 2, 3);
+      ctx.fillRect(HORIZ_PANEL.x + 2, HORIZ_PANEL.y + HORIZ_PANEL.h, HORIZ_PANEL.w - 2, 3);
+
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "#f2c14e"; ctx.font = "900 22px Cinzel, Georgia, serif";
+      ctx.fillText("OUROBOROS: EVERBOUND", HORIZ_PANEL.x + HORIZ_PANEL.w / 2, HORIZ_PANEL.y / 2 - 8);
+      ctx.fillStyle = "#dfc082"; ctx.font = "bold 13px sans-serif";
+      ctx.fillText(progresso.quebraDimensional ? "QUEBRA DIMENSIONAL · MODO HORIZONTAL" : "CONTROLES & STATUS · MODO HORIZONTAL", HORIZ_PANEL.x + HORIZ_PANEL.w / 2, HORIZ_PANEL.y / 2 + 18);
+      ctx.fillStyle = "#c9a672"; ctx.font = "bold 12px sans-serif";
+      ctx.fillText("⚙ Opções (O)  ·  Mudo (M)  ·  Atacar (Espaço)", HORIZ_PANEL.x + HORIZ_PANEL.w / 2, HORIZ_PANEL.y + HORIZ_PANEL.h + (HORIZ_H - (HORIZ_PANEL.y + HORIZ_PANEL.h)) / 2);
+    } else {
+      const g = ctx.createRadialGradient(HORIZ_W / 2, HORIZ_H / 2, 120, HORIZ_W / 2, HORIZ_H / 2, 760);
+      g.addColorStop(0, "#331e12");
+      g.addColorStop(1, "#120a06");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, HORIZ_W, HORIZ_H);
+      ctx.drawImage(bufferCanvas, 0, 0, LARGURA, ALTURA, HORIZ_FULL.x, HORIZ_FULL.y, HORIZ_FULL.w, HORIZ_FULL.h);
+      ctx.fillStyle = "#f2c14e";
+      ctx.fillRect(HORIZ_FULL.x - 3, 0, 3, HORIZ_H);
+      ctx.fillRect(HORIZ_FULL.x + HORIZ_FULL.w, 0, 3, HORIZ_H);
+    }
+    return;
+  }
+
+  ctx = displayCtx;
   ctx.clearRect(0, 0, LARGURA, ALTURA);
   if (cena === "vila") desenharCenaVila();
   else if (cena === "floresta") desenharCenaFloresta();
@@ -5772,8 +6193,10 @@ function loop(agora) {
 }
 
 function aviso(texto) {
-  ctx.fillStyle = "#1b120c"; ctx.fillRect(0, 0, LARGURA, ALTURA);
-  ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "center"; ctx.font = "30px sans-serif"; ctx.fillText(texto, LARGURA / 2, ALTURA / 2);
+  const w = modoHorizontal ? HORIZ_W : LARGURA;
+  const h = modoHorizontal ? HORIZ_H : ALTURA;
+  displayCtx.fillStyle = "#1b120c"; displayCtx.fillRect(0, 0, w, h);
+  displayCtx.fillStyle = "#f6e6c4"; displayCtx.textAlign = "center"; displayCtx.font = "30px sans-serif"; displayCtx.fillText(texto, w / 2, h / 2);
 }
 
 function carregar(nome, caminho) {
