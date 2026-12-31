@@ -41,8 +41,30 @@ export function maxScrollAbaExtra(aba, progresso) {
 export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
   const {
     caixa, circulo, formatarNum, calcularCristaisGanhoAsc, obterImgInimigo,
-    desenharEmblemaRank, desenharHeroiPreview, obterArmaSubtipoEquipada, confirmandoRankUp
+    desenharEmblemaRank, desenharHeroiPreview, obterArmaSubtipoEquipada, confirmandoRankUp,
+    obterImgCaminho, obterImgMaterial
   } = helpers;
+  const imgDe = (caminho) => (obterImgCaminho ? obterImgCaminho(caminho) : null);
+  const desenharImgCover = (img, x, y, w, h, raio = 10) => {
+    if (!img) return false;
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, raio); ctx.clip();
+    ctx.drawImage(img, x, y, w, h);
+    ctx.restore();
+    return true;
+  };
+  const MAPA_ICONE_ABISMO = {
+    bencao_sangue_eterno: "assets/ui/abismo/sangue_proibido.png",
+    bencao_passos_abismo: "assets/ui/abismo/passos_do_abismo.png",
+    bencao_colecionador_proibido: "assets/ui/abismo/tomo_proibido.png"
+  };
+  const MAPA_ICONE_LOJA = {
+    pedra_refino: "assets/items/consumables/pedra_refino.png",
+    perg_encanto: "assets/items/consumables/perg_encanto.png",
+    chave_tesouro: "assets/items/consumables/chave_tesouro.png",
+    pacote_xp: "assets/items/consumables/pacote_xp.png",
+    pacote_ponto: "assets/items/consumables/pacote_ponto.png"
+  };
 
   if (aba === "rank") {
     const info = checarRequisitosRankUp(progresso);
@@ -162,8 +184,10 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
     }
 
     caixa(66, 232, 588, 48, 12, "#e3c58e", "#6e4726", 3);
+    const imgOuroP = imgDe("assets/ui/icons/ouro.png");
+    if (imgOuroP) ctx.drawImage(imgOuroP, 80, 243, 26, 26);
     ctx.fillStyle = "#41220f"; ctx.textAlign = "left"; ctx.font = "bold 16px sans-serif";
-    ctx.fillText(`Ouro: ${progresso.ouro || 0}g · Pets: ${(progresso.petsDesbloqueados || []).length}/${PETS.length}`, 84, 256);
+    ctx.fillText(`Ouro: ${progresso.ouro || 0}g · Pets: ${(progresso.petsDesbloqueados || []).length}/${PETS.length}`, imgOuroP ? 112 : 84, 256);
     ctx.fillStyle = "#6e4726"; ctx.textAlign = "right"; ctx.font = "bold 13px sans-serif";
     ctx.fillText("Toque: Adotar / Equipar / +Nv", 638, 256);
 
@@ -176,15 +200,27 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
       const nv = progresso.petNiveis?.[pet.id] || 1;
       const custoUp = Math.round(55 * Math.pow(1.40, nv - 1));
       caixa(66, y, 588, 76, 14, eq ? "#4a2e1a" : (tem ? "#e3c58e" : "#cbb38a"), eq ? "#f2c14e" : pet.cor, 3);
-      circulo(102, y + 38, 22, pet.cor, "#2b190e", 3);
-      ctx.fillStyle = "#2b190e"; ctx.textAlign = "center"; ctx.font = "bold 18px sans-serif";
-      ctx.fillText(pet.nome[0], 102, y + 39);
+      const imgPet = imgDe(`assets/pets/${pet.id}.png`);
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(76, y + 10, 56, 56, 12);
+      ctx.fillStyle = eq ? "#2c1a10" : "#f6e6c4"; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = pet.cor; ctx.stroke();
+      ctx.clip();
+      if (imgPet) {
+        if (!tem) ctx.filter = "grayscale(0.65) brightness(0.78)";
+        ctx.drawImage(imgPet, 76, y + 10, 56, 56);
+      } else {
+        ctx.fillStyle = pet.cor; ctx.fillRect(76, y + 10, 56, 56);
+        ctx.fillStyle = "#2b190e"; ctx.textAlign = "center"; ctx.font = "bold 20px sans-serif";
+        ctx.fillText(pet.nome[0], 104, y + 39);
+      }
+      ctx.restore();
 
       ctx.textAlign = "left";
       ctx.fillStyle = eq ? "#f2c14e" : "#41220f"; ctx.font = "bold 16px sans-serif";
-      ctx.fillText(`${pet.nome} · ${pet.papel}${tem ? ` (Nv.${nv})` : ""}`, 136, y + 23);
+      ctx.fillText(`${pet.nome} · ${pet.papel}${tem ? ` (Nv.${nv})` : ""}`, 144, y + 23);
       ctx.fillStyle = eq ? "#e6cfa3" : "#5e493b"; ctx.font = "12px sans-serif";
-      ctx.fillText(pet.desc.slice(0, 62), 136, y + 50);
+      ctx.fillText(pet.desc.slice(0, 48), 144, y + 50);
 
       if (!tem) {
         const pode = (progresso.ouro || 0) >= pet.custo;
@@ -243,19 +279,25 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
 
     // Painel Principal: Missão da Guilda por Fase (alvo específico!)
     caixa(66, 228, 588, 134, 14, mgDone ? "#214b24" : "#3a2216", mgDone ? "#6ec94b" : "#f2c14e", 4);
+    const imgGuilda = imgDe("assets/characters/npcs/guild_receptionist/portrait.png");
+    const gx = imgGuilda ? 162 : 84;
+    if (imgGuilda) {
+      desenharImgCover(imgGuilda, 78, 240, 72, 72, 12);
+      ctx.strokeStyle = "#f2c14e"; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(78, 240, 72, 72, 12); ctx.stroke();
+    }
     ctx.textAlign = "left";
     ctx.fillStyle = "#f2c14e"; ctx.font = "900 16px sans-serif";
-    ctx.fillText(`MISSÃO DA GUILDA — FASE ${mg?.fase || 1}`, 84, 250);
+    ctx.fillText(`MISSÃO DA GUILDA — FASE ${mg?.fase || 1}`, gx, 250);
     ctx.fillStyle = "#f6e6c4"; ctx.font = "bold 14px sans-serif";
     ctx.fillText(
       mg ? `Elimine ${mg.meta}× ${mg.alvoNome} (${Math.min(mg.progresso, mg.meta)}/${mg.meta})` : "Sem missão ativa",
-      84, 274
+      gx, 274
     );
     ctx.fillStyle = "#e6cfa3"; ctx.font = "12px sans-serif";
     const multRecomp = qd ? 3 : 1;
     ctx.fillText(
-      mg ? `Bioma: ${biomaInfo?.nome || "Floresta"} · Recomp: +${mg.ouro * multRecomp}g · +${mg.xp * multRecomp} XP · +${mg.pts * multRecomp} pt${qd ? " (3× QD!)" : ""}` : "",
-      84, 296
+      mg ? `Bioma: ${biomaInfo?.nome || "Floresta"} · +${mg.ouro * multRecomp}g · +${mg.xp * multRecomp} XP · +${mg.pts * multRecomp} pt${qd ? " (3× QD!)" : ""}` : "",
+      gx, 296
     );
 
     const fracMg = mg ? Math.max(0, Math.min(1, mg.progresso / Math.max(1, mg.meta))) : 0;
@@ -308,8 +350,15 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
 
   if (aba === "loja") {
     caixa(66, 232, 588, 44, 12, "#4a2e1a", "#f2c14e", 3);
+    const imgMerc = imgDe("assets/characters/npcs/merchant/portrait.png");
+    const imgOuroL = imgDe("assets/ui/icons/ouro.png");
+    if (imgMerc) {
+      desenharImgCover(imgMerc, 74, 236, 36, 36, 8);
+    } else if (imgOuroL) {
+      ctx.drawImage(imgOuroL, 78, 242, 24, 24);
+    }
     ctx.fillStyle = "#f2c14e"; ctx.textAlign = "left"; ctx.font = "bold 16px sans-serif";
-    ctx.fillText(`Ouro: ${progresso.ouro || 0}g`, 84, 254);
+    ctx.fillText(`Ouro: ${progresso.ouro || 0}g`, (imgMerc || imgOuroL) ? 118 : 84, 254);
     ctx.fillStyle = "#e6cfa3"; ctx.textAlign = "right"; ctx.font = "bold 12px sans-serif";
     ctx.fillText(`Refino: ${progresso.pedrasRefino || 0} · Encantos: ${progresso.pergEncanto || 0} · Chaves: ${progresso.chavesTesouro || 0}`, 638, 254);
 
@@ -319,11 +368,17 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
       if (y + 62 < 282 || y > 690) return;
       const pode = (progresso.ouro || 0) >= it.preco;
       caixa(66, y, 588, 62, 12, "#e3c58e", it.cor, 3);
+      const imgIt = MAPA_ICONE_LOJA[it.id]
+        ? imgDe(MAPA_ICONE_LOJA[it.id])
+        : (it.tipo === "material" && obterImgMaterial ? obterImgMaterial(it.item) : null);
+      if (imgIt) {
+        desenharImgCover(imgIt, 76, y + 8, 46, 46, 8);
+      }
       ctx.textAlign = "left";
       ctx.fillStyle = "#41220f"; ctx.font = "bold 16px sans-serif";
-      ctx.fillText(it.nome, 84, y + 21);
+      ctx.fillText(it.nome, imgIt ? 132 : 84, y + 21);
       ctx.fillStyle = "#5e493b"; ctx.font = "12px sans-serif";
-      ctx.fillText(it.desc, 84, y + 43);
+      ctx.fillText(it.desc, imgIt ? 132 : 84, y + 43);
       caixa(516, y + 12, 124, 38, 10, pode ? "#2d6a22" : "#705740", "#2b190e", 2);
       ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "bold 14px sans-serif";
       ctx.fillText(`${it.preco}g`, 578, y + 31);
@@ -344,11 +399,19 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
       if (y + 54 < 276 || y > 690) return;
       const ok = (progresso.conquistas || []).includes(c.id);
       caixa(66, y, 588, 54, 12, ok ? "#d4edc2" : "#cbb38a", ok ? "#f2c14e" : "#7a6855", 2);
+      const trofeuNome = c.ouro >= 500 ? "trofeu_ouro" : (c.ouro >= 75 ? "trofeu_prata" : "trofeu_bronze");
+      const imgTrofeu = imgDe(`assets/ui/icons/${trofeuNome}.png`);
+      if (imgTrofeu) {
+        ctx.save();
+        if (!ok) ctx.filter = "grayscale(0.85) brightness(0.65)";
+        ctx.drawImage(imgTrofeu, 76, y + 7, 40, 40);
+        ctx.restore();
+      }
       ctx.textAlign = "left";
       ctx.fillStyle = ok ? "#2d6a22" : "#41220f"; ctx.font = "bold 14px sans-serif";
-      ctx.fillText(`${ok ? "★" : "☆"} ${c.nome}`, 84, y + 18);
+      ctx.fillText(`${ok ? "★" : "☆"} ${c.nome}`, imgTrofeu ? 124 : 84, y + 18);
       ctx.fillStyle = "#5e493b"; ctx.font = "11px sans-serif";
-      ctx.fillText(c.desc, 84, y + 38);
+      ctx.fillText(c.desc, imgTrofeu ? 124 : 84, y + 38);
       ctx.textAlign = "right"; ctx.fillStyle = ok ? "#2d6a22" : "#6e4726"; ctx.font = "bold 12px sans-serif";
       ctx.fillText(`+${c.ouro}g${c.pts ? ` +${c.pts}pt` : ""}${c.xp ? ` +${c.xp}XP` : ""}`, 638, y + 27);
     });
@@ -363,6 +426,11 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
     const multAsc = 1 + (progresso.cristaisAsc || 0) * 0.25;
 
     caixa(66, 234, 588, 174, 16, "#3b234d", "#d182e0", 4);
+    const imgCristal = imgDe("assets/items/consumables/cristal_ascensao.png");
+    if (imgCristal) {
+      ctx.drawImage(imgCristal, 84, 250, 56, 56);
+      ctx.drawImage(imgCristal, 580, 250, 56, 56);
+    }
     ctx.textAlign = "center";
     ctx.fillStyle = "#f2c14e"; ctx.font = "bold 22px sans-serif";
     ctx.fillText("Altar da Ascensão Ouroboros", 360, 264);
@@ -390,9 +458,16 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
       const lib = t.check(progresso);
       const eq = progresso.tituloEquipado === t.id;
       caixa(66, y, 588, 46, 10, eq ? "#4a2e1a" : (lib ? "#e3c58e" : "#cbb38a"), eq ? "#f2c14e" : (lib ? t.cor : "#7a6855"), 2);
+      const imgMed = imgDe(i >= 5 ? "assets/ui/icons/medalha_titulo_lenda.png" : "assets/ui/icons/medalha_titulo_cacador.png");
+      if (imgMed) {
+        ctx.save();
+        if (!lib) ctx.filter = "grayscale(0.9) brightness(0.6)";
+        ctx.drawImage(imgMed, 76, y + 6, 34, 34);
+        ctx.restore();
+      }
       ctx.textAlign = "left"; ctx.fillStyle = eq ? "#f2c14e" : (lib ? "#41220f" : "#6b5a49");
       ctx.font = "bold 14px sans-serif";
-      ctx.fillText(`${t.nome} (${t.req})`, 84, y + 23);
+      ctx.fillText(`${t.nome} (${t.req})`, imgMed ? 118 : 84, y + 23);
       ctx.textAlign = "right"; ctx.fillStyle = eq ? "#a6f08c" : (lib ? "#2d6a22" : "#7a6855");
       ctx.font = "bold 12px sans-serif";
       ctx.fillText(eq ? "EQUIPADO" : (lib ? "EQUIPAR" : "BLOQUEADO"), 638, y + 23);
@@ -416,6 +491,8 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
       82, 272
     );
     ctx.textAlign = "right";
+    const imgFrag = imgDe("assets/ui/icons/fragmento_proibido.png");
+    if (qd && imgFrag) ctx.drawImage(imgFrag, 474, 236, 26, 26);
     ctx.fillStyle = qd ? "#ff99a8" : "#cbbdc6"; ctx.font = "bold 13px sans-serif";
     ctx.fillText(qd ? `${frags} Frag. Proibidos` : "Exclusivo Benedict R.", 638, 250);
 
@@ -426,11 +503,15 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
       const custo = custoBencaoProibida(b, nv);
       const pode = qd && !maxed && frags >= custo;
       caixa(66, y, 588, 50, 12, qd ? "#29121a" : "#cbb38a", qd ? b.cor : "#7a6855", 2);
+      const imgB = MAPA_ICONE_ABISMO[b.id] ? imgDe(MAPA_ICONE_ABISMO[b.id]) : null;
+      if (imgB) {
+        desenharImgCover(imgB, 74, y + 5, 40, 40, 8);
+      }
       ctx.textAlign = "left";
       ctx.fillStyle = qd ? b.cor : "#41220f"; ctx.font = "bold 14px sans-serif";
-      ctx.fillText(`${b.nome} · Nv.${nv}/${b.maxNivel}`, 82, y + 17);
+      ctx.fillText(`${b.nome} · Nv.${nv}/${b.maxNivel}`, imgB ? 122 : 82, y + 17);
       ctx.fillStyle = qd ? "#e6cfa3" : "#5e493b"; ctx.font = "11px sans-serif";
-      ctx.fillText(b.desc.slice(0, 62), 82, y + 36);
+      ctx.fillText(b.desc.slice(0, 56), imgB ? 122 : 82, y + 36);
 
       caixa(498, y + 3, 146, 44, 10, !qd ? "#5a4654" : (maxed ? "#2d6a22" : (pode ? "#a61b2b" : "#5a4654")), "#2b190e", 2);
       ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
@@ -448,11 +529,19 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
       const achou = descobertas.has(r.id);
       const fundo = r.proibida ? (achou ? "#331018" : "#220c12") : (achou ? "#e3c58e" : "#cbb38a");
       caixa(66, y, 588, 52, 10, fundo, r.proibida ? "#ff2438" : (achou ? r.cor : "#7a6855"), 2);
+      const imgRel = imgDe(`assets/ui/reliquias/${r.id}.png`);
+      if (imgRel) {
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect(74, y + 5, 42, 42, 8); ctx.clip();
+        if (!achou) ctx.filter = "grayscale(0.9) brightness(0.45)";
+        ctx.drawImage(imgRel, 74, y + 5, 42, 42);
+        ctx.restore();
+      }
       ctx.textAlign = "left";
       ctx.fillStyle = r.proibida ? "#ff8090" : "#41220f"; ctx.font = "bold 13px sans-serif";
-      ctx.fillText(`${achou ? "★ " : "• "}${r.nome} · ${r.categoria}`, 82, y + 17);
+      ctx.fillText(`${achou ? "★ " : "• "}${r.nome} · ${r.categoria}`, imgRel ? 124 : 82, y + 17);
       ctx.fillStyle = r.proibida ? "#e6cfa3" : "#5e493b"; ctx.font = "11px sans-serif";
-      ctx.fillText(achou ? r.resumo : (r.proibida ? "Descoberta apenas na Quebra Dimensional." : "Obtenha em drafts de Relíquia durante a corrida."), 82, y + 37);
+      ctx.fillText(achou ? r.resumo : (r.proibida ? "Descoberta apenas na Quebra Dimensional." : "Obtenha em drafts de Relíquia durante a corrida."), imgRel ? 124 : 82, y + 37);
       ctx.textAlign = "right";
       ctx.fillStyle = achou ? "#a6f08c" : (r.proibida ? "#ff5c77" : "#6e4726"); ctx.font = "bold 11px sans-serif";
       ctx.fillText(achou ? "DESCOBERTA" : (r.proibida ? "PROIBIDA" : "NÃO OBTIDA"), 638, y + 26);

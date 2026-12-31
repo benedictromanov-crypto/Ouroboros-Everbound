@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1b120c">
 <title>Ouroboros: Everbound</title>
+<link rel="icon" type="image/png" href="assets/ui/icone_app.png">
 <meta name="description" content="RPG 2D mobile (9:16) em HTML5 Canvas com Loop Temporal, Árvore de Habilidades com 10.000 nós, vila segura, forja, marcenaria e alquimia com QTE.">
 <meta property="og:title" content="Ouroboros: Everbound">
 <meta property="og:description" content="RPG 2D mobile (9:16) em HTML5 Canvas com Loop Temporal, Árvore de Habilidades com 10.000 nós, vila segura, forja, marcenaria e alquimia com QTE.">
@@ -30,6 +31,16 @@
     touch-action: auto;
   }
   .overlay-modal.oculto { display: none; }
+  #char-creation-overlay {
+    background:
+      radial-gradient(circle at center, rgba(28, 16, 10, 0.72), rgba(10, 6, 4, 0.90)),
+      url("assets/ui/capa_titulo.jpg") center / cover no-repeat;
+  }
+  .exp-title-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .exp-title-icon { width: 34px; height: 34px; object-fit: contain; border-radius: 8px; }
+  .chip-thumb { width: 28px; height: 28px; object-fit: contain; border-radius: 6px; flex-shrink: 0; background: rgba(0,0,0,0.2); padding: 2px; }
+  .mod-thumb { width: 36px; height: 36px; object-fit: cover; border-radius: 8px; flex-shrink: 0; border: 2px solid rgba(242,193,78,0.5); }
+  .mod-head { display: flex; align-items: center; gap: 8px; }
 
   .criacao-card {
     width: 100%; max-width: 440px;
@@ -346,7 +357,10 @@
 <div id="expedition-modal" class="overlay-modal oculto">
   <div id="exp-card" class="exp-card">
     <div class="exp-header">
-      <div class="exp-title">PORTAL DA EXPEDIÇÃO</div>
+      <div class="exp-title-row">
+        <img class="exp-title-icon" src="assets/ui/icons/portal_expedicao.png" alt="">
+        <div class="exp-title">PORTAL DA EXPEDIÇÃO</div>
+      </div>
       <div id="exp-subtitle" class="exp-sub">Selecione exatamente quais portais e pactos aparecem na corrida</div>
     </div>
     <div id="exp-qd-info" class="exp-qd-info"></div>
@@ -713,6 +727,104 @@ function obterImgBancada(bancada) {
   return null;
 }
 
+const cacheImgsLazy = new Map();
+function obterImgCaminho(caminho) {
+  if (!caminho) return null;
+  let img = cacheImgsLazy.get(caminho);
+  if (!img) {
+    img = new Image();
+    img.src = caminho;
+    cacheImgsLazy.set(caminho, img);
+  }
+  return img.complete && img.naturalWidth > 0 ? img : null;
+}
+
+const BIOMA_CAMADAS = {
+  floresta:   { sky: "assets/forest/sky.png",          far: "assets/forest/far.png",          mid: "assets/forest/mid.png",          ground: "assets/forest/ground.png" },
+  caverna:    { sky: "assets/bg/cave/sky.png",         far: "assets/bg/cave/far.png",         mid: "assets/bg/cave/mid.png",         ground: "assets/bg/cave/ground.png" },
+  ruinas:     { sky: "assets/bg/ruins/sky.png",        far: "assets/bg/ruins/far.png",        mid: "assets/bg/ruins/mid.png",        ground: "assets/bg/ruins/ground.png" },
+  arena_boss: { sky: "assets/bg/arena_boss/sky.png",   far: "assets/bg/arena_boss/far.png",   mid: "assets/bg/arena_boss/mid.png",   ground: "assets/bg/arena_boss/ground.png" }
+};
+
+const PET_SPRITES = {
+  coelhinho:      { idle: "assets/characters/pets/coelhinho.png",      move: "assets/characters/pets/coelhinho/walk.png" },
+  coruja_sabia:   { idle: "assets/characters/pets/coruja_sabia.png",   move: "assets/characters/pets/coruja_sabia/fly.png" },
+  fada_clareira:  { idle: "assets/characters/pets/fada_clareira.png",  move: "assets/characters/pets/fada_clareira/fly.png",  heal: "assets/characters/pets/fada_clareira/heal.png" },
+  lobo_sombrio:   { idle: "assets/characters/pets/lobo_sombrio.png",   move: "assets/characters/pets/lobo_sombrio/walk.png",  attack: "assets/characters/pets/lobo_sombrio/attack.png" },
+  mini_ouroboros: { idle: "assets/characters/pets/mini_ouroboros.png", move: "assets/characters/pets/mini_ouroboros/fly.png", attack: "assets/characters/pets/mini_ouroboros/attack.png" },
+  slime_jr:       { idle: "assets/characters/pets/slime_jr.png",       move: "assets/characters/pets/slime_jr/walk.png",      heal: "assets/characters/pets/slime_jr/heal.png" }
+};
+
+const PROPS_EVENTO = {
+  bau:                "assets/props/forest/bau_fechado.png",
+  bau_dourado:        "assets/props/forest/bau_dourado.png",
+  bau_aberto:         "assets/props/forest/bau_aberto.png",
+  altar_cura:         "assets/props/forest/altar_cura.png",
+  totem_furia:        "assets/props/forest/totem_furia.png",
+  meteoro:            "assets/props/forest/meteoro.png",
+  santuario_reliquia: "assets/props/forest/santuario_reliquia.png",
+  fenda_proibida:     "assets/props/forest/fenda_proibida.png"
+};
+
+const MAPA_PACTO_ICONE = {
+  pacto_ganancia:     "assets/ui/pactos/pacto_ganancia.png",
+  frenesi_temporal:   "assets/ui/pactos/frenesi_temporal.png",
+  cacada_sanguinaria: "assets/ui/pactos/cacada_sanguinaria.png",
+  colapso_real:       "assets/ui/pactos/maldicao_colapso_real.png"
+};
+
+const NPCS_VILA = [
+  { id: "elder",              x: 490 },
+  { id: "alchemist",          x: 1995 },
+  { id: "blacksmith",         x: 3320 },
+  { id: "carpenter",          x: 4970 },
+  { id: "guild_receptionist", x: 5875 },
+  { id: "merchant",           x: 6160 }
+];
+
+const MAPA_NPC_BANCADA = {
+  ferreiro: "blacksmith",
+  carpintaria: "carpenter",
+  alquimia: "alchemist"
+};
+
+const MAPA_TP_ICONE = {
+  casa: "assets/ui/icons/tp_casa.png",
+  alquimia: "assets/ui/icons/tp_alquimia.png",
+  ferreiro: "assets/ui/icons/tp_ferreiro.png",
+  carpintaria: "assets/ui/icons/tp_carpintaria.png",
+  guilda: "assets/ui/icons/tp_guilda.png",
+  floresta: "assets/ui/icons/tp_saida.png"
+};
+
+const MAPA_NO_ICONE = {
+  loop_temporal: "assets/ui/skills/nodes/loop_temporal.png",
+  roubar_status: "assets/ui/skills/nodes/roubar_status.png",
+  roubar_habilidades: "assets/ui/skills/nodes/roubar_habilidades.png"
+};
+const MAPA_RAMO_NO_ICONE = {
+  combate: "assets/ui/skills/nodes/node_combate.png",
+  corpo: "assets/ui/skills/nodes/node_corpo.png",
+  tempo: "assets/ui/skills/nodes/node_velocidade.png",
+  forja: "assets/ui/skills/nodes/node_forja.png",
+  marcenaria: "assets/ui/skills/nodes/node_marcenaria.png",
+  alquimia: "assets/ui/skills/nodes/node_alquimia.png",
+  absorcao: "assets/ui/skills/nodes/roubar_status.png",
+  reliquia: "assets/ui/skills/nodes/node_espadas.png"
+};
+function obterIconeNoArvore(no) {
+  if (!no) return null;
+  if (MAPA_NO_ICONE[no.id]) return obterImgCaminho(MAPA_NO_ICONE[no.id]);
+  const n = (no.nome || "").toLowerCase();
+  if (n.includes("espada")) return obterImgCaminho("assets/ui/skills/nodes/node_espadas.png");
+  if (n.includes("adaga")) return obterImgCaminho("assets/ui/skills/nodes/node_adagas.png");
+  if (n.includes("machado")) return obterImgCaminho("assets/ui/skills/nodes/node_machados.png");
+  if (n.includes("arco")) return obterImgCaminho("assets/ui/skills/nodes/node_arcos.png");
+  if (n.includes("cajado")) return obterImgCaminho("assets/ui/skills/nodes/node_cajados.png");
+  if (n.includes("veloc") || n.includes("passo")) return obterImgCaminho("assets/ui/skills/nodes/node_velocidade.png");
+  return obterImgCaminho(MAPA_RAMO_NO_ICONE[no.ramo] || "");
+}
+
 let progresso = carregarProgresso(ARVORE.porId);
 let cena = "vila";            // vila | floresta | arvore | loop_resumo | bancada | qte
 let confirmandoReset = false;
@@ -818,6 +930,8 @@ let ultimoEventoDir = 0;
 let ultimoEventoEsq = 0;
 let petAtkTimer = 0;
 let petCuraTimer = 0;
+let petAtacandoTempo = 0;
+let petCurandoTempo = 0;
 let toasts = [];
 let distPercorridaQuest = 0;
 let ultimoHeroiXQuest = 0;
@@ -1050,7 +1164,7 @@ function realizarAscensao() {
   progresso.cristaisAsc = (progresso.cristaisAsc || 0) + ganho;
   progresso.nivel = 1;
   progresso.xp = 0;
-  progresso.ouro = 35 * progresso.ascensoes * qdMult;
+  progresso.ouro = 15 * progresso.ascensoes * qdMult;
   progresso.pontosLoop += ganho * 2 * qdMult;
   progresso.biomaAtual = "floresta";
   verificarConquistas();
@@ -1154,7 +1268,7 @@ function refinarItem(it) {
   if (!it || it.tipo === "consumivel") return;
   const r = it.refino || 0;
   if (r >= 15) { adicionarToast("Refino já está no máximo (+15)!", "#f2c14e"); return; }
-  const custoOuro = 18 + r * 16;
+  const custoOuro = 10 + r * 14 + (r >= 5 ? (r - 4) * 18 : 0);
   const custoPedra = 1 + Math.floor(r / 4);
   if ((progresso.ouro || 0) < custoOuro || (progresso.pedrasRefino || 0) < custoPedra) {
     adicionarToast(`Precisa ${custoOuro}g e ${custoPedra} Pedra(s) de Refino!`, "#ff7b6b");
@@ -1210,9 +1324,9 @@ function venderItem(it) {
   if (it.slot && progresso.equipado[it.slot] === it.uid) {
     progresso.equipado[it.slot] = null;
   }
-  const rarValor = { comum: 8, incomum: 20, raro: 48, epico: 110, lendario: 260 };
+  const rarValor = { comum: 2, incomum: 6, raro: 18, epico: 50, lendario: 140 };
   const rec = RECEITA_POR_ID[it.receitaId];
-  const base = rarValor[rec?.raridade || "comum"] || 8;
+  const base = rarValor[rec?.raridade || "comum"] || 2;
   const qualMult = it.qualidade === "perfeito" ? 1.5 : (it.qualidade === "horrivel" ? 0.65 : 1.0);
   const valor = Math.round(base * qualMult * (1 + (it.refino || 0) * 0.35) * (it.tipo === "consumivel" ? (it.qtd || 1) : 1));
   ganharOuro(valor);
@@ -1592,7 +1706,10 @@ function renderizarPortalExpedicao() {
       : (p.reqReliquias && !eff.liberaReliquias && !qd ? "ÁRVORE ANEL 3" : (ativo ? "ATIVO" : "DESATIVADO"));
     btn.innerHTML = `
       <div class="mod-top">
-        <span>${p.nome}</span>
+        <div class="mod-head">
+          <img class="chip-thumb" src="${PROPS_EVENTO[p.id] || "assets/props/forest/bau_fechado.png"}" alt="">
+          <span>${p.nome}</span>
+        </div>
         <span>${statusTxt}</span>
       </div>
       <div class="mod-recomp">${p.desc}</div>
@@ -1621,7 +1738,10 @@ function renderizarPortalExpedicao() {
     btn.disabled = bloqueado;
     btn.innerHTML = `
       <div class="mod-top">
-        <span>${mod.nome}${mod.exclusivoQD ? " [Quebra]" : ""}</span>
+        <div class="mod-head">
+          <img class="mod-thumb" src="${MAPA_PACTO_ICONE[mod.id] || "assets/ui/pactos/pacto_ganancia.png"}" alt="">
+          <span>${mod.nome}${mod.exclusivoQD ? " [Quebra]" : ""}</span>
+        </div>
         <span>${bloqueado ? "BLOQUEADO" : (ativo ? "ATIVO" : "ATIVAR")}</span>
       </div>
       <div class="mod-risco">Risco: ${mod.risco}</div>
@@ -2061,7 +2181,7 @@ function ativarEventoMapa(ev) {
       dobro = true;
     }
     const mult = (dobro ? 2 : 1) * obterBiomaAtual().multOuro * stats.ouroMultExtra;
-    const ouroG = Math.round((14 + Math.random() * 16) * mult * qdMult);
+    const ouroG = Math.max(1, Math.round((4 + Math.random() * 5) * mult * qdMult));
     ganharOuro(ouroG);
     const qtdMats = dobro ? 4 : 2;
     for (let i = 0; i < qtdMats; i++) {
@@ -2071,6 +2191,7 @@ function ativarEventoMapa(ev) {
       progresso.pedrasRefino = (progresso.pedrasRefino || 0) + 1;
       criarTextoFlutuante("+1 Pedra de Refino!", ev.x, HEROI.peY - 190, "#7cc8ff");
     }
+    efeitosVFX.push({ tipo: "sprite", src: PROPS_EVENTO.bau_aberto, x: ev.x, y: HEROI.peY - 56, dir: 1, vida: 0.75, vidaMax: 0.75, tamanho: 120 });
     tocarSom("bau");
     criarTextoFlutuante(`${dobro ? "BAÚ DOURADO! " : "BAÚ! "}+${ouroG}g`, ev.x, HEROI.peY - 150, "#f2c14e");
     avancarContrato("baus", 1);
@@ -2090,7 +2211,7 @@ function ativarEventoMapa(ev) {
     tocarSom("skill");
     criarTextoFlutuante("Totem da Fúria! +ATQ +XP (18s)", ev.x, HEROI.peY - 160, "#ff9955");
   } else if (ev.tipo === "meteoro") {
-    const ouroM = Math.round((8 + Math.random() * 10) * obterBiomaAtual().multOuro * stats.ouroMultExtra * qdMult);
+    const ouroM = Math.max(1, Math.round((2 + Math.random() * 4) * obterBiomaAtual().multOuro * stats.ouroMultExtra * qdMult));
     ganharOuro(ouroM);
     if (Math.random() < 0.35) {
       progresso.pedrasRefino = (progresso.pedrasRefino || 0) + 1;
@@ -2190,19 +2311,48 @@ function desenharClimaOverlays(periodo, clima) {
   }
 }
 
-function desenharPetNoMundo(pet, baseX, baseY, dir) {
+function desenharPetNoMundo(pet, baseX, baseY, dir, movendo = false) {
   if (!pet) return;
-  const px = baseX - dir * 68;
-  const py = baseY - 68 + Math.sin(performance.now() * 0.006) * 8;
+  const spec = PET_SPRITES[pet.id];
+  const voador = pet.id === "coruja_sabia" || pet.id === "fada_clareira" || pet.id === "mini_ouroboros";
+  const px = baseX - dir * 74;
+  const bob = Math.sin(performance.now() * (voador ? 0.008 : 0.006)) * (voador ? 9 : 4);
+  const py = baseY - (voador ? 58 : 0) + bob;
+
+  // Sombra suave sob o mascote
   ctx.save();
-  ctx.fillStyle = pet.cor + "44";
-  ctx.beginPath(); ctx.arc(px, py, 24, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2);
-  ctx.fillStyle = pet.cor; ctx.fill();
-  ctx.lineWidth = 3; ctx.strokeStyle = "#2b190e"; ctx.stroke();
-  ctx.fillStyle = "#2b190e"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = "bold 14px sans-serif";
-  ctx.fillText(pet.nome[0], px, py + 1);
+  ctx.fillStyle = "rgba(30, 18, 8, 0.28)";
+  ctx.beginPath(); ctx.ellipse(px, baseY, voador ? 24 : 30, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+  let imgPet = null;
+  if (spec) {
+    let chave = "idle";
+    if (petAtacandoTempo > 0 && spec.attack) chave = "attack";
+    else if (petCurandoTempo > 0 && spec.heal) chave = "heal";
+    else if (movendo && spec.move && Math.floor(performance.now() / 220) % 2 === 0) chave = "move";
+    imgPet = obterImgCaminho(spec[chave]) || obterImgCaminho(spec.idle);
+  }
+  if (!imgPet) imgPet = obterImgCaminho(`assets/pets/${pet.id}.png`);
+
+  if (imgPet) {
+    if (petCurandoTempo > 0 || petAtacandoTempo > 0) {
+      ctx.fillStyle = pet.cor + "44";
+      ctx.beginPath(); ctx.arc(px, py - (voador ? 20 : 40), 46, 0, Math.PI * 2); ctx.fill();
+    }
+    const tam = pet.id === "mini_ouroboros" ? 104 : (pet.id === "lobo_sombrio" ? 96 : 86);
+    ctx.translate(px, py);
+    ctx.scale(dir < 0 ? -1 : 1, 1);
+    ctx.drawImage(imgPet, -tam / 2, voador ? -tam * 0.65 : -tam * 0.9, tam, tam);
+  } else {
+    ctx.fillStyle = pet.cor + "44";
+    ctx.beginPath(); ctx.arc(px, baseY - 68 + bob, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(px, baseY - 68 + bob, 16, 0, Math.PI * 2);
+    ctx.fillStyle = pet.cor; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = "#2b190e"; ctx.stroke();
+    ctx.fillStyle = "#2b190e"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "bold 14px sans-serif";
+    ctx.fillText(pet.nome[0], px, baseY - 67 + bob);
+  }
   ctx.restore();
 }
 
@@ -3003,8 +3153,8 @@ function registrarAbateInimigo(s) {
     criarTextoFlutuante(`+${pontosGanhos} Ponto${pontosGanhos > 1 ? "s" : ""} da Árvore!`, s.x, HEROI.peY - 175, "#f2c14e");
   }
 
-  // Ouro rebalanceado por abate (3x na Quebra Dimensional)
-  const ouroBase = 3 + (data.tier || 1) * 3 + (tierF - 1) * 2;
+  // Ouro escasso no início e exponencial no mid/late game (3x na Quebra Dimensional)
+  const ouroBase = data.tier <= 1 ? (tierF > 2 ? 2 : 1) : Math.round(Math.pow(data.tier, 2.4) * 1.15 + (tierF - 1) * 2.2);
   const ouroGanho = Math.max(1, Math.round(
     ouroBase * bioma.multOuro * clima.multOuro * dif.multPontos *
     (ehElite ? (s.elite.ouro || 2.5) : 1) * (ehBoss ? 6 : 1) * (stats.ouroMultExtra || 1) * qdMult
@@ -3282,6 +3432,7 @@ function usarHabilidadeMonstro() {
 
   if (habId === "salto_acido") {
     ataqueTipo = "punch";
+    efeitosVFX.push({ tipo: "sprite", src: "assets/skills/effects/salto_acido.png", x: heroiX + direcao * 30, y: HEROI.peY - 82, dir: direcao, vida: 0.45, vidaMax: 0.45, tamanho: 220 });
     executarGolpeArea(215, 2.2 * mult, hab.cor, "impacto");
   } else if (habId === "investida_perfurante") {
     ataqueTipo = "slash";
@@ -3299,7 +3450,7 @@ function usarHabilidadeMonstro() {
     ataqueTipo = "shoot";
     for (const vel of [640, 760, 880]) {
       projeteis.push({
-        ehInimigo: false, tipo: "orbe_energia", x: heroiX + direcao * 48, y: HEROI.peY - 94,
+        ehInimigo: false, tipo: "flecha", x: heroiX + direcao * 48, y: HEROI.peY - 94,
         vx: direcao * vel, multAtk: 1.2 * mult, raio: 18, vida: 1.15, perfura: false,
         atingidos: new Set(), cor: hab.cor
       });
@@ -3311,12 +3462,13 @@ function usarHabilidadeMonstro() {
     if (hits > 0) curarHeroi(stats.hpMax * 0.10, stats);
   } else if (habId === "raizes_ancestrais") {
     ataqueTipo = "cast";
+    efeitosVFX.push({ tipo: "sprite", src: "assets/skills/special/furia_treant.png", x: heroiX, y: HEROI.peY - 96, dir: direcao, vida: 0.55, vidaMax: 0.55, tamanho: 260 });
     executarGolpeArea(275, 3.4 * mult, hab.cor, "escudo_pulso");
     curarHeroi(stats.hpMax * 0.14, stats);
   } else if (habId === "descarga_xamanica") {
     ataqueTipo = "cast";
     projeteis.push({
-      ehInimigo: false, tipo: "orbe_energia", x: heroiX + direcao * 56, y: HEROI.peY - 94,
+      ehInimigo: false, tipo: "descarga_xamanica", x: heroiX + direcao * 56, y: HEROI.peY - 94,
       vx: direcao * 650, multAtk: 3.3 * mult, raio: 32, vida: 1.5, perfura: true,
       atingidos: new Set(), cor: hab.cor
     });
@@ -3339,18 +3491,19 @@ function usarHabilidadeMonstro() {
     heroiX += direcao * 150;
     executarGolpeMelee(260, 3.9 * mult, hab.cor || "#d182e0", "corte_duplo", 0.35);
     projeteis.push({
-      ehInimigo: false, tipo: "orbe_energia", x: heroiX + direcao * 40, y: HEROI.peY - 92,
+      ehInimigo: false, tipo: "fogo_ouroboros", x: heroiX + direcao * 40, y: HEROI.peY - 92,
       vx: direcao * 720, multAtk: 2.2 * mult, raio: 28, vida: 1.25, perfura: true,
       atingidos: new Set(), cor: hab.cor || "#d182e0"
     });
   } else if (habId === "colapso_ouroboros") {
     ataqueTipo = "cast";
     ativarImpacto(0.06, 0.26, 11);
+    efeitosVFX.push({ tipo: "sprite", src: "assets/skills/special/nova_cristal.png", x: heroiX, y: HEROI.peY - 96, dir: 1, vida: 0.65, vidaMax: 0.65, tamanho: 340 });
     curarHeroi(stats.hpMax * 0.25, stats);
     executarGolpeArea(420, 5.2 * mult, "#f2c14e", "escudo_pulso", 0.45);
     for (const dir of [-1, 1]) {
       projeteis.push({
-        ehInimigo: false, tipo: "orbe_energia", x: heroiX + dir * 48, y: HEROI.peY - 92,
+        ehInimigo: false, tipo: "fogo_ouroboros", x: heroiX + dir * 48, y: HEROI.peY - 92,
         vx: dir * 680, multAtk: 3.4 * mult, raio: 36, vida: 1.6, perfura: true,
         atingidos: new Set(), cor: "#d182e0"
       });
@@ -3651,7 +3804,7 @@ function atualizarInimigo(s, dt) {
         if (!s.danoAplicado && p >= 0.35) {
           s.danoAplicado = true;
           projeteis.push({
-            ehInimigo: true, tipoInimigo: s.tipo, atkInimigo: s.atkEscala, x: s.x + s.ataqueDir * 44, y: HEROI.peY - 88,
+            ehInimigo: true, tipo: "descarga_xamanica", tipoInimigo: s.tipo, atkInimigo: s.atkEscala, x: s.x + s.ataqueDir * 44, y: HEROI.peY - 88,
             vx: s.ataqueDir * 330, raio: 16, vida: 2.0, cor: "#66ff9c"
           });
         }
@@ -3666,7 +3819,7 @@ function atualizarInimigo(s, dt) {
           const qtd = spec.boss ? 2 : 1;
           for (let k = 0; k < qtd; k++) {
             projeteis.push({
-              ehInimigo: true, tipoInimigo: s.tipo, atkInimigo: s.atkEscala * (spec.boss ? 0.85 : 0.72),
+              ehInimigo: true, tipo: spec.boss ? "fogo_ouroboros" : "descarga_xamanica", tipoInimigo: s.tipo, atkInimigo: s.atkEscala * (spec.boss ? 0.85 : 0.72),
               x: s.x + s.ataqueDir * 54, y: HEROI.peY - 88 - k * 24,
               vx: s.ataqueDir * (spec.boss ? 430 - k * 90 : 390), raio: spec.boss ? 24 : 18,
               vida: 1.8, cor: spec.boss ? "#f2c14e" : "#d182e0"
@@ -3830,12 +3983,15 @@ function atualizar(dt) {
   }
 
   // Mascote ativo (cura periódica ou ataque automático)
+  if (petAtacandoTempo > 0) petAtacandoTempo = Math.max(0, petAtacandoTempo - dt);
+  if (petCurandoTempo > 0) petCurandoTempo = Math.max(0, petCurandoTempo - dt);
   const pet = stats.pet;
   if (pet) {
     if (pet.bonus.regenPct) {
       petCuraTimer += dt;
       if (petCuraTimer >= 6.0) {
         petCuraTimer = 0;
+        petCurandoTempo = 0.7;
         const cura = curarHeroi(stats.hpMax * (pet.bonus.regenPct + (pet.bonus.regenPorNv || 0) * (pet.nv - 1)), stats);
         criarTextoFlutuante(`+${formatarNum(cura)} HP (${pet.nome})`, heroiX, HEROI.peY - 175, pet.cor);
       }
@@ -3850,11 +4006,12 @@ function atualizar(dt) {
         }
         if (maisPerto) {
           petAtkTimer = 0;
+          petAtacandoTempo = 0.5;
           const mult = pet.bonus.atkPet + (pet.bonus.atkPorNv || 0) * (pet.nv - 1);
           const dir = maisPerto.x >= heroiX ? 1 : -1;
           projeteis.push({
-            ehInimigo: false, tipo: "orbe_energia", x: heroiX - direcao * 40, y: HEROI.peY - 82,
-            vx: dir * 640, multAtk: mult, raio: 14, vida: 1.1, perfura: false,
+            ehInimigo: false, tipo: pet.id === "mini_ouroboros" ? "fogo_ouroboros" : "orbe_energia", x: heroiX - direcao * 40, y: HEROI.peY - 82,
+            vx: dir * 640, multAtk: mult, raio: pet.id === "mini_ouroboros" ? 22 : 14, vida: 1.1, perfura: false,
             atingidos: new Set(), cor: pet.cor
           });
         }
@@ -4066,8 +4223,11 @@ function desenharCenaFloresta() {
     ctx.translate(sx, sy);
   }
 
+  const mapaBg = BIOMA_CAMADAS[bioma.id] || BIOMA_CAMADAS.floresta;
   for (const c of CAMADAS) {
-    const img = imagens[c.img], w = img.width * c.escala, h = img.height * c.escala;
+    const img = obterImgCaminho(mapaBg[c.img]) || imagens[c.img];
+    if (!img) continue;
+    const w = img.width * c.escala, h = img.height * c.escala;
     const rol = heroiX * c.fator, first = Math.floor(rol / w);
     for (let i = first; i * w - rol < LARGURA; i++) {
       const x = i * w - rol;
@@ -4079,16 +4239,21 @@ function desenharCenaFloresta() {
   // Tints de Bioma / Período / Clima
   desenharClimaOverlays(periodo, clima);
 
-  // Eventos na estrada (Baú, Altar, Totem, Meteoro)
+  // Eventos na estrada (Baú, Altar, Totem, Meteoro, Santuário, Fenda)
   for (const ev of eventosMapa) {
     if (ev.usado) continue;
     const tx = HEROI.telaX + (ev.x - heroiX);
-    if (tx < -90 || tx > LARGURA + 90) continue;
+    if (tx < -120 || tx > LARGURA + 120) continue;
     const bob = Math.sin(ev.fase) * 5;
     ctx.save();
     ctx.fillStyle = "rgba(0,0,0,0.28)";
-    ctx.beginPath(); ctx.ellipse(tx, HEROI.peY, 34, 9, 0, 0, Math.PI * 2); ctx.fill();
-    if (ev.tipo === "bau") {
+    ctx.beginPath(); ctx.ellipse(tx, HEROI.peY, 38, 10, 0, 0, Math.PI * 2); ctx.fill();
+    const chaveProp = ev.tipo === "bau" && (progresso.chavesTesouro || 0) > 0 ? "bau_dourado" : ev.tipo;
+    const imgEv = obterImgCaminho(PROPS_EVENTO[chaveProp]);
+    if (imgEv) {
+      const tam = ev.tipo === "fenda_proibida" || ev.tipo === "santuario_reliquia" ? 132 : (ev.tipo === "totem_furia" || ev.tipo === "altar_cura" ? 124 : 96);
+      ctx.drawImage(imgEv, tx - tam / 2, HEROI.peY - tam + 10 + bob, tam, tam);
+    } else if (ev.tipo === "bau") {
       caixa(tx - 28, HEROI.peY - 46 + bob, 56, 40, 8, "#8a5220", "#f2c14e", 4);
       ctx.fillStyle = "#f2c14e"; ctx.fillRect(tx - 6, HEROI.peY - 30 + bob, 12, 12);
     } else if (ev.tipo === "altar_cura") {
@@ -4225,7 +4390,7 @@ function desenharCenaFloresta() {
   ctx.fillStyle = "rgba(60, 35, 10, 0.25)";
   ctx.beginPath(); ctx.ellipse(HEROI.telaX + avancoAtk, HEROI.peY, 55, 13, 0, 0, Math.PI * 2); ctx.fill();
 
-  desenharPetNoMundo(stats.pet, HEROI.telaX + avancoAtk, HEROI.peY, dirHeroi);
+  desenharPetNoMundo(stats.pet, HEROI.telaX + avancoAtk, HEROI.peY, dirHeroi, andando);
 
   if (escudoLuzTempo > 0) {
     const pulso = 0.55 + Math.sin(performance.now() * 0.012) * 0.25;
@@ -4281,6 +4446,16 @@ function desenharCenaFloresta() {
       continue;
     }
     ctx.translate(fxX, fx.y);
+    if (fx.tipo === "sprite") {
+      const imgFx = obterImgCaminho(fx.src);
+      if (imgFx) {
+        const tam = (fx.tamanho || 180) * (1.0 + (1 - t) * 0.25);
+        ctx.scale(fx.dir || 1, 1);
+        ctx.drawImage(imgFx, -tam / 2, -tam / 2, tam, tam);
+      }
+      ctx.restore();
+      continue;
+    }
     if (fx.tipo === "slash" || fx.tipo === "corte_duplo") {
       ctx.scale(fx.dir, fx.invertY ? -1 : 1);
       ctx.strokeStyle = fx.cor;
@@ -4314,11 +4489,19 @@ function desenharCenaFloresta() {
   // Projéteis em voo
   for (const pr of projeteis) {
     const px = HEROI.telaX + (pr.x - heroiX);
-    if (px < -80 || px > LARGURA + 80) continue;
+    if (px < -100 || px > LARGURA + 100) continue;
     ctx.save();
     ctx.translate(px, pr.y);
-    if (pr.tipo === "flecha") {
-      ctx.scale(pr.vx >= 0 ? 1 : -1, 1);
+    ctx.scale(pr.vx >= 0 ? 1 : -1, 1);
+    let srcPr = "assets/skills/effects/proj_bola_magica.png";
+    if (pr.tipo === "flecha") srcPr = "assets/skills/effects/proj_flecha.png";
+    else if (pr.tipo === "descarga_xamanica") srcPr = "assets/skills/effects/proj_descarga_xamanica.png";
+    else if (pr.tipo === "fogo_ouroboros") srcPr = "assets/skills/effects/proj_fogo_ouroboros.png";
+    const imgPr = obterImgCaminho(srcPr);
+    if (imgPr) {
+      const tamP = pr.tipo === "flecha" ? Math.max(54, pr.raio * 3.1) : Math.max(56, pr.raio * 2.9);
+      ctx.drawImage(imgPr, -tamP / 2, -tamP / 2, tamP, tamP);
+    } else if (pr.tipo === "flecha") {
       ctx.strokeStyle = "#f0d8a8"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(18, 0); ctx.stroke();
       ctx.fillStyle = "#ffe9a8"; ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(12, -8); ctx.lineTo(12, 8); ctx.closePath(); ctx.fill();
     } else {
@@ -4356,18 +4539,27 @@ function desenharCenaFloresta() {
   // HUD Superior
   const difAtual = obterDificuldadeAtual();
   caixa(18, 18, 256, 48, 16, "rgba(27, 18, 12, 0.78)", "#f2c14e", 3);
-  ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "bold 17px sans-serif";
-  ctx.fillText(`LOOP #${progresso.loops} · ${progresso.ouro || 0}g`, 32, 42);
+  const imgOuroHud = obterImgCaminho("assets/ui/icons/ouro.png");
+  if (imgOuroHud) ctx.drawImage(imgOuroHud, 26, 29, 24, 24);
+  ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "bold 16px sans-serif";
+  ctx.fillText(`L#${progresso.loops} · ${progresso.ouro || 0}g`, imgOuroHud ? 54 : 32, 42);
   ctx.fillStyle = "#f2c14e"; ctx.textAlign = "right"; ctx.font = "bold 16px sans-serif";
   ctx.fillText(`${progresso.pontosLoop}pt`, 260, 42);
 
   // Botão Mute + Card compacto da Run (Relíquias / Pactos / Frag.)
   caixa(BTN_MUTE.x, BTN_MUTE.y, BTN_MUTE.w, BTN_MUTE.h, 12, "rgba(27,18,12,0.78)", somEstaMudo() ? "#ff7b6b" : "#f2c14e", 2);
-  ctx.fillStyle = somEstaMudo() ? "#ff7b6b" : "#f2c14e"; ctx.textAlign = "center"; ctx.font = "bold 16px sans-serif";
-  ctx.fillText(somEstaMudo() ? "✕" : "♪", BTN_MUTE.x + 24, BTN_MUTE.y + 24);
+  const imgSomHud = obterImgCaminho(somEstaMudo() ? "assets/ui/icons/btn_som_off.png" : "assets/ui/icons/btn_som_on.png");
+  if (imgSomHud) {
+    ctx.drawImage(imgSomHud, BTN_MUTE.x + 8, BTN_MUTE.y + 8, 32, 32);
+  } else {
+    ctx.fillStyle = somEstaMudo() ? "#ff7b6b" : "#f2c14e"; ctx.textAlign = "center"; ctx.font = "bold 16px sans-serif";
+    ctx.fillText(somEstaMudo() ? "✕" : "♪", BTN_MUTE.x + 24, BTN_MUTE.y + 24);
+  }
 
   if (runAtiva.reliquias.length > 0 || runAtiva.modificadores.length > 0 || progresso.quebraDimensional) {
     caixa(282, 18, 128, 48, 12, progresso.quebraDimensional ? "rgba(56,10,18,0.86)" : "rgba(27,18,12,0.78)", progresso.quebraDimensional ? "#ff3b4e" : "#78ffe0", 2);
+    const imgFragH = progresso.quebraDimensional ? obterImgCaminho("assets/ui/icons/fragmento_proibido.png") : null;
+    if (imgFragH) ctx.drawImage(imgFragH, 289, 39, 18, 18);
     ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
     ctx.fillText(`Relíquias: ${runAtiva.reliquias.length}`, 346, 33);
     ctx.fillStyle = progresso.quebraDimensional ? "#ff8090" : "#ffe066";
@@ -4375,7 +4567,7 @@ function desenharCenaFloresta() {
       progresso.quebraDimensional
         ? `Frag: ${progresso.fragmentosProibidos || 0}`
         : `Pactos: ${runAtiva.modificadores.length}`,
-      346, 51
+      imgFragH ? 352 : 346, 51
     );
   }
 
@@ -4389,8 +4581,10 @@ function desenharCenaFloresta() {
     ctx.fillRect(22, 76, 248 * fracEss, 22);
     ctx.restore();
   }
+  const imgEssH = obterImgCaminho("assets/ui/icons/essencia.png");
+  if (imgEssH) ctx.drawImage(imgEssH, 24, 77, 20, 20);
   ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "left"; ctx.font = "bold 12px sans-serif";
-  ctx.fillText(`Abates: ${progresso.abatesTotais || 0} (${Math.round(fracEss * 100)}%)`, 28, 87);
+  ctx.fillText(`Abates: ${progresso.abatesTotais || 0} (${Math.round(fracEss * 100)}%)`, imgEssH ? 48 : 28, 87);
   ctx.fillStyle = difAtual.cor; ctx.textAlign = "right";
   ctx.fillText(difAtual.nome, 264, 87);
 
@@ -4401,6 +4595,10 @@ function desenharCenaFloresta() {
   ctx.fillText(`${bioma.nome} · ${distM}m`, 588, 39);
 
   caixa(474, 66, 228, 32, 10, "rgba(27, 18, 12, 0.72)", clima.cor, 2);
+  const imgPer = obterImgCaminho(`assets/ui/weather/${periodo.id}.png`);
+  const imgCli = clima.id !== "limpo" ? obterImgCaminho(`assets/ui/weather/${clima.id}.png`) : null;
+  if (imgPer) ctx.drawImage(imgPer, 480, 71, 22, 22);
+  if (imgCli) ctx.drawImage(imgCli, 674, 71, 22, 22);
   ctx.fillStyle = periodo.cor; ctx.font = "bold 12px sans-serif";
   ctx.fillText(`${periodo.nome} · ${clima.nome}`, 588, 82);
 
@@ -4493,8 +4691,10 @@ function desenharCenaFloresta() {
   ctx.fillText(nomeHeroi, 160, 840);
   desenharEmblemaRank(ctx, stats.rank, 386, 840, 22);
   if (progresso.quebraDimensional) {
-    ctx.fillStyle = "#ff2438"; ctx.font = "900 11px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText("QUEBRA", 440, 840);
+    const imgQD = obterImgCaminho("assets/ui/ranks/emblema_quebra_dimensional.png");
+    if (imgQD) ctx.drawImage(imgQD, 412, 824, 30, 30);
+    ctx.fillStyle = "#ff2438"; ctx.font = "900 11px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("QUEBRA", imgQD ? 444 : 420, 840);
   }
   caixa(BTN_VOLTAR_VILA_HUD.x, BTN_VOLTAR_VILA_HUD.y, BTN_VOLTAR_VILA_HUD.w, BTN_VOLTAR_VILA_HUD.h, 14, "#8a5a2b", "#41220f", 4);
   ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "center"; ctx.font = "bold 20px sans-serif";
@@ -4527,9 +4727,20 @@ function desenharCenaFloresta() {
   // Botão DASH
   const dashPronto = dashCD <= 0 && stamina >= 30;
   circulo(BTN_DASH_HUD.cx, BTN_DASH_HUD.cy, BTN_DASH_HUD.r, dashPronto ? "#2d5f8a" : "#4a433d", dashPronto ? "#7ec8ff" : "#2b190e", 4);
-  ctx.fillStyle = dashPronto ? "#fff" : "#b8a898"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
-  ctx.fillText(dashCD > 0 ? dashCD.toFixed(1) : "DASH", BTN_DASH_HUD.cx, BTN_DASH_HUD.cy - 2);
-  ctx.font = "bold 10px sans-serif"; ctx.fillText("[Shift]", BTN_DASH_HUD.cx, BTN_DASH_HUD.cy + 13);
+  const imgDash = obterImgCaminho("assets/ui/icons/btn_dash.png");
+  if (imgDash) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(BTN_DASH_HUD.cx, BTN_DASH_HUD.cy, BTN_DASH_HUD.r - 4, 0, Math.PI * 2); ctx.clip();
+    if (!dashPronto) ctx.filter = "grayscale(0.9) brightness(0.45)";
+    ctx.drawImage(imgDash, BTN_DASH_HUD.cx - 32, BTN_DASH_HUD.cy - 32, 64, 64);
+    ctx.restore();
+  }
+  ctx.fillStyle = dashPronto ? "#fff" : "#d0c4b8"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
+  if (dashCD > 0) ctx.fillText(dashCD.toFixed(1), BTN_DASH_HUD.cx, BTN_DASH_HUD.cy + 1);
+  else if (!imgDash) ctx.fillText("DASH", BTN_DASH_HUD.cx, BTN_DASH_HUD.cy - 2);
+  ctx.font = "bold 10px sans-serif"; ctx.lineWidth = 3; ctx.strokeStyle = "#1b120c";
+  ctx.strokeText("[Shift]", BTN_DASH_HUD.cx, BTN_DASH_HUD.cy + BTN_DASH_HUD.r + 10);
+  ctx.fillText("[Shift]", BTN_DASH_HUD.cx, BTN_DASH_HUD.cy + BTN_DASH_HUD.r + 10);
 
   // Atalho consumível craftado
   const poc = obterPrimeiroConsumivel();
@@ -4555,14 +4766,23 @@ function desenharCenaFloresta() {
 
     if (ehMonstro) {
       if (habEq && liberada) {
-        ctx.save();
-        ctx.beginPath(); ctx.arc(sk.cx, sk.cy, sk.r - 5, 0, Math.PI * 2);
-        ctx.fillStyle = pronta ? habEq.cor + "44" : "rgba(30,20,16,0.85)";
-        ctx.fill();
-        ctx.fillStyle = pronta ? habEq.cor : "#8f7e70";
-        ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(habEq.nome.slice(0, 4).toUpperCase(), sk.cx, sk.cy + 1);
-        ctx.restore();
+        const imgHabM = obterImgCaminho(`assets/skills/icons/${habEq.id}.png`);
+        if (imgHabM) {
+          ctx.save();
+          ctx.beginPath(); ctx.arc(sk.cx, sk.cy, sk.r - 4, 0, Math.PI * 2); ctx.clip();
+          if (!pronta) ctx.filter = "grayscale(0.85) brightness(0.45)";
+          ctx.drawImage(imgHabM, sk.cx - sk.r + 3, sk.cy - sk.r + 3, (sk.r - 3) * 2, (sk.r - 3) * 2);
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.beginPath(); ctx.arc(sk.cx, sk.cy, sk.r - 5, 0, Math.PI * 2);
+          ctx.fillStyle = pronta ? habEq.cor + "44" : "rgba(30,20,16,0.85)";
+          ctx.fill();
+          ctx.fillStyle = pronta ? habEq.cor : "#8f7e70";
+          ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(habEq.nome.slice(0, 4).toUpperCase(), sk.cx, sk.cy + 1);
+          ctx.restore();
+        }
       } else {
         ctx.fillStyle = liberada ? "#d9be8c" : "#8c7a6b";
         ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
@@ -4653,14 +4873,17 @@ function desenharModalBau() {
       ativo ? "#f2c14e" : (ehAbismo ? "#ff3b4e" : (ehRank ? obterRankAtual().cor : "#6e4726")),
       2
     );
+    const imgTab = obterImgCaminho(`assets/ui/icons/tab_${a.id}.png`);
+    if (imgTab) ctx.drawImage(imgTab, ax + 5, ay + 6, 22, 22);
     ctx.fillStyle = ativo ? "#f2c14e" : (ehAbismo ? "#ff8090" : (ehRank ? obterRankAtual().cor : "#41220f"));
-    ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
-    ctx.fillText(a.nome, ax + aw / 2, ay + ah / 2);
+    ctx.textAlign = "center"; ctx.font = "bold 11px sans-serif";
+    ctx.fillText(a.nome, imgTab ? ax + aw / 2 + 9 : ax + aw / 2, ay + ah / 2);
   }
 
   if (["rank", "pets", "bestiario", "missoes", "loja", "conquistas", "altar", "abismo"].includes(abaBau)) {
     desenharAbaExtra(ctx, abaBau, scrollBau, progresso, {
       caixa, circulo, formatarNum, calcularCristaisGanhoAsc, obterImgInimigo,
+      obterImgCaminho, obterImgMaterial,
       desenharEmblemaRank,
       obterArmaSubtipoEquipada,
       confirmandoRankUp,
@@ -4707,15 +4930,21 @@ function desenharModalBau() {
     ctx.fillText(`Roubo: ${stats.taxaRoubo > 0 ? (stats.taxaRoubo * 100).toFixed(4).replace(".", ",") + "%" : "Bloqueado (1 pt na Árvore)"}`, 240, 330);
 
     const rows = [
-      ["HP", formatarNum(stats.hpMax), formatarDec(progresso.statusRoubados.hp * stats.eff.rouboMult), "#c93a32"],
-      ["ATQ", formatarNum(stats.atk), formatarDec(progresso.statusRoubados.atk * stats.eff.rouboMult), "#8a5a2b"],
-      ["DEF", formatarNum(stats.def), formatarDec(progresso.statusRoubados.def * stats.eff.rouboMult), "#2d5f8a"],
-      ["CRIT", `${(stats.crit * 100).toFixed(1).replace(".", ",")}%`, `Vel: ${Math.round(stats.velocidade)}`, "#6e4726"]
+      ["HP", formatarNum(stats.hpMax), formatarDec(progresso.statusRoubados.hp * stats.eff.rouboMult), "#c93a32", "icon_hp"],
+      ["ATQ", formatarNum(stats.atk), formatarDec(progresso.statusRoubados.atk * stats.eff.rouboMult), "#8a5a2b", "icon_atq"],
+      ["DEF", formatarNum(stats.def), formatarDec(progresso.statusRoubados.def * stats.eff.rouboMult), "#2d5f8a", "icon_def"],
+      ["CRIT", `${(stats.crit * 100).toFixed(1).replace(".", ",")}%`, `Vel: ${Math.round(stats.velocidade)}`, "#6e4726", "icon_crit"]
     ];
-    rows.forEach(([l, v, extra, cor], i) => {
+    rows.forEach(([l, v, extra, cor, icone], i) => {
       const ly = 358 + i * 24;
-      ctx.fillStyle = cor; ctx.textAlign = "left"; ctx.font = "bold 16px sans-serif"; ctx.fillText(`${l}: ${v}`, 240, ly);
-      ctx.fillStyle = "#2d6a22"; ctx.textAlign = "right"; ctx.font = "bold 13px sans-serif"; ctx.fillText(i < 3 ? `(+${extra})` : extra, 636, ly);
+      const imgIc = obterImgCaminho(`assets/ui/icons/${icone}.png`);
+      if (imgIc) ctx.drawImage(imgIc, 240, ly - 10, 20, 20);
+      ctx.fillStyle = cor; ctx.textAlign = "left"; ctx.font = "bold 16px sans-serif";
+      ctx.fillText(`${l}: ${v}`, imgIc ? 265 : 240, ly);
+      const imgVel = i === 3 ? obterImgCaminho("assets/ui/icons/icon_vel.png") : null;
+      if (imgVel) ctx.drawImage(imgVel, 540, ly - 10, 20, 20);
+      ctx.fillStyle = "#2d6a22"; ctx.textAlign = "right"; ctx.font = "bold 13px sans-serif";
+      ctx.fillText(i < 3 ? `(+${extra})` : extra, 636, ly);
     });
 
     caixa(66, 468, 588, 152, 16, "#e3c58e", "#6e4726", 3);
@@ -4783,13 +5012,21 @@ function desenharModalBau() {
       const tem = progresso.habilidadesMonstros.includes(h.id);
       const eq = progresso.habilidadeMonstroEquipada === h.id;
       caixa(66, y, 588, 58, 12, eq ? "#4a2e1a" : (tem ? "#e3c58e" : "#cbb38a"), eq ? "#f2c14e" : (tem ? h.cor : "#7a6855"), 3);
+      const imgHM = obterImgCaminho(`assets/skills/icons/${h.id}.png`);
+      if (imgHM) {
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect(74, y + 6, 46, 46, 8); ctx.clip();
+        if (!tem) ctx.filter = "grayscale(0.8) brightness(0.5)";
+        ctx.drawImage(imgHM, 74, y + 6, 46, 46);
+        ctx.restore();
+      }
       ctx.textAlign = "left";
       ctx.fillStyle = eq ? "#f2c14e" : (tem ? "#41220f" : "#6b5a49");
       ctx.font = "bold 15px sans-serif";
-      ctx.fillText(`${h.nome} (${h.origemNome})`, 84, y + 20);
+      ctx.fillText(`${h.nome} (${h.origemNome})`, imgHM ? 128 : 84, y + 20);
       ctx.fillStyle = eq ? "#e6cfa3" : "#5e493b";
       ctx.font = "12px sans-serif";
-      ctx.fillText(h.desc, 84, y + 42);
+      ctx.fillText(h.desc, imgHM ? 128 : 84, y + 42);
       ctx.textAlign = "right"; ctx.font = "bold 12px sans-serif";
       if (eq) { ctx.fillStyle = "#a6f08c"; ctx.fillText("EQUIPADA [4]", 638, y + 29); }
       else if (tem) { ctx.fillStyle = "#2d6a22"; ctx.fillText("EQUIPAR", 638, y + 29); }
@@ -4830,6 +5067,10 @@ function desenharModalBau() {
         caixa(66, y, 588, 94, 14, equipado ? "#4a2e1a" : "#e3c58e", equipado ? "#f2c14e" : (enc ? enc.cor : q.borda), 3);
         const rec = RECEITA_POR_ID[it.receitaId];
         if (rec) desenharIconeReceita(ctx, rec, 102, y + 46, 42, it.qualidade, obterImgReceita(rec, it.qualidade));
+        if (enc) {
+          const imgEnc = obterImgCaminho(`assets/ui/enchants/${enc.id}.png`);
+          if (imgEnc) ctx.drawImage(imgEnc, 74, y + 6, 24, 24);
+        }
 
         ctx.textAlign = "left"; ctx.fillStyle = equipado ? "#f2c14e" : "#41220f"; ctx.font = "bold 15px sans-serif";
         const nomeExib = `${it.nome}${it.refino ? ` +${it.refino}` : ""}${it.tipo === "consumivel" ? ` ×${it.qtd}` : ""}`;
@@ -4904,12 +5145,23 @@ function desenharCenaVila() {
   if (placaTX > -120 && placaTX < LARGURA + 120) {
     ctx.fillStyle = "rgba(242,193,78,0.35)"; ctx.beginPath(); ctx.ellipse(placaTX, VILA_PE_Y + 6, 48, 12, 0, 0, Math.PI * 2); ctx.fill();
   }
+  // NPCs da Vila em suas estações
+  for (const npc of NPCS_VILA) {
+    const nx = npc.x - camX;
+    if (nx < -120 || nx > LARGURA + 120) continue;
+    const imgNpc = obterImgCaminho(`assets/characters/npcs/${npc.id}/idle.png`);
+    if (imgNpc) {
+      ctx.fillStyle = "rgba(60,35,10,0.22)";
+      ctx.beginPath(); ctx.ellipse(nx, VILA_PE_Y, 40, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.drawImage(imgNpc, nx - 72, VILA_PE_Y - 170, 144, 174);
+    }
+  }
   const htx = vilaX - camX, andando = vilaAndando > 0;
   const poseVila = andando && Math.floor(vilaAndando / PASSO) % 2 === 0 ? "walk" : "idle";
   const imgH = imagens[poseVila];
   const pulo = andando ? Math.abs(Math.sin(vilaAndando / PASSO * Math.PI)) * 7 : 0;
   ctx.fillStyle = "rgba(60,35,10,0.25)"; ctx.beginPath(); ctx.ellipse(htx, VILA_PE_Y, 55, 13, 0, 0, Math.PI * 2); ctx.fill();
-  desenharPetNoMundo(stats.pet, htx, VILA_PE_Y, vilaDirecao);
+  desenharPetNoMundo(stats.pet, htx, VILA_PE_Y, vilaDirecao, andando);
   desenharHeroiCompleto(ctx, {
     x: htx, y: VILA_PE_Y - pulo, dir: vilaDirecao,
     escala: HEROI.escala, ancoraX: HEROI.ancoraX, ancoraY: HEROI.ancoraY,
@@ -4946,11 +5198,19 @@ function desenharCenaVila() {
 
   // Botão Mute
   caixa(BTN_MUTE.x, BTN_MUTE.y, BTN_MUTE.w, BTN_MUTE.h, 12, "rgba(27,18,12,0.82)", somEstaMudo() ? "#ff7b6b" : "#f2c14e", 2);
-  ctx.fillStyle = somEstaMudo() ? "#ff7b6b" : "#f2c14e"; ctx.textAlign = "center"; ctx.font = "bold 16px sans-serif";
-  ctx.fillText(somEstaMudo() ? "✕" : "♪", BTN_MUTE.x + 24, BTN_MUTE.y + 24);
+  const imgSomVila = obterImgCaminho(somEstaMudo() ? "assets/ui/icons/btn_som_off.png" : "assets/ui/icons/btn_som_on.png");
+  if (imgSomVila) {
+    ctx.drawImage(imgSomVila, BTN_MUTE.x + 8, BTN_MUTE.y + 8, 32, 32);
+  } else {
+    ctx.fillStyle = somEstaMudo() ? "#ff7b6b" : "#f2c14e"; ctx.textAlign = "center"; ctx.font = "bold 16px sans-serif";
+    ctx.fillText(somEstaMudo() ? "✕" : "♪", BTN_MUTE.x + 24, BTN_MUTE.y + 24);
+  }
 
   caixa(474, 16, 230, 48, 16, "rgba(27,18,12,0.82)", "#f2c14e", 3);
-  ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "left"; ctx.font = "bold 16px sans-serif"; ctx.fillText(`L#${progresso.loops} · ${progresso.ouro || 0}g`, 490, 40);
+  const imgOuroV = obterImgCaminho("assets/ui/icons/ouro.png");
+  if (imgOuroV) ctx.drawImage(imgOuroV, 482, 29, 22, 22);
+  ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "left"; ctx.font = "bold 15px sans-serif";
+  ctx.fillText(`L#${progresso.loops} · ${progresso.ouro || 0}g`, imgOuroV ? 508 : 490, 40);
   ctx.fillStyle = "#f2c14e"; ctx.textAlign = "right"; ctx.fillText(`${progresso.pontosLoop} pts`, 688, 40);
 
   caixa(BTN_VILA_DIF.x, BTN_VILA_DIF.y, BTN_VILA_DIF.w, BTN_VILA_DIF.h, 12, "rgba(27,18,12,0.86)", difAtual.cor, 3);
@@ -4982,6 +5242,10 @@ function desenharCenaVila() {
   ctx.font = nomeVila.length > 13 ? "bold 22px sans-serif" : "bold 27px sans-serif";
   ctx.fillText(nomeVila, 160, 824);
   desenharEmblemaRank(ctx, stats.rank, 382, 824, 21);
+  if (progresso.quebraDimensional) {
+    const imgQDV = obterImgCaminho("assets/ui/ranks/emblema_quebra_dimensional.png");
+    if (imgQDV) ctx.drawImage(imgQDV, 408, 809, 28, 28);
+  }
   ctx.fillStyle = progresso.quebraDimensional ? "#a31524" : "#2d6a22";
   ctx.font = "bold 14px sans-serif"; ctx.textAlign = "right";
   ctx.fillText(progresso.quebraDimensional ? "QUEBRA DIMENSIONAL · 3× BUFFS" : "Sem inimigos · Vida cheia", 688, 826);
@@ -4997,8 +5261,10 @@ function desenharCenaVila() {
     ctx.beginPath(); ctx.arc(mx, 932, perto ? 7 : 5, 0, Math.PI * 2);
     ctx.fillStyle = perto ? "#f2c14e" : "#8a5a2b"; ctx.fill(); ctx.strokeStyle = "#41220f"; ctx.lineWidth = 2; ctx.stroke();
     caixa(tp.bx, tp.by, tp.bw, tp.bh, 10, perto ? "#4a2e1a" : "#d9be8c", perto ? "#f2c14e" : "#6e4726", perto ? 3 : 2);
-    ctx.fillStyle = perto ? "#f2c14e" : "#41220f"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
-    ctx.fillText(`TP: ${tp.nome}`, tp.bx + tp.bw / 2, tp.by + tp.bh / 2 + 1);
+    const imgTp = obterImgCaminho(MAPA_TP_ICONE[tp.id]);
+    if (imgTp) ctx.drawImage(imgTp, tp.bx + 6, tp.by + 9, 28, 28);
+    ctx.fillStyle = perto ? "#f2c14e" : "#41220f"; ctx.textAlign = "center"; ctx.font = "bold 11px sans-serif";
+    ctx.fillText(tp.nome, imgTp ? tp.bx + 66 : tp.bx + tp.bw / 2, tp.by + tp.bh / 2 + 1);
   }
   const hmx = 64 + (vilaX / VILA_LARGURA_TOTAL) * 592;
   ctx.beginPath(); ctx.arc(hmx, 922, 6, 0, Math.PI * 2); ctx.fillStyle = "#c93a32"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
@@ -5013,8 +5279,12 @@ function desenharCenaVila() {
   ctx.fillStyle = podeUp ? "#a6f08c" : "#e6cfa3"; ctx.font = "bold 13px sans-serif"; ctx.fillText(podeUp ? "1 pt!" : `${progresso.pontosLoop} pts`, BTN_VILA_ARVORE.x + 60, BTN_VILA_ARVORE.y + 49);
 
   caixa(BTN_VILA_FLORESTA.x, BTN_VILA_FLORESTA.y, BTN_VILA_FLORESTA.w, BTN_VILA_FLORESTA.h, 16, "#c93a32", biomaAtual.cor, 4);
-  ctx.fillStyle = "#fff"; ctx.font = "bold 15px sans-serif"; ctx.fillText(biomaAtual.id === "arena_boss" ? "BOSS!" : biomaAtual.nome.split(" ")[0], BTN_VILA_FLORESTA.x + 59, BTN_VILA_FLORESTA.y + 24);
-  ctx.font = "bold 12px sans-serif"; ctx.fillText(stats.eff.liberaPortalExpedicao ? "Portal →" : "Caçar →", BTN_VILA_FLORESTA.x + 59, BTN_VILA_FLORESTA.y + 49);
+  const imgPort = stats.eff.liberaPortalExpedicao ? obterImgCaminho("assets/ui/icons/portal_expedicao.png") : null;
+  if (imgPort) ctx.drawImage(imgPort, BTN_VILA_FLORESTA.x + 8, BTN_VILA_FLORESTA.y + 16, 36, 36);
+  ctx.fillStyle = "#fff"; ctx.font = "bold 14px sans-serif";
+  ctx.fillText(biomaAtual.id === "arena_boss" ? "BOSS!" : biomaAtual.nome.split(" ")[0], BTN_VILA_FLORESTA.x + (imgPort ? 76 : 59), BTN_VILA_FLORESTA.y + 24);
+  ctx.font = "bold 12px sans-serif";
+  ctx.fillText(stats.eff.liberaPortalExpedicao ? "Portal →" : "Caçar →", BTN_VILA_FLORESTA.x + (imgPort ? 76 : 59), BTN_VILA_FLORESTA.y + 49);
 
   if (inter && !modalVila) {
     caixa(BTN_VILA_ACAO.x, BTN_VILA_ACAO.y, BTN_VILA_ACAO.w, BTN_VILA_ACAO.h, 16, inter.cor, "#f2c14e", 4);
@@ -5041,8 +5311,17 @@ function desenharCenaBancada() {
   ctx.fillText("← Vila", BTN_CRAFT_VOLTAR.x + 75, BTN_CRAFT_VOLTAR.y + 27);
   const imgBancada = obterImgBancada(bancadaAtual);
   if (imgBancada) ctx.drawImage(imgBancada, 198, 22, 64, 64);
-  ctx.fillStyle = "#f2c14e"; ctx.font = "bold 27px sans-serif"; ctx.fillText(titulos[bancadaAtual] || "Bancada", 448, 42);
-  ctx.fillStyle = "#e6cfa3"; ctx.font = "bold 16px sans-serif"; ctx.fillText(qteNomes[bancadaAtual] || "", 448, 76);
+  const npcIdB = MAPA_NPC_BANCADA[bancadaAtual];
+  const imgNpcB = npcIdB ? obterImgCaminho(`assets/characters/npcs/${npcIdB}/portrait.png`) : null;
+  if (imgNpcB) {
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(634, 18, 68, 68, 12); ctx.clip();
+    ctx.drawImage(imgNpcB, 634, 18, 68, 68);
+    ctx.restore();
+    ctx.strokeStyle = "#f2c14e"; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(634, 18, 68, 68, 12); ctx.stroke();
+  }
+  ctx.fillStyle = "#f2c14e"; ctx.font = "bold 26px sans-serif"; ctx.fillText(titulos[bancadaAtual] || "Bancada", 442, 42);
+  ctx.fillStyle = "#e6cfa3"; ctx.font = "bold 15px sans-serif"; ctx.fillText(qteNomes[bancadaAtual] || "", 442, 76);
 
   const lista = receitasVisiveisBancada(bancadaAtual);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 112, LARGURA, 820); ctx.clip();
@@ -5245,8 +5524,19 @@ function desenharCenaLoopResumo() {
   ctx.fillStyle = `rgba(20, 12, 8, ${(0.45 + p * 0.35).toFixed(3)})`; ctx.fillRect(0, 0, LARGURA, ALTURA);
   if (animLoopTempo < 0.75) {
     const rp = animLoopTempo / 0.75;
-    ctx.save(); ctx.strokeStyle = `rgba(242,193,78,${(1 - rp).toFixed(3)})`; ctx.lineWidth = 14 * (1 - rp * 0.5);
-    ctx.beginPath(); ctx.arc(LARGURA / 2, MUNDO_H / 2, 380 * (1 - rp * 0.72), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    const imgVort = obterImgCaminho("assets/skills/special/vortice_temporal.png");
+    if (imgVort) {
+      ctx.save();
+      ctx.translate(LARGURA / 2, MUNDO_H / 2);
+      ctx.rotate(rp * Math.PI * 2);
+      ctx.globalAlpha = 1 - rp * 0.65;
+      const tamV = 620 * (1 - rp * 0.45);
+      ctx.drawImage(imgVort, -tamV / 2, -tamV / 2, tamV, tamV);
+      ctx.restore();
+    } else {
+      ctx.save(); ctx.strokeStyle = `rgba(242,193,78,${(1 - rp).toFixed(3)})`; ctx.lineWidth = 14 * (1 - rp * 0.5);
+      ctx.beginPath(); ctx.arc(LARGURA / 2, MUNDO_H / 2, 380 * (1 - rp * 0.72), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
   }
   if (animLoopTempo < 0.25 || !resumoLoop) return;
   caixa(58, 128, 604, 594, 28, "#f0d8a8", "#f2c14e", 6);
@@ -5360,6 +5650,17 @@ function desenharCenaArvore() {
     const imgNo = lib ? imagens.noduleUnlocked : imagens.noduleLocked;
     const tam = (r * 2) / (lib ? 0.786 : 0.70);
     ctx.drawImage(imgNo, no.x - tam / 2, no.y - tam / 2, tam, tam);
+
+    if (no.tier === "nucleo" || no.tier === "maravilha" || no.tier === "maior" || no.especial === "decimo_upgrade" || no.id === "roubar_status" || sel) {
+      const imgIcNo = obterIconeNoArvore(no);
+      if (imgIcNo) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(no.x, no.y, r * 0.78, 0, Math.PI * 2); ctx.clip();
+        if (!lib && !disp) ctx.filter = "grayscale(0.75) brightness(0.62)";
+        ctx.drawImage(imgIcNo, no.x - r * 0.78, no.y - r * 0.78, r * 1.56, r * 1.56);
+        ctx.restore();
+      }
+    }
 
     if (no.id !== "loop_temporal") {
       ctx.beginPath(); ctx.arc(no.x, no.y - r + 2, 5.5, 0, Math.PI * 2);

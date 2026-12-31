@@ -24,7 +24,7 @@ export const BIOMAS = [
     chaoCor: "#2c2f3b",
     multStats: 1.55,
     multXp: 1.75,
-    multOuro: 1.85,
+    multOuro: 2.6,
     inimigos: ["cave_bat", "cave_bat", "stone_golem", "forest_beetle", "goblin_shaman"],
     desc: "Gruta escura rica em minérios, Morcegos e Golens de Pedra."
   },
@@ -37,7 +37,7 @@ export const BIOMAS = [
     chaoCor: "#2b2033",
     multStats: 2.35,
     multXp: 2.8,
-    multOuro: 3.0,
+    multOuro: 6.5,
     inimigos: ["shadow_knight", "shadow_knight", "stone_golem", "cave_bat", "goblin_shaman"],
     desc: "Antigo santuário dominado pelos Cavaleiros das Sombras."
   },
@@ -50,7 +50,7 @@ export const BIOMAS = [
     chaoCor: "#3d2415",
     multStats: 1.0,
     multXp: 4.5,
-    multOuro: 5.5,
+    multOuro: 16.0,
     boss: "ouroboros_warden",
     inimigos: ["shadow_knight", "cave_bat"],
     desc: "Arena do chefe supremo Guardião Ouroboros!"
@@ -155,34 +155,34 @@ export const ITENS_LOJA = [
 ];
 
 export const CONQUISTAS = [
-  { id: "abate_1",     nome: "Primeiro Sangue",    desc: "Derrote 1 inimigo.",                 ouro: 18,   pts: 0, xp: 40,   check: p => (p.abatesTotais || 0) >= 1 },
-  { id: "abate_10",    nome: "Caçadora",           desc: "Derrote 10 inimigos.",               ouro: 40,   pts: 1, xp: 100,  check: p => (p.abatesTotais || 0) >= 10 },
-  { id: "abate_35",    nome: "Exterminadora",      desc: "Derrote 35 inimigos.",               ouro: 110,  pts: 2, xp: 260,  check: p => (p.abatesTotais || 0) >= 35 },
-  { id: "abate_100",   nome: "Lenda da Floresta",  desc: "Derrote 100 inimigos.",              ouro: 260,  pts: 4, xp: 700,  check: p => (p.abatesTotais || 0) >= 100 },
-  { id: "abate_250",   nome: "Terror do Ciclo",    desc: "Derrote 250 inimigos.",              ouro: 680,  pts: 8, xp: 1500, check: p => (p.abatesTotais || 0) >= 250 },
-  { id: "nivel_5",     nome: "Aprendiz",           desc: "Alcance o Nível 5.",                 ouro: 45,   pts: 1, xp: 0,    check: p => (p.nivel || 1) >= 5 },
-  { id: "nivel_10",    nome: "Aventureira",        desc: "Alcance o Nível 10.",                ouro: 120,  pts: 2, xp: 0,    check: p => (p.nivel || 1) >= 10 },
-  { id: "nivel_20",    nome: "Mestra",             desc: "Alcance o Nível 20.",                ouro: 350,  pts: 5, xp: 0,    check: p => (p.nivel || 1) >= 20 },
-  { id: "elite_1",     nome: "Caça ao Elite",      desc: "Derrote 1 inimigo Elite.",           ouro: 65,   pts: 1, xp: 120,  check: p => (p.elitesDerrotados || 0) >= 1 },
-  { id: "elite_10",    nome: "Predadora de Elites",desc: "Derrote 10 inimigos Elites.",        ouro: 220,  pts: 3, xp: 450,  check: p => (p.elitesDerrotados || 0) >= 10 },
-  { id: "boss_1",      nome: "Queda do Guardião",  desc: "Derrote o Guardião Ouroboros!",      ouro: 580,  pts: 6, xp: 1200, check: p => (p.bossesDerrotados || 0) >= 1 },
-  { id: "combo_15",    nome: "Ritmo Implacável",   desc: "Atinja Combo 15 (Rank A+).",         ouro: 55,   pts: 1, xp: 100,  check: p => (p.maiorCombo || 0) >= 15 },
-  { id: "combo_35",    nome: "Dança da Guerra",    desc: "Atinja Combo 35 (Rank S+).",         ouro: 150,  pts: 2, xp: 300,  check: p => (p.maiorCombo || 0) >= 35 },
-  { id: "bau_3",       nome: "Caça-Tesouros",      desc: "Abra 3 baús na estrada.",            ouro: 55,   pts: 1, xp: 90,   check: p => (p.bausAbertos || 0) >= 3 },
-  { id: "craft_1",     nome: "Primeira Obra",      desc: "Crie 1 item em qualquer bancada.",   ouro: 30,   pts: 1, xp: 60,   check: p => ((p.craftsTotais?.horrivel || 0) + (p.craftsTotais?.meia_boca || 0) + (p.craftsTotais?.perfeito || 0)) >= 1 },
-  { id: "craft_perf1", nome: "Mãos de Ouro",       desc: "Crie 1 item Perfeito no QTE.",       ouro: 70,   pts: 1, xp: 150,  check: p => (p.craftsTotais?.perfeito || 0) >= 1 },
-  { id: "craft_perf5", nome: "Grão-Mestra",        desc: "Crie 5 itens Perfeitos no QTE.",     ouro: 200,  pts: 3, xp: 400,  check: p => (p.craftsTotais?.perfeito || 0) >= 5 },
-  { id: "refino_3",    nome: "Têmpera Viva",       desc: "Refine um equipamento até +3.",      ouro: 75,   pts: 1, xp: 120,  check: p => (p.maiorRefino || 0) >= 3 },
-  { id: "refino_7",    nome: "Aço Lendário",       desc: "Refine um equipamento até +7.",      ouro: 240,  pts: 3, xp: 420,  check: p => (p.maiorRefino || 0) >= 7 },
-  { id: "encanto_1",   nome: "Toque Arcano",       desc: "Encante 1 equipamento.",             ouro: 65,   pts: 1, xp: 120,  check: p => (p.encantamentosFeitos || 0) >= 1 },
-  { id: "pet_1",       nome: "Amiga Fiel",         desc: "Adote seu primeiro Mascote.",        ouro: 45,   pts: 1, xp: 100,  check: p => (p.petsDesbloqueados?.length || 0) >= 1 },
-  { id: "pet_3",       nome: "Tropa Fofa",         desc: "Desbloqueie 3 Mascotes.",            ouro: 180,  pts: 2, xp: 350,  check: p => (p.petsDesbloqueados?.length || 0) >= 3 },
-  { id: "ouro_1000",   nome: "Bolsa Cheia",        desc: "Acumule 1.000 de ouro total.",       ouro: 80,   pts: 1, xp: 120,  check: p => (p.ouroGanhoTotal || 0) >= 1000 },
-  { id: "loop_1",      nome: "Primeira Volta",     desc: "Complete 1 Loop Temporal.",          ouro: 40,   pts: 1, xp: 80,   check: p => (p.loops || 0) >= 1 },
-  { id: "loop_5",      nome: "Senhora do Tempo",   desc: "Complete 5 Loops Temporais.",        ouro: 140,  pts: 2, xp: 240,  check: p => (p.loops || 0) >= 5 },
-  { id: "arvore_10",   nome: "Dez Caminhos",       desc: "Libere 10 nós na Árvore.",           ouro: 120,  pts: 2, xp: 250,  check: p => (p.nosDesbloqueados?.length || 0) >= 11 },
-  { id: "hab_roubada", nome: "Milagre Cósmico",    desc: "Roube uma habilidade de monstro!",   ouro: 900,  pts: 15,xp: 2500, check: p => (p.habilidadesMonstros?.length || 0) >= 1 },
-  { id: "asc_1",       nome: "Renascida",          desc: "Faça 1 Ascensão Ouroboros.",         ouro: 420,  pts: 5, xp: 0,    check: p => (p.ascensoes || 0) >= 1 }
+  { id: "abate_1",     nome: "Primeiro Sangue",    desc: "Derrote 1 inimigo.",                 ouro: 3,    pts: 0, xp: 40,   check: p => (p.abatesTotais || 0) >= 1 },
+  { id: "abate_10",    nome: "Caçadora",           desc: "Derrote 10 inimigos.",               ouro: 8,    pts: 1, xp: 100,  check: p => (p.abatesTotais || 0) >= 10 },
+  { id: "abate_35",    nome: "Exterminadora",      desc: "Derrote 35 inimigos.",               ouro: 30,   pts: 2, xp: 260,  check: p => (p.abatesTotais || 0) >= 35 },
+  { id: "abate_100",   nome: "Lenda da Floresta",  desc: "Derrote 100 inimigos.",              ouro: 320,  pts: 4, xp: 700,  check: p => (p.abatesTotais || 0) >= 100 },
+  { id: "abate_250",   nome: "Terror do Ciclo",    desc: "Derrote 250 inimigos.",              ouro: 1400, pts: 8, xp: 1500, check: p => (p.abatesTotais || 0) >= 250 },
+  { id: "nivel_5",     nome: "Aprendiz",           desc: "Alcance o Nível 5.",                 ouro: 10,   pts: 1, xp: 0,    check: p => (p.nivel || 1) >= 5 },
+  { id: "nivel_10",    nome: "Aventureira",        desc: "Alcance o Nível 10.",                ouro: 55,   pts: 2, xp: 0,    check: p => (p.nivel || 1) >= 10 },
+  { id: "nivel_20",    nome: "Mestra",             desc: "Alcance o Nível 20.",                ouro: 550,  pts: 5, xp: 0,    check: p => (p.nivel || 1) >= 20 },
+  { id: "elite_1",     nome: "Caça ao Elite",      desc: "Derrote 1 inimigo Elite.",           ouro: 14,   pts: 1, xp: 120,  check: p => (p.elitesDerrotados || 0) >= 1 },
+  { id: "elite_10",    nome: "Predadora de Elites",desc: "Derrote 10 inimigos Elites.",        ouro: 360,  pts: 3, xp: 450,  check: p => (p.elitesDerrotados || 0) >= 10 },
+  { id: "boss_1",      nome: "Queda do Guardião",  desc: "Derrote o Guardião Ouroboros!",      ouro: 950,  pts: 6, xp: 1200, check: p => (p.bossesDerrotados || 0) >= 1 },
+  { id: "combo_15",    nome: "Ritmo Implacável",   desc: "Atinja Combo 15 (Rank A+).",         ouro: 10,   pts: 1, xp: 100,  check: p => (p.maiorCombo || 0) >= 15 },
+  { id: "combo_35",    nome: "Dança da Guerra",    desc: "Atinja Combo 35 (Rank S+).",         ouro: 75,   pts: 2, xp: 300,  check: p => (p.maiorCombo || 0) >= 35 },
+  { id: "bau_3",       nome: "Caça-Tesouros",      desc: "Abra 3 baús na estrada.",            ouro: 10,   pts: 1, xp: 90,   check: p => (p.bausAbertos || 0) >= 3 },
+  { id: "craft_1",     nome: "Primeira Obra",      desc: "Crie 1 item em qualquer bancada.",   ouro: 5,    pts: 1, xp: 60,   check: p => ((p.craftsTotais?.horrivel || 0) + (p.craftsTotais?.meia_boca || 0) + (p.craftsTotais?.perfeito || 0)) >= 1 },
+  { id: "craft_perf1", nome: "Mãos de Ouro",       desc: "Crie 1 item Perfeito no QTE.",       ouro: 15,   pts: 1, xp: 150,  check: p => (p.craftsTotais?.perfeito || 0) >= 1 },
+  { id: "craft_perf5", nome: "Grão-Mestra",        desc: "Crie 5 itens Perfeitos no QTE.",     ouro: 140,  pts: 3, xp: 400,  check: p => (p.craftsTotais?.perfeito || 0) >= 5 },
+  { id: "refino_3",    nome: "Têmpera Viva",       desc: "Refine um equipamento até +3.",      ouro: 15,   pts: 1, xp: 120,  check: p => (p.maiorRefino || 0) >= 3 },
+  { id: "refino_7",    nome: "Aço Lendário",       desc: "Refine um equipamento até +7.",      ouro: 340,  pts: 3, xp: 420,  check: p => (p.maiorRefino || 0) >= 7 },
+  { id: "encanto_1",   nome: "Toque Arcano",       desc: "Encante 1 equipamento.",             ouro: 14,   pts: 1, xp: 120,  check: p => (p.encantamentosFeitos || 0) >= 1 },
+  { id: "pet_1",       nome: "Amiga Fiel",         desc: "Adote seu primeiro Mascote.",        ouro: 12,   pts: 1, xp: 100,  check: p => (p.petsDesbloqueados?.length || 0) >= 1 },
+  { id: "pet_3",       nome: "Tropa Fofa",         desc: "Desbloqueie 3 Mascotes.",            ouro: 260,  pts: 2, xp: 350,  check: p => (p.petsDesbloqueados?.length || 0) >= 3 },
+  { id: "ouro_1000",   nome: "Bolsa Cheia",        desc: "Acumule 1.000 de ouro total.",       ouro: 120,  pts: 1, xp: 120,  check: p => (p.ouroGanhoTotal || 0) >= 1000 },
+  { id: "loop_1",      nome: "Primeira Volta",     desc: "Complete 1 Loop Temporal.",          ouro: 6,    pts: 1, xp: 80,   check: p => (p.loops || 0) >= 1 },
+  { id: "loop_5",      nome: "Senhora do Tempo",   desc: "Complete 5 Loops Temporais.",        ouro: 45,   pts: 2, xp: 240,  check: p => (p.loops || 0) >= 5 },
+  { id: "arvore_10",   nome: "Dez Caminhos",       desc: "Libere 10 nós na Árvore.",           ouro: 24,   pts: 2, xp: 250,  check: p => (p.nosDesbloqueados?.length || 0) >= 11 },
+  { id: "hab_roubada", nome: "Milagre Cósmico",    desc: "Roube uma habilidade de monstro!",   ouro: 2400, pts: 15,xp: 2500, check: p => (p.habilidadesMonstros?.length || 0) >= 1 },
+  { id: "asc_1",       nome: "Renascida",          desc: "Faça 1 Ascensão Ouroboros.",         ouro: 1100, pts: 5, xp: 0,    check: p => (p.ascensoes || 0) >= 1 }
 ];
 
 // ===== PORTAIS DA ESTRADA SELECIONÁVEIS NO PORTAL DE EXPEDIÇÃO =====
@@ -197,18 +197,18 @@ export const PORTAIS_ESTRADA = [
 
 // ===== MISSÕES DE GUILDA POR FASE (ALVO ESPECÍFICO) =====
 export const MISSOES_GUILDA_FASES = [
-  { fase: 1,  alvoId: "slime_green",      alvoNome: "Slime Verde",          bioma: "floresta",   meta: 10, ouro: 35,  xp: 65,   pts: 2 },
-  { fase: 2,  alvoId: "horned_rabbit",    alvoNome: "Coelho Chifrudo",      bioma: "floresta",   meta: 10, ouro: 48,  xp: 90,   pts: 2 },
-  { fase: 3,  alvoId: "mushroom_walker",  alvoNome: "Cogumelo Andarilho",   bioma: "floresta",   meta: 10, ouro: 65,  xp: 125,  pts: 2 },
-  { fase: 4,  alvoId: "forest_beetle",    alvoNome: "Besouro da Floresta",  bioma: "floresta",   meta: 8,  ouro: 85,  xp: 165,  pts: 3 },
-  { fase: 5,  alvoId: "goblin_scout",     alvoNome: "Goblin Batedor",       bioma: "floresta",   meta: 10, ouro: 110, xp: 210,  pts: 3 },
-  { fase: 6,  alvoId: "forest_wolf",      alvoNome: "Lobo da Floresta",     bioma: "floresta",   meta: 8,  ouro: 140, xp: 280,  pts: 4 },
-  { fase: 7,  alvoId: "treant_sapling",   alvoNome: "Broto de Treant",      bioma: "floresta",   meta: 6,  ouro: 175, xp: 360,  pts: 4 },
-  { fase: 8,  alvoId: "goblin_shaman",    alvoNome: "Xamã Goblin",          bioma: "floresta",   meta: 7,  ouro: 210, xp: 450,  pts: 5 },
-  { fase: 9,  alvoId: "cave_bat",         alvoNome: "Morcego da Caverna",   bioma: "caverna",    meta: 10, ouro: 260, xp: 580,  pts: 6 },
-  { fase: 10, alvoId: "stone_golem",      alvoNome: "Golem de Pedra",       bioma: "caverna",    meta: 7,  ouro: 340, xp: 760,  pts: 7 },
-  { fase: 11, alvoId: "shadow_knight",    alvoNome: "Cavaleiro das Sombras",bioma: "ruinas",     meta: 8,  ouro: 450, xp: 1050, pts: 9 },
-  { fase: 12, alvoId: "ouroboros_warden", alvoNome: "Guardião Ouroboros",   bioma: "arena_boss", meta: 1,  ouro: 700, xp: 1800, pts: 15 }
+  { fase: 1,  alvoId: "slime_green",      alvoNome: "Slime Verde",          bioma: "floresta",   meta: 10, ouro: 8,    xp: 65,   pts: 2 },
+  { fase: 2,  alvoId: "horned_rabbit",    alvoNome: "Coelho Chifrudo",      bioma: "floresta",   meta: 10, ouro: 12,   xp: 90,   pts: 2 },
+  { fase: 3,  alvoId: "mushroom_walker",  alvoNome: "Cogumelo Andarilho",   bioma: "floresta",   meta: 10, ouro: 18,   xp: 125,  pts: 2 },
+  { fase: 4,  alvoId: "forest_beetle",    alvoNome: "Besouro da Floresta",  bioma: "floresta",   meta: 8,  ouro: 26,   xp: 165,  pts: 3 },
+  { fase: 5,  alvoId: "goblin_scout",     alvoNome: "Goblin Batedor",       bioma: "floresta",   meta: 10, ouro: 38,   xp: 210,  pts: 3 },
+  { fase: 6,  alvoId: "forest_wolf",      alvoNome: "Lobo da Floresta",     bioma: "floresta",   meta: 8,  ouro: 58,   xp: 280,  pts: 4 },
+  { fase: 7,  alvoId: "treant_sapling",   alvoNome: "Broto de Treant",      bioma: "floresta",   meta: 6,  ouro: 90,   xp: 360,  pts: 4 },
+  { fase: 8,  alvoId: "goblin_shaman",    alvoNome: "Xamã Goblin",          bioma: "floresta",   meta: 7,  ouro: 135,  xp: 450,  pts: 5 },
+  { fase: 9,  alvoId: "cave_bat",         alvoNome: "Morcego da Caverna",   bioma: "caverna",    meta: 10, ouro: 240,  xp: 580,  pts: 6 },
+  { fase: 10, alvoId: "stone_golem",      alvoNome: "Golem de Pedra",       bioma: "caverna",    meta: 7,  ouro: 420,  xp: 760,  pts: 7 },
+  { fase: 11, alvoId: "shadow_knight",    alvoNome: "Cavaleiro das Sombras",bioma: "ruinas",     meta: 8,  ouro: 820,  xp: 1050, pts: 9 },
+  { fase: 12, alvoId: "ouroboros_warden", alvoNome: "Guardião Ouroboros",   bioma: "arena_boss", meta: 1,  ouro: 1800, xp: 1800, pts: 15 }
 ];
 
 export function gerarMissaoGuildaFase(fase = 1) {
@@ -227,7 +227,7 @@ export function gerarMissaoGuildaFase(fase = 1) {
     alvoNome: tpl.alvoNome,
     bioma: tpl.bioma,
     meta: metaExtra,
-    ouro: Math.round(tpl.ouro * (1 + volta * 0.45)),
+    ouro: Math.round(tpl.ouro * (1 + volta * 0.95)),
     xp: Math.round(tpl.xp * (1 + volta * 0.65)),
     pts: tpl.pts + volta * 2,
     progresso: 0
@@ -236,14 +236,15 @@ export function gerarMissaoGuildaFase(fase = 1) {
 
 export function gerarContratos(seedBase = Date.now(), nivel = 1) {
   const esc = Math.max(1, Math.floor(nivel * 0.6));
+  const escOuro = Math.round(Math.pow(esc, 1.45) * 4.5);
   const pool = [
-    { tipo: "abates",  nome: "Limpeza da Estrada",   desc: "Derrote inimigos em expedições.",     meta: 5 + esc * 2,  ouro: 28 + esc * 12, xp: 90 + esc * 40,  pts: 1 },
-    { tipo: "elites",  nome: "Caça aos Elites",      desc: "Derrote inimigos Elite com aura.",    meta: Math.min(5, 1 + Math.floor(esc / 3)), ouro: 48 + esc * 16, xp: 150 + esc * 55, pts: 1 },
-    { tipo: "crafts",  nome: "Oficina Ativa",        desc: "Crie itens nas bancadas da Vila.",    meta: 2,            ouro: 32 + esc * 10, xp: 100 + esc * 30, pts: 1 },
-    { tipo: "baus",    nome: "Exploradora",          desc: "Abra baús de tesouro na estrada.",    meta: 2,            ouro: 38 + esc * 11, xp: 110 + esc * 35, pts: 1 },
-    { tipo: "skills",  nome: "Domínio Arcano",       desc: "Use habilidades ativas em combate.",  meta: 6,            ouro: 24 + esc * 8,  xp: 85 + esc * 28,  pts: 0 },
-    { tipo: "combo",   nome: "Ritmo Mortal",         desc: "Acerte ataques mantendo combo.",      meta: 12,           ouro: 30 + esc * 10, xp: 95 + esc * 32,  pts: 1 },
-    { tipo: "dist",    nome: "Patrulha Profunda",    desc: "Caminhe metros para longe da Vila.",  meta: 120 + esc * 25, ouro: 26 + esc * 9,  xp: 90 + esc * 30, pts: 0 }
+    { tipo: "abates",  nome: "Limpeza da Estrada",   desc: "Derrote inimigos em expedições.",     meta: 5 + esc * 2,  ouro: 6 + escOuro,                  xp: 90 + esc * 40,  pts: 1 },
+    { tipo: "elites",  nome: "Caça aos Elites",      desc: "Derrote inimigos Elite com aura.",    meta: Math.min(5, 1 + Math.floor(esc / 3)), ouro: 12 + Math.round(escOuro * 1.6), xp: 150 + esc * 55, pts: 1 },
+    { tipo: "crafts",  nome: "Oficina Ativa",        desc: "Crie itens nas bancadas da Vila.",    meta: 2,            ouro: 7 + Math.round(escOuro * 0.9), xp: 100 + esc * 30, pts: 1 },
+    { tipo: "baus",    nome: "Exploradora",          desc: "Abra baús de tesouro na estrada.",    meta: 2,            ouro: 8 + Math.round(escOuro * 1.1), xp: 110 + esc * 35, pts: 1 },
+    { tipo: "skills",  nome: "Domínio Arcano",       desc: "Use habilidades ativas em combate.",  meta: 6,            ouro: 5 + Math.round(escOuro * 0.7), xp: 85 + esc * 28,  pts: 0 },
+    { tipo: "combo",   nome: "Ritmo Mortal",         desc: "Acerte ataques mantendo combo.",      meta: 12,           ouro: 7 + Math.round(escOuro * 0.95),xp: 95 + esc * 32,  pts: 1 },
+    { tipo: "dist",    nome: "Patrulha Profunda",    desc: "Caminhe metros para longe da Vila.",  meta: 120 + esc * 25, ouro: 6 + Math.round(escOuro * 0.8), xp: 90 + esc * 30,  pts: 0 }
   ];
   const escolhidos = [];
   const usados = new Set();
