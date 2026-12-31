@@ -706,7 +706,7 @@ import {
   TITULOS, TITULO_POR_ID, ITENS_LOJA, CONQUISTAS, PORTAIS_ESTRADA, MISSOES_GUILDA_FASES,
   gerarContratos, gerarMissaoGuildaFase, obterRankCombo, maestriaInimigo
 } from "./js/data/worldData.js";
-import { tocarSom, alternarMudo, somEstaMudo, obterVolume, definirVolume, ajustarVolume } from "./js/systems/audio.js";
+import { tocarSom, alternarMudo, somEstaMudo, obterVolume, definirVolume, ajustarVolume, definirTrilha } from "./js/systems/audio.js";
 import { ABAS_BAU, maxScrollAbaExtra, desenharAbaExtra, descreverEncanto } from "./js/systems/worldUI.js";
 import { obterRankPorIndex, checarRequisitosRankUp, obterBuffsRank } from "./js/data/rankSystem.js";
 import { desenharHeroiCompleto, desenharEmblemaRank } from "./js/systems/playerSprites.js";
@@ -937,7 +937,8 @@ const BTN_VILA_DIF      = { x: 474, y: 72,  w: 230, h: 38 };
 const BTN_VILA_BIOMA    = { x: 474, y: 116, w: 230, h: 38 };
 const BTN_MUTE          = { x: 418, y: 16,  w: 48,  h: 48 };
 const BTN_CONFIG        = { x: 418, y: 70,  w: 48,  h: 40 };
-const BTN_DASH_HUD      = { cx: 618, cy: 1004, r: 36 };
+const BTN_PARRY_HUD     = { cx: 548, cy: 990, r: 32 };
+const BTN_DASH_HUD      = { cx: 632, cy: 990, r: 34 };
 const BTN_VILA_BAU      = { x: 318, y: 1018, w: 120, h: 68 };
 const BTN_VILA_ARVORE   = { x: 446, y: 1018, w: 120, h: 68 };
 const BTN_VILA_FLORESTA = { x: 574, y: 1018, w: 118, h: 68 };
@@ -1276,6 +1277,30 @@ let toasts = [];
 let distPercorridaQuest = 0;
 let ultimoHeroiXQuest = 0;
 let bossSpawnadoNaExp = false;
+let minibossSpawnadoNaExp = false;
+
+// Câmera & VFX dinâmicos
+let camZoom = 1;
+let camZoomAlvo = 1;
+let flashTelaCor = "";
+let flashTelaTempo = 0;
+let flashTelaMax = 0.2;
+let speedlinesTempo = 0;
+let motesAmbiente = [];
+
+// Parry, Contra-ataque & Ataque Carregado
+let parryJanela = 0;
+let parryCD = 0;
+let contraAtaqueTempo = 0;
+let chargeTempo = 0;
+let chargeEstagio = 0;
+let chargeSegurando = false;
+let chargeTeclaAtiva = null;
+
+// Salas Especiais na missão
+let proxSalaDist = 850;
+let salaAtiva = null; // { tipo: "frenesi"|"tesouro"|"eco", nome, cor, tempo, maxTempo }
+const MINIBOSS_TITULOS = ["Alpha", "Campeão", "Colosso", "Ancião"];
 
 // Loop Temporal
 let resumoLoop = null;
@@ -1893,6 +1918,16 @@ function ativarImpacto(hitstop = 0.03, shake = 0.10, mag = 5.5) {
   hitstopTempo = Math.max(hitstopTempo, hitstop);
   shakeTempo = Math.max(shakeTempo, shake);
   shakeMag = Math.max(shakeMag, mag);
+}
+
+function ativarZoomPunch(z = 1.06) {
+  camZoom = Math.max(camZoom, z);
+}
+
+function ativarFlashTela(cor, dur = 0.20) {
+  flashTelaCor = cor;
+  flashTelaTempo = Math.max(flashTelaTempo, dur);
+  flashTelaMax = Math.max(0.05, dur);
 }
 
 function formatarDec(valor) {
@@ -2636,6 +2671,22 @@ function iniciarExpedicao() {
   combo = 0; comboTempo = 0;
   distPercorridaQuest = 0; ultimoHeroiXQuest = 0;
   bossSpawnadoNaExp = false;
+  minibossSpawnadoNaExp = false;
+  camZoom = 1; camZoomAlvo = 1;
+  flashTelaTempo = 0; speedlinesTempo = 0;
+  parryJanela = 0; parryCD = 0; contraAtaqueTempo = 0;
+  chargeTempo = 0; chargeEstagio = 0; chargeSegurando = false; chargeTeclaAtiva = null;
+  ataqueSegurado = false; ataqueSeguradoPointer = null;
+  proxSalaDist = 850;
+  salaAtiva = null;
+  motesAmbiente = Array.from({ length: 18 }, () => ({
+    x: Math.random() * LARGURA,
+    y: 90 + Math.random() * (MUNDO_H - 170),
+    r: 1.8 + Math.random() * 2.8,
+    vx: -14 - Math.random() * 24,
+    vy: -6 + Math.random() * 12,
+    fase: Math.random() * Math.PI * 2
+  }));
 
   const bioma = obterBiomaAtual();
   const mg = progresso.missaoGuilda;
@@ -2718,6 +2769,14 @@ function voltarParaVilaIntacta() {
   escudoLuzTempo = 0;
   buffCarapacaTempo = 0;
   corteDuploTimer = 0;
+  camZoom = 1; camZoomAlvo = 1;
+  flashTelaTempo = 0; speedlinesTempo = 0;
+  parryJanela = 0; parryCD = 0; contraAtaqueTempo = 0;
+  chargeTempo = 0; chargeEstagio = 0; chargeSegurando = false; chargeTeclaAtiva = null;
+  ataqueSegurado = false; ataqueSeguradoPointer = null;
+  salaAtiva = null;
+  minibossSpawnadoNaExp = false;
+  proxSalaDist = 850;
   joyPointer = null;
   joyDX = 0;
   teclas.clear();
@@ -2851,6 +2910,14 @@ function ativarLoopTemporal(tipoInimigo) {
   escudoLuzTempo = 0;
   buffCarapacaTempo = 0;
   corteDuploTimer = 0;
+  camZoom = 1; camZoomAlvo = 1;
+  flashTelaTempo = 0; speedlinesTempo = 0;
+  parryJanela = 0; parryCD = 0; contraAtaqueTempo = 0;
+  chargeTempo = 0; chargeEstagio = 0; chargeSegurando = false; chargeTeclaAtiva = null;
+  ataqueSegurado = false; ataqueSeguradoPointer = null;
+  salaAtiva = null;
+  minibossSpawnadoNaExp = false;
+  proxSalaDist = 850;
   joyPointer = null;
   joyDX = 0;
   teclas.clear();
@@ -2921,11 +2988,67 @@ function executarDash() {
   dashBuffer = 0;
   invulnTempo = Math.max(invulnTempo, 0.30);
   tocarSom("dash");
+  speedlinesTempo = Math.max(speedlinesTempo, 0.16);
   criarPoeira(heroiX - dashDir * 18, HEROI.peY, 5, dashDir, "rgba(180,224,255,0.68)", 8);
   efeitosVFX.push({
     tipo: "punch", x: heroiX, y: HEROI.peY - 82,
     dir: dashDir, cor: "#7ec8ff", vida: 0.24, vidaMax: 0.24, raio: 52
   });
+}
+
+function executarParry() {
+  if (cena !== "floresta") return;
+  if (parryCD > 0 || parryJanela > 0) return;
+  if (ataqueTempo > 0 && ataqueHitFeito) {
+    ataqueTempo = 0;
+    ataqueCooldown = Math.min(ataqueCooldown, 0.04);
+  }
+  chargeTempo = 0;
+  chargeEstagio = 0;
+  parryJanela = 0.30;
+  parryCD = 0.90;
+  tocarSom("parry_stance");
+  efeitosVFX.push({
+    tipo: "escudo_pulso", x: heroiX + direcao * 24, y: HEROI.peY - 88,
+    dir: direcao, cor: "#ffe866", vida: 0.26, vidaMax: 0.26, raio: 66
+  });
+}
+
+function ativarParryPerfeito(origemX, inimigoRef = null) {
+  parryJanela = 0;
+  parryCD = 0;
+  invulnTempo = Math.max(invulnTempo, 0.50);
+  stamina = Math.min(staminaMax, stamina + 24);
+  contraAtaqueTempo = 3.5;
+  combo += 2;
+  comboTempo = 3.6;
+  if (combo > (progresso.maiorCombo || 0)) progresso.maiorCombo = combo;
+  if (inimigoRef && inimigoRef.id && inimigoRef.hp !== undefined) {
+    inimigoRef.stunTempo = Math.max(inimigoRef.stunTempo || 0, 1.8);
+    inimigoRef.knockbackVX = (inimigoRef.x >= heroiX ? 1 : -1) * 260;
+    inimigoRef.estado = "recarga";
+    inimigoRef.timer = 0;
+    inimigoRef.flashDano = 0.28;
+  }
+  ativarImpacto(0.095, 0.22, 10);
+  ativarZoomPunch(1.08);
+  ativarFlashTela("#ffe866", 0.22);
+  speedlinesTempo = Math.max(speedlinesTempo, 0.28);
+  tocarSom("parry_ok");
+  efeitosVFX.push({
+    tipo: "escudo_pulso", x: heroiX + direcao * 20, y: HEROI.peY - 88,
+    dir: 1, cor: "#ffe866", vida: 0.42, vidaMax: 0.42, raio: 138
+  });
+  for (let i = 0; i < 12; i++) {
+    const ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.2;
+    const spd = 240 + Math.random() * 200;
+    efeitosVFX.push({
+      tipo: "faisca", x: heroiX + direcao * 22, y: HEROI.peY - 88,
+      vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+      cor: "#fff299", vida: 0.28, vidaMax: 0.28, raio: 5.5
+    });
+  }
+  criarTextoFlutuante("PARRY! CRIT×2.5", heroiX, HEROI.peY - 214, "#ffe866", 1.38);
 }
 
 function criarEventoMapa(x, tipo) {
@@ -3450,6 +3573,10 @@ canvas.addEventListener("pointerdown", e => {
     if (poc) usarConsumivel(poc);
     return;
   }
+  if (Math.hypot(p.x - BTN_PARRY_HUD.cx, p.y - BTN_PARRY_HUD.cy) <= BTN_PARRY_HUD.r + 6) {
+    executarParry();
+    return;
+  }
   if (Math.hypot(p.x - BTN_DASH_HUD.cx, p.y - BTN_DASH_HUD.cy) <= BTN_DASH_HUD.r + 6) {
     executarDash();
     return;
@@ -3462,6 +3589,7 @@ canvas.addEventListener("pointerdown", e => {
   }
   if (Math.hypot(p.x - BTN_ATAQUE_HUD.cx, p.y - BTN_ATAQUE_HUD.cy) <= BTN_ATAQUE_HUD.r + 10) {
     ataqueSegurado = true;
+    chargeSegurando = true;
     ataqueSeguradoPointer = e.pointerId;
     executarAtaqueBasico();
     return;
@@ -3476,6 +3604,7 @@ canvas.addEventListener("pointerdown", e => {
     if (p.x < HEROI.telaX - 60) direcao = -1;
     else if (p.x > HEROI.telaX + 60) direcao = 1;
     ataqueSegurado = true;
+    chargeSegurando = true;
     ataqueSeguradoPointer = e.pointerId;
     executarAtaqueBasico();
   }
@@ -3739,6 +3868,12 @@ function encerrarPointer(e) {
     }
   }
   if (e.pointerId === ataqueSeguradoPointer) {
+    if (chargeEstagio >= 1 && cena === "floresta") {
+      dispararAtaqueCarregado(chargeEstagio);
+    }
+    chargeTempo = 0;
+    chargeEstagio = 0;
+    chargeSegurando = false;
     ataqueSegurado = false;
     ataqueSeguradoPointer = null;
   }
@@ -3805,12 +3940,21 @@ addEventListener("keydown", e => {
   if (cena === "arvore" && e.code === "Escape") { cena = "vila"; return; }
   if (cena === "floresta") {
     if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyK") { executarDash(); return; }
+    if (e.code === "KeyF" || e.code === "KeyL") { executarParry(); return; }
     if (e.code === "KeyQ") {
       const poc = obterPrimeiroConsumivel();
       if (poc) usarConsumivel(poc);
       return;
     }
-    if (e.code === "Space" || e.code === "KeyJ") { teclas.add(e.code); executarAtaqueBasico(); return; }
+    if (e.code === "Space" || e.code === "KeyJ") {
+      if (!e.repeat) {
+        chargeSegurando = true;
+        chargeTeclaAtiva = e.code;
+        executarAtaqueBasico();
+      }
+      teclas.add(e.code);
+      return;
+    }
     if (e.code === "Digit1") { usarSkill("corte"); return; }
     if (e.code === "Digit2") { usarSkill("bola"); return; }
     if (e.code === "Digit3") { usarSkill("escudo"); return; }
@@ -3818,10 +3962,22 @@ addEventListener("keydown", e => {
   }
   teclas.add(e.code);
 });
-addEventListener("keyup", e => teclas.delete(e.code));
+addEventListener("keyup", e => {
+  teclas.delete(e.code);
+  if ((e.code === "Space" || e.code === "KeyJ") && chargeTeclaAtiva === e.code) {
+    if (chargeEstagio >= 1 && cena === "floresta") {
+      dispararAtaqueCarregado(chargeEstagio);
+    }
+    chargeTempo = 0;
+    chargeEstagio = 0;
+    chargeSegurando = false;
+    chargeTeclaAtiva = null;
+  }
+});
 addEventListener("blur", () => {
   teclas.clear(); joyPointer = null; joyDX = 0; arvoreDrag = null; craftDrag = null;
   ataqueSegurado = false; ataqueSeguradoPointer = null; ataqueBuffer = 0; dashBuffer = 0;
+  chargeTempo = 0; chargeEstagio = 0; chargeSegurando = false; chargeTeclaAtiva = null;
 });
 
 function lerEixo() {
@@ -3902,8 +4058,9 @@ function registrarAbateInimigo(s) {
   if (ehElite) avancarContrato("elites", 1);
   tocarSom(ehBoss ? "boss" : "morte");
 
+  const ehMiniboss = Boolean(s.ehMiniboss);
   const essBase = 20 + (data.tier || 1) * 12 + (tierF - 1) * 9;
-  const essGanha = essBase * dif.multPontos * (ehElite ? 2.2 : 1) * (ehBoss ? 5.0 : 1) * (1 + stats.eff.bonusEssencia) * (stats.essMultExtra || 1) * qdMult;
+  const essGanha = essBase * dif.multPontos * (ehElite ? 2.2 : 1) * (ehMiniboss ? 2.8 : 1) * (ehBoss ? 5.0 : 1) * (1 + stats.eff.bonusEssencia) * (stats.essMultExtra || 1) * qdMult;
   progresso.essenciaPontos = (progresso.essenciaPontos || 0) + essGanha;
 
   let pontosGanhos = 0;
@@ -3918,10 +4075,12 @@ function registrarAbateInimigo(s) {
   }
 
   // Ouro escasso no início e exponencial no mid/late game (3x na Quebra Dimensional)
+  const frenesiOuro = salaAtiva?.tipo === "frenesi" ? 2.0 : 1.0;
   const ouroBase = data.tier <= 1 ? (tierF > 2 ? 2 : 1) : Math.round(Math.pow(data.tier, 2.4) * 1.15 + (tierF - 1) * 2.2);
   const ouroGanho = Math.max(1, Math.round(
     ouroBase * bioma.multOuro * clima.multOuro * dif.multPontos *
-    (ehElite ? (s.elite.ouro || 2.5) : 1) * (ehBoss ? 6 : 1) * (stats.ouroMultExtra || 1) * qdMult
+    (ehElite ? (s.elite.ouro || 2.5) : 1) * (ehMiniboss ? 3.2 : 1) * (ehBoss ? 6 : 1) *
+    frenesiOuro * (stats.ouroMultExtra || 1) * qdMult
   ));
   ganharOuro(ouroGanho);
   criarTextoFlutuante(`+${ouroGanho}g`, s.x + 28, HEROI.peY - 148, "#ffe066");
@@ -3931,6 +4090,12 @@ function registrarAbateInimigo(s) {
     progresso.pergEncanto = (progresso.pergEncanto || 0) + 1;
     progresso.chavesTesouro = (progresso.chavesTesouro || 0) + 1;
     adicionarToast("BOSS DERROTADO! +3 Refino, +1 Encanto, +1 Chave!", "#f2c14e");
+  } else if (ehMiniboss) {
+    progresso.pedrasRefino = (progresso.pedrasRefino || 0) + 1;
+    if (Math.random() < 0.5) progresso.pergEncanto = (progresso.pergEncanto || 0) + 1;
+    adicionarToast(`MINIBOSS DERROTADO! +1 Pedra de Refino!`, "#ffaa44");
+    ativarFlashTela("#ffe066", 0.24);
+    ativarZoomPunch(1.07);
   } else if (ehElite && Math.random() < (0.35 + (stats.modEff.refinoEliteBonus || 0))) {
     progresso.pedrasRefino = (progresso.pedrasRefino || 0) + 1;
     criarTextoFlutuante("+1 Pedra de Refino!", s.x, HEROI.peY - 220, "#7cc8ff");
@@ -3941,7 +4106,7 @@ function registrarAbateInimigo(s) {
   const xpBase = 22 + (data.tier || 1) * 16 + (tierF - 1) * 14;
   const xpGanho = Math.round(
     xpBase * dif.multXp * bioma.multXp * periodo.multXp * clima.multXp *
-    (ehElite ? (s.elite.xp || 2.8) : 1) * (ehBoss ? 5.5 : 1) *
+    (ehElite ? (s.elite.xp || 2.8) : 1) * (ehMiniboss ? 2.8 : 1) * (ehBoss ? 5.5 : 1) *
     distMult * (1 + (stats.eff.bonusXp || 0)) * (stats.xpMultExtra || 1) * qdMult
   );
   progresso.nivel = Math.max(1, progresso.nivel || 1);
@@ -4013,16 +4178,19 @@ function aplicarDanoNoInimigo(s, multAtk, dirEmpurro, alcanceExtra = 0, corBase 
   const stats = calcularStatusHeroi();
   const data = INIMIGOS_DATA[s.tipo] || INIMIGOS_DATA.slime_green;
   const maest = maestriaInimigo(progresso.abatesPorInimigo?.[s.tipo] || 0);
-  const ehCrit = Math.random() < Math.min(0.95, stats.crit + critExtra);
-  const bruto = stats.atk * multAtk * (stats.danoComboMult || 1) * (1 + maest.danoMult) * (ehCrit ? stats.critMult : 1);
+  const ehContra = contraAtaqueTempo > 0 && permitirEcho;
+  if (ehContra) contraAtaqueTempo = 0;
+  const ehCrit = ehContra || Math.random() < Math.min(0.95, stats.crit + critExtra);
+  const multContra = ehContra ? Math.max(2.5, stats.critMult) : stats.critMult;
+  const bruto = stats.atk * multAtk * (stats.danoComboMult || 1) * (1 + maest.danoMult) * (ehCrit ? multContra : 1);
   const defInimigo = s.defEscala ?? data.def ?? 0;
   const pisoMin = progresso.quebraDimensional ? (ehCrit ? 0.6 : 0.3) : (ehCrit ? 7 : 3.5);
   const dano = Math.max(pisoMin, bruto - defInimigo * 0.30);
   s.hp -= dano;
   s.flashDano = 0.20;
-  s.knockbackVX = dirEmpurro * (data.boss ? 85 : (240 + alcanceExtra * 0.45));
+  s.knockbackVX = dirEmpurro * (data.boss ? 85 : (s.ehMiniboss ? 120 : (240 + alcanceExtra * 0.45)));
 
-  combo += 1;
+  combo += salaAtiva?.tipo === "frenesi" ? 2 : 1;
   comboTempo = 3.2;
   if (combo > (progresso.maiorCombo || 0)) progresso.maiorCombo = combo;
   avancarContrato("combo", 1);
@@ -4076,11 +4244,12 @@ function aplicarDanoNoInimigo(s, multAtk, dirEmpurro, alcanceExtra = 0, corBase 
     });
   }
 
-  if (permitirEcho && s.hp > 0 && stats.echoChanceTotal > 0 && Math.random() < stats.echoChanceTotal) {
+  const ecoForcado = salaAtiva?.tipo === "eco";
+  if (permitirEcho && s.hp > 0 && (ecoForcado || stats.echoChanceTotal > 0) && (ecoForcado || Math.random() < stats.echoChanceTotal)) {
     echoQueue.push({
       delay: 0.12,
       inimigo: s,
-      multAtk: multAtk * (stats.relEff.echoMult || 0.65),
+      multAtk: multAtk * Math.max(ecoForcado ? 0.6 : 0, stats.relEff.echoMult || 0.65),
       dirEmpurro
     });
   }
@@ -4159,19 +4328,106 @@ function executarAtaqueBasico() {
   if (eixo !== 0) direcao = eixo > 0 ? 1 : -1;
   ataqueBuffer = 0;
   ataqueTipo = obterTipoAtaqueEquipado();
+  const sub = obterArmaSubtipoEquipada();
   ataqueDir = direcao;
   if (ataqueComboReset <= 0) ataqueComboPasso = 0;
   const passo = ataqueComboPasso;
   ataqueComboPasso = (passo + 1) % 3;
-  ataqueComboReset = 0.78;
-  ataqueDuracao = ataqueTipo === "punch"
-    ? (passo === 2 ? 0.26 : 0.21)
-    : (ataqueTipo === "slash" ? (passo === 2 ? 0.28 : 0.23) : (passo === 2 ? 0.30 : 0.27));
-  ataqueCooldown = ataqueDuracao + (passo === 2 ? 0.10 : 0.04);
+  ataqueComboReset = sub === "dagger" ? 0.85 : 0.78;
+  const frenesiMult = salaAtiva?.tipo === "frenesi" ? 0.68 : 1.0;
+
+  let baseDur = 0.24, extraCD = 0.05;
+  if (sub === "dagger") { baseDur = passo === 2 ? 0.18 : 0.14; extraCD = 0.025; }
+  else if (sub === "axe") { baseDur = passo === 2 ? 0.36 : 0.30; extraCD = passo === 2 ? 0.12 : 0.07; }
+  else if (sub === "sword") { baseDur = passo === 2 ? 0.26 : 0.21; extraCD = passo === 2 ? 0.08 : 0.035; }
+  else if (sub === "bow") { baseDur = passo === 2 ? 0.28 : 0.24; extraCD = passo === 2 ? 0.09 : 0.04; }
+  else if (sub === "staff") { baseDur = passo === 2 ? 0.30 : 0.26; extraCD = passo === 2 ? 0.09 : 0.04; }
+  else { baseDur = passo === 2 ? 0.25 : 0.20; extraCD = passo === 2 ? 0.09 : 0.04; }
+
+  ataqueDuracao = Math.max(0.11, baseDur * frenesiMult);
+  ataqueCooldown = ataqueDuracao + extraCD * frenesiMult;
   ataqueTempo = ataqueDuracao;
   ataqueHitFeito = false;
   if (passo === 2) criarPoeira(heroiX - ataqueDir * 12, HEROI.peY, 3, ataqueDir, "rgba(255,232,170,0.62)", 6);
-  tocarSom(ataqueTipo === "slash" ? "corte" : ataqueTipo === "shoot" ? "flecha" : ataqueTipo === "cast" ? "magia" : "soco");
+  const somId = sub ? `combo_${sub}` : "soco";
+  tocarSom(somId);
+}
+
+function dispararAtaqueCarregado(estagio) {
+  if (cena !== "floresta" || estagio < 1) return;
+  const sub = obterArmaSubtipoEquipada();
+  const mult = estagio >= 2 ? 3.1 : 1.9;
+  const ehMax = estagio >= 2;
+  ataqueDir = direcao;
+  ataqueTipo = obterTipoAtaqueEquipado();
+  ataqueDuracao = 0.34;
+  ataqueTempo = 0.34;
+  ataqueCooldown = 0.22;
+  ataqueHitFeito = true;
+  tocarSom("charge_release");
+  ativarImpacto(ehMax ? 0.08 : 0.05, ehMax ? 0.24 : 0.16, ehMax ? 10 : 7);
+  ativarZoomPunch(ehMax ? 1.09 : 1.055);
+  speedlinesTempo = Math.max(speedlinesTempo, ehMax ? 0.28 : 0.18);
+  ativarFlashTela(ehMax ? "#ffdd66" : "#fff2b3", ehMax ? 0.18 : 0.11);
+
+  if (sub === "sword") {
+    executarGolpeMelee(ehMax ? 245 : 210, mult, "#ffe866", "corte_duplo", 0.30, { finisher: true, empurrao: 210 });
+    projeteis.push({
+      ehInimigo: false, tipo: "orbe_energia", x: heroiX + direcao * 56, y: HEROI.peY - 88,
+      vx: direcao * 780, multAtk: mult * 0.72, raio: ehMax ? 34 : 26, vida: 1.0, perfura: true,
+      atingidos: new Set(), cor: "#ffe866"
+    });
+    criarTextoFlutuante(ehMax ? "CORTE CRESCENTE!" : "Corte Carregado!", heroiX, HEROI.peY - 214, "#ffe866", ehMax ? 1.32 : 1.15);
+  } else if (sub === "dagger") {
+    heroiX += direcao * (ehMax ? 150 : 105);
+    executarGolpeMelee(195, mult * 0.45, "#a6f0ff", "corte_duplo", 0.45, { finisher: true, empurrao: 60 });
+    for (const s of inimigos) {
+      if (Math.abs(s.x - heroiX) <= 220) {
+        echoQueue.push({ delay: 0.09, inimigo: s, multAtk: mult * 0.38, dirEmpurro: direcao });
+        echoQueue.push({ delay: 0.18, inimigo: s, multAtk: mult * 0.42, dirEmpurro: direcao });
+      }
+    }
+    criarTextoFlutuante(ehMax ? "CHUVA FANTASMA!" : "Rajada Sombria!", heroiX, HEROI.peY - 214, "#a6f0ff", ehMax ? 1.32 : 1.15);
+  } else if (sub === "axe") {
+    const alc = ehMax ? 310 : 255;
+    for (const s of inimigos) {
+      if (Math.abs(s.x - heroiX) <= alc) s.stunTempo = Math.max(s.stunTempo || 0, ehMax ? 1.4 : 0.8);
+    }
+    executarGolpeArea(alc, mult, "#ff8b42", "escudo_pulso", 0.25);
+    criarPoeira(heroiX, HEROI.peY, 8, 0, "rgba(255,168,96,0.75)", 11);
+    criarTextoFlutuante(ehMax ? "TREMOR DE GUERRA!" : "Golpe Sísmico!", heroiX, HEROI.peY - 214, "#ff9955", ehMax ? 1.35 : 1.18);
+  } else if (sub === "bow") {
+    const qtd = ehMax ? 5 : 3;
+    heroiX -= direcao * 26;
+    for (let k = 0; k < qtd; k++) {
+      const offY = (k - (qtd - 1) / 2) * 18;
+      projeteis.push({
+        ehInimigo: false, tipo: "flecha", x: heroiX + direcao * 50, y: HEROI.peY - 94 + offY,
+        vx: direcao * (820 + k * 45), multAtk: mult * (ehMax ? 0.52 : 0.58),
+        raio: ehMax ? 24 : 20, vida: 1.35, perfura: true,
+        atingidos: new Set(), cor: "#ffe866"
+      });
+    }
+    criarTextoFlutuante(ehMax ? "SALVA SOLAR!" : "Salva Perfurante!", heroiX, HEROI.peY - 214, "#ffe866", ehMax ? 1.32 : 1.15);
+  } else if (sub === "staff") {
+    const alc = ehMax ? 330 : 265;
+    for (const s of inimigos) {
+      if (Math.abs(s.x - heroiX) <= alc) {
+        s.burnTempo = Math.max(s.burnTempo || 0, 3.5);
+        s.burnDps = Math.max(s.burnDps || 2, calcularStatusHeroi().atk * 0.45);
+      }
+    }
+    executarGolpeArea(alc, mult * 0.92, "#c988ff", "escudo_pulso", 0.30);
+    projeteis.push({
+      ehInimigo: false, tipo: "orbe_energia", x: heroiX + direcao * 52, y: HEROI.peY - 94,
+      vx: direcao * 580, multAtk: mult * 0.72, raio: ehMax ? 36 : 28, vida: 1.4, perfura: true,
+      atingidos: new Set(), cor: "#c988ff"
+    });
+    criarTextoFlutuante(ehMax ? "SUPERNOVA ARCANA!" : "Pulso Arcano!", heroiX, HEROI.peY - 214, "#d8a6ff", ehMax ? 1.35 : 1.18);
+  } else {
+    executarGolpeArea(ehMax ? 255 : 210, mult, "#ffd480", "escudo_pulso", 0.25);
+    criarTextoFlutuante(ehMax ? "IMPACTO TITÂNICO!" : "Punho Carregado!", heroiX, HEROI.peY - 214, "#ffe066", ehMax ? 1.3 : 1.15);
+  }
 }
 
 function usarHabilidadeMonstro() {
@@ -4396,6 +4652,26 @@ function criarColetavel(x, itemId) {
   return { x, itemId, fase: Math.random() * Math.PI * 2 };
 }
 
+function promoverParaMiniboss(s) {
+  if (!s || s.ehMiniboss) return s;
+  const titulo = MINIBOSS_TITULOS[Math.floor(Math.random() * MINIBOSS_TITULOS.length)];
+  const data = INIMIGOS_DATA[s.tipo] || INIMIGOS_DATA.slime_green;
+  s.ehMiniboss = true;
+  s.minibossTitulo = titulo;
+  s.hpMax = Math.round(s.hpMax * 2.2);
+  s.hp = s.hpMax;
+  s.atkEscala = s.atkEscala * 1.35;
+  s.defEscala = s.defEscala * 1.25;
+  s.velMult = (s.velMult || 1) * 1.15;
+  minibossSpawnadoNaExp = true;
+  tocarSom("miniboss");
+  ativarZoomPunch(1.09);
+  ativarFlashTela("#ff6644", 0.28);
+  speedlinesTempo = Math.max(speedlinesTempo, 0.35);
+  adicionarToast(`MINIBOSS SURPRESA: ${data.nome} ${titulo}!`, "#ffaa44");
+  return s;
+}
+
 function gerenciarSpawnInimigos() {
   inimigos = inimigos.filter(s => Math.abs(s.x - heroiX) <= SLIME.distDespawn);
   const mg = progresso.missaoGuilda;
@@ -4403,16 +4679,64 @@ function gerenciarSpawnInimigos() {
   if (inimigosRestantesMissao() <= 0) return;
   if (inimigos.length >= SLIME.maxAtivos) return;
   const pode = x => inimigos.every(s => Math.abs(s.x - x) >= SLIME.espacoMinimo);
+  const podeMiniboss = () =>
+    !minibossSpawnadoNaExp &&
+    mg.meta >= 4 &&
+    !INIMIGOS_DATA[mg.alvoId]?.boss &&
+    mg.progresso >= Math.floor(mg.meta / 2);
 
   const bd = heroiX + (LARGURA - HEROI.telaX);
   if (bd - ultimoSpawnDir >= SLIME.spawnIntervalo && inimigosRestantesMissao() > 0) {
     const x = bd + 90 + Math.random() * 170;
-    if (pode(x)) { inimigos.push(criarInimigo(mg.alvoId, x)); ultimoSpawnDir = x; } else ultimoSpawnDir = bd;
+    if (pode(x)) {
+      const novo = criarInimigo(mg.alvoId, x);
+      if (podeMiniboss()) promoverParaMiniboss(novo);
+      inimigos.push(novo);
+      ultimoSpawnDir = x;
+    } else ultimoSpawnDir = bd;
   }
   const be = heroiX - HEROI.telaX;
   if (ultimoSpawnEsq - be >= SLIME.spawnIntervalo && inimigosRestantesMissao() > 0) {
     const x = be - 90 - Math.random() * 170;
-    if (pode(x)) { inimigos.push(criarInimigo(mg.alvoId, x)); ultimoSpawnEsq = x; } else ultimoSpawnEsq = be;
+    if (pode(x)) {
+      const novo = criarInimigo(mg.alvoId, x);
+      if (podeMiniboss()) promoverParaMiniboss(novo);
+      inimigos.push(novo);
+      ultimoSpawnEsq = x;
+    } else ultimoSpawnEsq = be;
+  }
+}
+
+function ativarSalaEspecial() {
+  const r = Math.random();
+  tocarSom("sala_especial");
+  speedlinesTempo = Math.max(speedlinesTempo, 0.30);
+  ativarZoomPunch(1.06);
+  if (r < 0.36) {
+    salaAtiva = { tipo: "frenesi", nome: "SALA DO FRENESI", cor: "#ff5566", tempo: 12, maxTempo: 12 };
+    ativarFlashTela("#ff3344", 0.24);
+    adicionarToast("SALA DO FRENESI! +Vel, +Combo, 2× Ouro (12s)", "#ff6677");
+  } else if (r < 0.68) {
+    salaAtiva = { tipo: "tesouro", nome: "CÂMARA DO TESOURO", cor: "#ffe066", tempo: 2.8, maxTempo: 2.8 };
+    ativarFlashTela("#ffe066", 0.26);
+    const dif = obterDificuldadeAtual();
+    const bioma = obterBiomaAtual();
+    const bonusOuro = Math.max(8, Math.round(14 * bioma.multOuro * dif.multPontos * (progresso.quebraDimensional ? 3 : 1)));
+    ganharOuro(bonusOuro);
+    const qtdMat = 3 + (Math.random() < 0.5 ? 1 : 0);
+    for (let k = 0; k < qtdMat; k++) {
+      coletaveis.push(criarColetavel(heroiX + (k - 1.2) * 58 + direcao * 80, sortearLootEstrada()));
+    }
+    if (Math.random() < 0.35) {
+      progresso.pedrasRefino = (progresso.pedrasRefino || 0) + 1;
+      adicionarToast(`CÂMARA DO TESOURO! +${bonusOuro}g, Materiais & +1 Refino!`, "#ffe066");
+    } else {
+      adicionarToast(`CÂMARA DO TESOURO! +${bonusOuro}g & Materiais!`, "#ffe066");
+    }
+  } else {
+    salaAtiva = { tipo: "eco", nome: "CÂMARA DO ECO", cor: "#66e8ff", tempo: 10, maxTempo: 10 };
+    ativarFlashTela("#66e8ff", 0.22);
+    adicionarToast("CÂMARA DO ECO! CD 2× & Eco Garantido (10s)", "#78eeff");
   }
 }
 
@@ -4447,6 +4771,11 @@ function criarTextoFlutuante(texto, x, y, cor, escala = 1.0) {
 
 function aplicarDanoNoHeroi(tipoInimigo, origemX, inimigoRef = null) {
   if (cena !== "floresta") return;
+  // Parry Perfeito: cancela dano, atordoa atacante, recarrega stamina e garante próximo CRIT ×2.5!
+  if (parryJanela > 0) {
+    ativarParryPerfeito(origemX, inimigoRef);
+    return;
+  }
   // Esquiva Perfeita: recompensar timing de Dash sem quebrar o balanceamento!
   if (dashTempo > 0 && esquivaPerfeitaCD <= 0) {
     esquivaPerfeitaCD = 0.55;
@@ -4642,6 +4971,7 @@ function atualizar(dt) {
   if (cena === "loop_resumo") { animLoopTempo += dt; return; }
 
   if (cena === "vila") {
+    definirTrilha("vila");
     const eixoV = lerEixo();
     const statsV = calcularStatusHeroi();
     heroiHP = statsV.hpMax;
@@ -4654,6 +4984,10 @@ function atualizar(dt) {
   }
 
   if (cena !== "floresta") return;
+  // Trilha sonora dinâmica conforme ameaça na floresta
+  const temBossVivo = inimigos.some(s => INIMIGOS_DATA[s.tipo]?.boss);
+  const temMiniVivo = inimigos.some(s => s.ehMiniboss);
+  definirTrilha(temBossVivo ? "boss" : (temMiniVivo ? "miniboss" : (progresso.quebraDimensional ? "quebra" : "floresta")));
 
   if (hitstopTempo > 0) {
     hitstopTempo = Math.max(0, hitstopTempo - dt);
@@ -4733,6 +5067,28 @@ function atualizar(dt) {
   }
 
   if (invulnTempo > 0) invulnTempo = Math.max(0, invulnTempo - dt);
+  if (parryJanela > 0) parryJanela = Math.max(0, parryJanela - dt);
+  if (parryCD > 0) parryCD = Math.max(0, parryCD - dt);
+  if (contraAtaqueTempo > 0) contraAtaqueTempo = Math.max(0, contraAtaqueTempo - dt);
+  if (flashTelaTempo > 0) flashTelaTempo = Math.max(0, flashTelaTempo - dt);
+  if (speedlinesTempo > 0) speedlinesTempo = Math.max(0, speedlinesTempo - dt);
+  camZoomAlvo = salaAtiva?.tipo === "frenesi" ? 1.03 : 1.0;
+  camZoom += (camZoomAlvo - camZoom) * Math.min(1, dt * 8.5);
+  if (salaAtiva) {
+    salaAtiva.tempo -= dt;
+    if (salaAtiva.tempo <= 0) salaAtiva = null;
+  }
+  const eixoMote = lerEixo();
+  for (const m of motesAmbiente) {
+    m.fase += dt * 1.8;
+    m.x += (m.vx - eixoMote * 18) * dt;
+    m.y += (m.vy + Math.sin(m.fase) * 8) * dt;
+    if (m.x < -20) m.x = LARGURA + 20;
+    if (m.x > LARGURA + 20) m.x = -20;
+    if (m.y < 60) m.y = MUNDO_H - 90;
+    if (m.y > MUNDO_H - 70) m.y = 90;
+  }
+
   if (esquivaPerfeitaCD > 0) esquivaPerfeitaCD = Math.max(0, esquivaPerfeitaCD - dt);
   if (flashDano > 0) flashDano = Math.max(0, flashDano - dt);
   if (ataqueCooldown > 0) ataqueCooldown = Math.max(0, ataqueCooldown - dt);
@@ -4744,20 +5100,39 @@ function atualizar(dt) {
   if (dashBuffer > 0) dashBuffer = Math.max(0, dashBuffer - dt);
   if (escudoLuzTempo > 0) escudoLuzTempo = Math.max(0, escudoLuzTempo - dt);
   if (buffCarapacaTempo > 0) buffCarapacaTempo = Math.max(0, buffCarapacaTempo - dt);
-  if (monstroSkillCD > 0) monstroSkillCD = Math.max(0, monstroSkillCD - dt);
+  const cdMultEco = salaAtiva?.tipo === "eco" ? 2.0 : 1.0;
+  if (monstroSkillCD > 0) monstroSkillCD = Math.max(0, monstroSkillCD - dt * cdMultEco);
   if (corteDuploTimer > 0) {
     corteDuploTimer = Math.max(0, corteDuploTimer - dt);
     if (corteDuploTimer === 0) executarGolpeMelee(215, 1.8, "#ff9955", "corte_duplo");
   }
   for (const k of Object.keys(skillsCD)) {
-    if (skillsCD[k] > 0) skillsCD[k] = Math.max(0, skillsCD[k] - dt);
+    if (skillsCD[k] > 0) skillsCD[k] = Math.max(0, skillsCD[k] - dt * cdMultEco);
   }
-  // Executa imediatamente inputs em buffer ou ataque segurado
+  // Carregamento ao segurar botão de ataque ou Espaço/J
+  if (chargeSegurando && dashTempo <= 0.06 && parryJanela <= 0) {
+    chargeTempo += dt;
+    const novoEstagio = chargeTempo >= 0.85 ? 2 : (chargeTempo >= 0.38 ? 1 : 0);
+    if (novoEstagio > chargeEstagio) {
+      chargeEstagio = novoEstagio;
+      tocarSom("charge_tick");
+      const corC = chargeEstagio === 2 ? "#ff7744" : "#ffe866";
+      efeitosVFX.push({
+        tipo: "escudo_pulso", x: heroiX, y: HEROI.peY - 88,
+        dir: 1, cor: corC, vida: 0.28, vidaMax: 0.28, raio: chargeEstagio === 2 ? 102 : 76
+      });
+      criarTextoFlutuante(chargeEstagio === 2 ? "CARGA MÁX!" : "CARGA 1!", heroiX, HEROI.peY - 196, corC, 1.05);
+    }
+  } else if (!chargeSegurando && chargeTempo > 0) {
+    chargeTempo = 0;
+    chargeEstagio = 0;
+  }
+  // Executa imediatamente inputs em buffer
   if (dashBuffer > 0 && dashCD <= 0 && dashTempo <= 0 && stamina >= 30) {
     executarDash();
   }
-  const querAtacar = ataqueBuffer > 0 || ataqueSegurado || teclas.has("Space") || teclas.has("KeyJ");
-  if (querAtacar && ataqueCooldown <= 0 && dashTempo <= 0.06) {
+  const querAtacar = ataqueBuffer > 0 || (ataqueSegurado && chargeTempo < 0.22);
+  if (querAtacar && ataqueCooldown <= 0 && dashTempo <= 0.06 && chargeEstagio === 0) {
     executarAtaqueBasico();
   }
 
@@ -4808,26 +5183,62 @@ function atualizar(dt) {
     }
     if (!ataqueHitFeito && prog >= 0.24) {
       ataqueHitFeito = true;
+      const subAtk = obterArmaSubtipoEquipada();
       if (ataqueTipo === "shoot") {
-        projeteis.push({
-          ehInimigo: false, tipo: "flecha", x: heroiX + ataqueDir * 52, y: HEROI.peY - 96,
-          vx: ataqueDir * (ehFin ? 860 : 760), multAtk: ehFin ? 1.38 : 1.22,
-          raio: ehFin ? 21 : 18, vida: 1.15, perfura: ehFin,
-          atingidos: new Set(), cor: ehFin ? "#ffe066" : "#f6e6c4"
-        });
+        if (ehFin && subAtk === "bow") {
+          for (const offY of [-10, 10]) {
+            projeteis.push({
+              ehInimigo: false, tipo: "flecha", x: heroiX + ataqueDir * 52, y: HEROI.peY - 96 + offY,
+              vx: ataqueDir * 880, multAtk: 0.96, raio: 20, vida: 1.2, perfura: true,
+              atingidos: new Set(), cor: "#ffe066"
+            });
+          }
+          heroiX -= ataqueDir * 14;
+        } else {
+          projeteis.push({
+            ehInimigo: false, tipo: "flecha", x: heroiX + ataqueDir * 52, y: HEROI.peY - 96,
+            vx: ataqueDir * (ehFin ? 860 : 780), multAtk: ehFin ? 1.42 : 1.24,
+            raio: ehFin ? 22 : 18, vida: 1.18, perfura: true,
+            atingidos: new Set(), cor: ehFin ? "#ffe066" : "#f6e6c4"
+          });
+        }
       } else if (ataqueTipo === "cast") {
         projeteis.push({
           ehInimigo: false, tipo: "orbe_arcano", x: heroiX + ataqueDir * 52, y: HEROI.peY - 96,
-          vx: ataqueDir * (ehFin ? 620 : 540), multAtk: ehFin ? 1.48 : 1.32,
-          raio: ehFin ? 24 : 20, vida: 1.35, perfura: ehFin,
+          vx: ataqueDir * (ehFin ? 650 : 560), multAtk: ehFin ? 1.54 : 1.34,
+          raio: ehFin ? 28 : 21, vida: 1.35, perfura: ehFin,
           atingidos: new Set(), cor: ehFin ? "#c988ff" : "#80e8ff"
         });
       } else if (ataqueTipo === "slash") {
-        const corArco = passoAtual === 0 ? "#fff2c2" : (passoAtual === 1 ? "#bfeaff" : "#ffe066");
-        executarGolpeMelee(ehFin ? 184 : 168, ehFin ? 1.42 : (passoAtual === 1 ? 1.28 : 1.22), corArco, ehFin ? "corte_duplo" : "slash", ehFin ? 0.08 : 0, {
+        let alc = ehFin ? 184 : 168, multS = ehFin ? 1.42 : (passoAtual === 1 ? 1.28 : 1.22);
+        let critS = ehFin ? 0.08 : 0, empS = ehFin ? 130 : 0;
+        let corArco = passoAtual === 0 ? "#fff2c2" : (passoAtual === 1 ? "#bfeaff" : "#ffe066");
+        if (subAtk === "dagger") {
+          alc = ehFin ? 164 : 148;
+          multS = ehFin ? 1.18 : 0.96;
+          critS = ehFin ? 0.24 : 0.14;
+          empS = 40;
+          corArco = ehFin ? "#80f4ff" : "#d0f8ff";
+          heroiX += ataqueDir * 24;
+        } else if (subAtk === "axe") {
+          alc = ehFin ? 216 : 192;
+          multS = ehFin ? 1.88 : 1.48;
+          critS = ehFin ? 0.12 : 0.02;
+          empS = ehFin ? 220 : 120;
+          corArco = ehFin ? "#ff8844" : "#ffc277";
+          if (ehFin) {
+            ativarZoomPunch(1.045);
+            for (const s of inimigos) {
+              if (Math.abs(s.x - heroiX) <= alc && (s.x - heroiX) * ataqueDir >= -34) {
+                s.stunTempo = Math.max(s.stunTempo || 0, 0.55);
+              }
+            }
+          }
+        }
+        executarGolpeMelee(alc, multS, corArco, ehFin ? "corte_duplo" : "slash", critS, {
           invertY: passoAtual === 1,
           finisher: ehFin,
-          empurrao: ehFin ? 130 : 0
+          empurrao: empS
         });
       } else {
         const corArco = ehFin ? "#ffe066" : "#ffd480";
@@ -4848,9 +5259,10 @@ function atualizar(dt) {
   else knockbackVX = 0;
 
   const eixo = lerEixo();
+  const fatorFrenesi = salaAtiva?.tipo === "frenesi" ? 1.25 : 1.0;
   const fatorAndar = ataqueTempo > 0 ? 0.42 : 1.0;
   if (eixo !== 0) {
-    heroiX += eixo * stats.velocidade * fatorAndar * dt;
+    heroiX += eixo * stats.velocidade * fatorAndar * fatorFrenesi * dt;
     if (ataqueTempo <= 0) direcao = eixo > 0 ? 1 : -1;
     tempoAndando += dt;
     poeiraPassoTimer -= dt;
@@ -4871,6 +5283,10 @@ function atualizar(dt) {
     avancarContrato("dist", intM);
   }
 
+  if (Math.abs(heroiX) >= proxSalaDist) {
+    proxSalaDist += 1100;
+    ativarSalaEspecial();
+  }
   gerenciarSpawnInimigos();
   gerenciarSpawnLoot(stats);
   gerenciarEventosMapa();
@@ -4909,9 +5325,21 @@ function atualizar(dt) {
     if (pr.vida <= 0) { projeteis.splice(i, 1); continue; }
     if (pr.ehInimigo) {
       if (Math.abs(pr.x - heroiX) <= 44 + pr.raio) {
-        aplicarDanoNoHeroi(pr.tipoInimigo, pr.x, { atkEscala: pr.atkInimigo });
-        projeteis.splice(i, 1);
-        if (cena !== "floresta") break;
+        if (parryJanela > 0) {
+          pr.ehInimigo = false;
+          pr.vx = -pr.vx * 1.65;
+          pr.multAtk = 3.2;
+          pr.perfura = true;
+          pr.atingidos = new Set();
+          pr.vida = 1.8;
+          pr.cor = "#ffe866";
+          ativarParryPerfeito(pr.x, null);
+          criarTextoFlutuante("REFLETIDO!", heroiX + direcao * 40, HEROI.peY - 178, "#ffe866", 1.2);
+        } else {
+          aplicarDanoNoHeroi(pr.tipoInimigo, pr.x, { atkEscala: pr.atkInimigo });
+          projeteis.splice(i, 1);
+          if (cena !== "floresta") break;
+        }
       }
     } else {
       let remover = false;
@@ -4996,6 +5424,12 @@ function desenharCenaFloresta() {
   const clima = obterClimaAtual();
   ctx.save();
   ctx.beginPath(); ctx.rect(0, 0, LARGURA, MUNDO_H); ctx.clip();
+  if (Math.abs(camZoom - 1) > 0.002) {
+    const zcx = HEROI.telaX, zcy = HEROI.peY - 82;
+    ctx.translate(zcx, zcy);
+    ctx.scale(camZoom, camZoom);
+    ctx.translate(-zcx, -zcy);
+  }
   if (shakeTempo > 0) {
     const sx = (Math.random() - 0.5) * 2 * shakeMag;
     const sy = (Math.random() - 0.5) * 2 * shakeMag;
@@ -5089,7 +5523,15 @@ function desenharCenaFloresta() {
     ctx.fillStyle = "rgba(60, 35, 10, 0.25)";
     ctx.beginPath(); ctx.ellipse(tx, HEROI.peY, (infoSpec.sombraR || 44) * fs, 11 * fs, 0, 0, Math.PI * 2); ctx.fill();
 
-    if (s.elite) {
+    const mbEsc = s.ehMiniboss ? 1.45 : 1.0;
+    if (s.ehMiniboss) {
+      const pulsoMB = 0.55 + Math.sin(performance.now() * 0.01) * 0.35;
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 168, 44, ${pulsoMB.toFixed(2)})`;
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.ellipse(tx, HEROI.peY, (infoSpec.sombraR || 44) * mbEsc + 10, 20, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    } else if (s.elite) {
       ctx.save();
       ctx.strokeStyle = s.elite.cor;
       ctx.lineWidth = 4;
@@ -5102,30 +5544,37 @@ function desenharCenaFloresta() {
       ctx.translate(tx + tr, HEROI.peY - s.yOffset);
       if (s.flashDano > 0) ctx.filter = "brightness(1.85) saturate(1.4)";
       else if (s.slowTempo > 0) ctx.filter = "hue-rotate(180deg) saturate(1.2)";
-      ctx.scale((s.direcao > 0 ? -1 : 1) * spec.escala * sx, spec.escala * sy);
+      ctx.scale((s.direcao > 0 ? -1 : 1) * spec.escala * sx * mbEsc, spec.escala * sy * mbEsc);
       ctx.drawImage(img, -spec.ancoraX, -spec.ancoraY);
       ctx.restore();
     }
     if (s.estado === "prepara") {
-      // Telegraph claro p/ facilitar leitura e Esquiva Perfeita no início
-      const pulsoAv = 0.55 + Math.sin(s.timer * 32) * 0.45;
+      // Telegraph claro p/ facilitar leitura e Parry/Esquiva Perfeita
+      const pulsoAv = 0.6 + Math.sin(s.timer * 34) * 0.4;
       ctx.save();
-      ctx.strokeStyle = `rgba(255, 92, 74, ${pulsoAv.toFixed(2)})`;
-      ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.ellipse(tx, HEROI.peY, (infoSpec.sombraR || 44) + 14, 15, 0, 0, Math.PI * 2); ctx.stroke();
-      const exY = HEROI.peY - s.yOffset - (infoSpec.hpBarY || 140) - 24;
-      ctx.fillStyle = "#ffea56"; ctx.font = "900 28px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.lineWidth = 5; ctx.strokeStyle = "#7a1414";
+      ctx.strokeStyle = `rgba(255, 222, 70, ${pulsoAv.toFixed(2)})`;
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.ellipse(tx, HEROI.peY, (infoSpec.sombraR || 44) * mbEsc + 14, 16, 0, 0, Math.PI * 2); ctx.stroke();
+      const exY = HEROI.peY - s.yOffset - (infoSpec.hpBarY || 140) * mbEsc - 28;
+      ctx.fillStyle = "#ffea56"; ctx.font = "900 32px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.lineWidth = 6; ctx.strokeStyle = "#7a1414";
       ctx.strokeText("!", tx, exY);
       ctx.fillText("!", tx, exY);
       ctx.restore();
     }
-    if (s.hp < s.hpMax || s.elite) {
-      const bw = s.elite ? 88 : 74, bh = 10, bx = tx - bw / 2, by = HEROI.peY - s.yOffset - (infoSpec.hpBarY || 140);
+    if (s.hp < s.hpMax || s.elite || s.ehMiniboss) {
+      const bw = s.ehMiniboss ? 128 : (s.elite ? 88 : 74), bh = s.ehMiniboss ? 13 : 10;
+      const bx = tx - bw / 2, by = HEROI.peY - s.yOffset - (infoSpec.hpBarY || 140) * mbEsc;
       const frac = Math.max(0, Math.min(1, s.hp / Math.max(1, s.hpMax)));
       ctx.fillStyle = "#2b160d"; ctx.beginPath(); ctx.roundRect(bx - 2, by - 2, bw + 4, bh + 4, 5); ctx.fill();
-      ctx.fillStyle = s.elite ? s.elite.cor : "#e0483e"; ctx.beginPath(); ctx.roundRect(bx, by, bw * frac, bh, 4); ctx.fill();
-      if (s.elite) {
+      ctx.fillStyle = s.ehMiniboss ? "#ff9933" : (s.elite ? s.elite.cor : "#e0483e"); ctx.beginPath(); ctx.roundRect(bx, by, bw * frac, bh, 4); ctx.fill();
+      if (s.ehMiniboss) {
+        ctx.fillStyle = "#ffe066"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
+        ctx.lineWidth = 3.5; ctx.strokeStyle = "#1b120c";
+        const rotMB = `👑 ${INIMIGOS_DATA[s.tipo]?.nome || ""} ${s.minibossTitulo}`;
+        ctx.strokeText(rotMB, tx, by - 12);
+        ctx.fillText(rotMB, tx, by - 12);
+      } else if (s.elite) {
         ctx.fillStyle = s.elite.cor; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
         ctx.lineWidth = 3; ctx.strokeStyle = "#1b120c";
         ctx.strokeText(`★ ${s.elite.nome}`, tx, by - 10);
@@ -5181,6 +5630,36 @@ function desenharCenaFloresta() {
     ctx.beginPath(); ctx.arc(HEROI.telaX + avancoAtk, HEROI.peY - 96, 98, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = `rgba(255, 246, 196, ${pulso.toFixed(2)})`; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(HEROI.telaX + avancoAtk, HEROI.peY - 96, 98, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  if (parryJanela > 0) {
+    ctx.save();
+    ctx.strokeStyle = "#ffe866";
+    ctx.lineWidth = 7;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(HEROI.telaX + avancoAtk + dirHeroi * 18, HEROI.peY - 88, 66, dirHeroi > 0 ? -1.0 : Math.PI - 1.0, dirHeroi > 0 ? 1.0 : Math.PI + 1.0);
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (contraAtaqueTempo > 0) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 232, 102, 0.72)";
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(HEROI.telaX + avancoAtk, HEROI.peY - 88, 78 + Math.sin(performance.now() * 0.015) * 4, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  if (chargeTempo > 0.10) {
+    const fracC = Math.min(1, chargeTempo / 0.85);
+    const corC = chargeEstagio === 2 ? "#ff6633" : (chargeEstagio === 1 ? "#ffe866" : "#ffffff");
+    ctx.save();
+    ctx.strokeStyle = "rgba(0,0,0,0.45)";
+    ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(HEROI.telaX + avancoAtk, HEROI.peY - 88, 62, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = corC;
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(HEROI.telaX + avancoAtk, HEROI.peY - 88, 62, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * fracC); ctx.stroke();
     ctx.restore();
   }
 
@@ -5310,6 +5789,50 @@ function desenharCenaFloresta() {
   }
   ctx.restore();
 
+  // Partículas ambiente flutuantes
+  const corMote = salaAtiva?.tipo === "frenesi" ? "rgba(255,100,110,0.48)" : (salaAtiva?.tipo === "eco" ? "rgba(100,235,255,0.48)" : "rgba(255,240,180,0.34)");
+  ctx.save();
+  ctx.fillStyle = corMote;
+  for (const m of motesAmbiente) {
+    ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+
+  // Linhas de velocidade radiais (dash / parry / ataque carregado / miniboss)
+  if (speedlinesTempo > 0) {
+    const aSL = Math.min(0.45, speedlinesTempo * 1.6);
+    ctx.save();
+    ctx.strokeStyle = `rgba(255,248,220,${aSL.toFixed(2)})`;
+    ctx.lineWidth = 2.5;
+    for (let li = 0; li < 14; li++) {
+      const ang = (li / 14) * Math.PI * 2 + performance.now() * 0.002;
+      const r1 = 220 + (li % 3) * 35;
+      const r2 = 520;
+      ctx.beginPath();
+      ctx.moveTo(LARGURA / 2 + Math.cos(ang) * r1, MUNDO_H / 2 + Math.sin(ang) * r1);
+      ctx.lineTo(LARGURA / 2 + Math.cos(ang) * r2, MUNDO_H / 2 + Math.sin(ang) * r2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Vinheta colorida sutil quando uma Sala Especial está ativa
+  if (salaAtiva && salaAtiva.tipo !== "tesouro") {
+    ctx.save();
+    ctx.strokeStyle = salaAtiva.tipo === "frenesi" ? "rgba(255,55,75,0.45)" : "rgba(80,230,255,0.40)";
+    ctx.lineWidth = 14;
+    ctx.strokeRect(0, 0, LARGURA, MUNDO_H);
+    ctx.restore();
+  }
+
+  if (flashTelaTempo > 0) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, (flashTelaTempo / flashTelaMax) * 0.28);
+    ctx.fillStyle = flashTelaCor || "#ffffff";
+    ctx.fillRect(0, 0, LARGURA, MUNDO_H);
+    ctx.restore();
+  }
+
   if (flashDano > 0) {
     ctx.fillStyle = `rgba(201, 58, 50, ${((flashDano / HEROI.tempoFlash) * 0.28).toFixed(3)})`;
     ctx.fillRect(0, 0, LARGURA, MUNDO_H);
@@ -5417,6 +5940,16 @@ function desenharCenaFloresta() {
     ctx.fillText(`★ ${INIMIGOS_DATA[bossAtivo.tipo].nome}: ${Math.ceil(bossAtivo.hp)}/${bossAtivo.hpMax}`, bx + bw / 2, by + 18);
   }
 
+  // Banner discreto de Sala Especial ativa
+  if (salaAtiva) {
+    caixa(218, bossAtivo ? 156 : 114, 248, 30, 10, "rgba(27,18,12,0.88)", salaAtiva.cor, 2);
+    ctx.fillStyle = salaAtiva.cor; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
+    ctx.fillText(
+      salaAtiva.tipo === "tesouro" ? salaAtiva.nome : `${salaAtiva.nome} (${Math.ceil(salaAtiva.tempo)}s)`,
+      342, (bossAtivo ? 156 : 114) + 15
+    );
+  }
+
   // Buffs ativos
   buffsAtivos.slice(0, 3).forEach((b, i) => {
     caixa(18, 110 + i * 36, 190, 30, 10, "rgba(27,18,12,0.72)", "#6ec94b", 2);
@@ -5453,7 +5986,7 @@ function desenharCenaFloresta() {
     ctx.globalAlpha = fadeD * 0.92;
     caixa(150, MUNDO_H - 52, 420, 34, 12, "rgba(27,18,12,0.82)", "#f2c14e", 2);
     ctx.fillStyle = "#ffe9a8"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 13px sans-serif";
-    ctx.fillText("Segure Atacar [Espaço] · [Shift] Esquiva na exclamação (!)", 360, MUNDO_H - 35);
+    ctx.fillText("Segure [Espaço] Carregar · [F] Parry · [Shift] Esquiva na exclamação (!)", 360, MUNDO_H - 35);
     ctx.restore();
   }
 
@@ -5494,18 +6027,29 @@ function desenharCenaFloresta() {
   }
 
   const qtdBolsa = totalItens(bolsaTemporaria);
-  caixa(292, 944, 286, 72, 16, "rgba(240, 216, 168, 0.92)", qtdBolsa > 0 ? "#c93a32" : "#6e4726", 4);
-  ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 15px sans-serif";
-  ctx.fillText(`Mochila (${qtdBolsa} em risco)`, 308, 964);
-  const top3 = Object.keys(bolsaTemporaria).filter(k => bolsaTemporaria[k] > 0).slice(0, 3);
+  caixa(292, 944, 210, 72, 16, "rgba(240, 216, 168, 0.92)", qtdBolsa > 0 ? "#c93a32" : "#6e4726", 4);
+  ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 14px sans-serif";
+  ctx.fillText(`Mochila (${qtdBolsa})`, 306, 964);
+  const top3 = Object.keys(bolsaTemporaria).filter(k => bolsaTemporaria[k] > 0).slice(0, 2);
   if (top3.length === 0) {
-    ctx.fillStyle = "#6e4726"; ctx.font = "13px sans-serif"; ctx.fillText("Colete materiais na estrada", 308, 992);
+    ctx.fillStyle = "#6e4726"; ctx.font = "12px sans-serif"; ctx.fillText("Loot na estrada", 306, 992);
   } else {
     top3.forEach((id, i) => {
-      desenharIconeMaterial(ctx, id, 322 + i * 86, 992, 24, obterImgMaterial(id));
-      ctx.fillStyle = "#41220f"; ctx.font = "bold 16px sans-serif"; ctx.fillText("×" + bolsaTemporaria[id], 340 + i * 86, 993);
+      desenharIconeMaterial(ctx, id, 320 + i * 86, 992, 22, obterImgMaterial(id));
+      ctx.fillStyle = "#41220f"; ctx.font = "bold 15px sans-serif"; ctx.fillText("×" + bolsaTemporaria[id], 338 + i * 86, 993);
     });
   }
+
+  // Botão PARRY
+  const parryPronto = parryCD <= 0;
+  circulo(BTN_PARRY_HUD.cx, BTN_PARRY_HUD.cy, BTN_PARRY_HUD.r, parryJanela > 0 ? "#c79a1e" : (parryPronto ? "#6c4a12" : "#4a433d"), parryJanela > 0 ? "#fff6b0" : (parryPronto ? "#ffe066" : "#2b190e"), 4);
+  ctx.fillStyle = parryPronto || parryJanela > 0 ? "#fff8d6" : "#c8bdb0";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "bold 12px sans-serif";
+  ctx.fillText(parryCD > 0 ? parryCD.toFixed(1) : "PARRY", BTN_PARRY_HUD.cx, BTN_PARRY_HUD.cy + 1);
+  ctx.font = "bold 10px sans-serif"; ctx.lineWidth = 3; ctx.strokeStyle = "#1b120c";
+  ctx.strokeText("[F]", BTN_PARRY_HUD.cx, BTN_PARRY_HUD.cy + BTN_PARRY_HUD.r + 9);
+  ctx.fillText("[F]", BTN_PARRY_HUD.cx, BTN_PARRY_HUD.cy + BTN_PARRY_HUD.r + 9);
 
   // Botão DASH
   const dashPronto = dashCD <= 0 && stamina >= 30;
@@ -5515,15 +6059,15 @@ function desenharCenaFloresta() {
     ctx.save();
     ctx.beginPath(); ctx.arc(BTN_DASH_HUD.cx, BTN_DASH_HUD.cy, BTN_DASH_HUD.r - 4, 0, Math.PI * 2); ctx.clip();
     if (!dashPronto) ctx.filter = "grayscale(0.9) brightness(0.45)";
-    ctx.drawImage(imgDash, BTN_DASH_HUD.cx - 32, BTN_DASH_HUD.cy - 32, 64, 64);
+    ctx.drawImage(imgDash, BTN_DASH_HUD.cx - 30, BTN_DASH_HUD.cy - 30, 60, 60);
     ctx.restore();
   }
   ctx.fillStyle = dashPronto ? "#fff" : "#d0c4b8"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
   if (dashCD > 0) ctx.fillText(dashCD.toFixed(1), BTN_DASH_HUD.cx, BTN_DASH_HUD.cy + 1);
   else if (!imgDash) ctx.fillText("DASH", BTN_DASH_HUD.cx, BTN_DASH_HUD.cy - 2);
   ctx.font = "bold 10px sans-serif"; ctx.lineWidth = 3; ctx.strokeStyle = "#1b120c";
-  ctx.strokeText("[Shift]", BTN_DASH_HUD.cx, BTN_DASH_HUD.cy + BTN_DASH_HUD.r + 10);
-  ctx.fillText("[Shift]", BTN_DASH_HUD.cx, BTN_DASH_HUD.cy + BTN_DASH_HUD.r + 10);
+  ctx.strokeText("[Shift]", BTN_DASH_HUD.cx, BTN_DASH_HUD.cy + BTN_DASH_HUD.r + 9);
+  ctx.fillText("[Shift]", BTN_DASH_HUD.cx, BTN_DASH_HUD.cy + BTN_DASH_HUD.r + 9);
 
   // Atalho consumível craftado
   const poc = obterPrimeiroConsumivel();
@@ -5612,10 +6156,11 @@ function desenharCenaFloresta() {
       ctx.restore();
     }
   }
-  ctx.fillStyle = "#fff"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center";
+  ctx.fillStyle = "#fff"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
   ctx.lineWidth = 3; ctx.strokeStyle = "#41220f";
-  ctx.strokeText("ATACAR [Espaço]", BTN_ATAQUE_HUD.cx, BTN_ATAQUE_HUD.cy + BTN_ATAQUE_HUD.r + 14);
-  ctx.fillText("ATACAR [Espaço]", BTN_ATAQUE_HUD.cx, BTN_ATAQUE_HUD.cy + BTN_ATAQUE_HUD.r + 14);
+  const txtAtkBtn = chargeEstagio === 2 ? "SOLTE! MÁX" : (chargeEstagio === 1 ? "SOLTE! CARGA" : "ATACAR / SEGURAR");
+  ctx.strokeText(txtAtkBtn, BTN_ATAQUE_HUD.cx, BTN_ATAQUE_HUD.cy + BTN_ATAQUE_HUD.r + 14);
+  ctx.fillText(txtAtkBtn, BTN_ATAQUE_HUD.cx, BTN_ATAQUE_HUD.cy + BTN_ATAQUE_HUD.r + 14);
 
   // Joystick
   circulo(JOY.x, JOY.y, JOY.raio, "rgba(116, 73, 34, 0.35)");
