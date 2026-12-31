@@ -785,6 +785,11 @@ let ataqueCooldown = 0;
 let ataqueTipo = "punch";
 let ataqueDir = 1;
 let ataqueHitFeito = false;
+let ataqueComboPasso = 0;
+let ataqueComboReset = 0;
+let ataqueBuffer = 0;
+let ataqueSegurado = false;
+let ataqueSeguradoPointer = null;
 let skillsCD = { corte: 0, bola: 0, escudo: 0 };
 let monstroSkillCD = 0;
 let escudoLuzTempo = 0;
@@ -797,7 +802,11 @@ let staminaMax = 100;
 let dashTempo = 0;
 let dashCD = 0;
 let dashDir = 1;
+let dashBuffer = 0;
 let dashRastros = [];
+let esquivaPerfeitaCD = 0;
+let tempoNaFloresta = 0;
+let poeiraPassoTimer = 0;
 let combo = 0;
 let comboTempo = 0;
 let cicloDiaTempo = 48; // começa de dia
@@ -1992,15 +2001,43 @@ function resetarSaveCompleto() {
 }
 
 // ===== DASH, EVENTOS NA ESTRADA, CLIMA, PET E TOASTS =====
+function criarPoeira(x, y, qtd = 2, dir = 0, cor = "rgba(232,208,166,0.72)", tam = 7) {
+  for (let i = 0; i < qtd; i++) {
+    efeitosVFX.push({
+      tipo: "poeira",
+      x: x + (Math.random() - 0.5) * 20,
+      y: y - 4 - Math.random() * 8,
+      vx: -dir * (35 + Math.random() * 55) + (Math.random() - 0.5) * 40,
+      vy: -28 - Math.random() * 44,
+      cor,
+      vida: 0.32 + Math.random() * 0.16,
+      vidaMax: 0.48,
+      raio: tam + Math.random() * 4
+    });
+  }
+}
+
 function executarDash() {
   if (cena !== "floresta") return;
-  if (dashCD > 0 || stamina < 30) return;
+  if (dashCD > 0 || dashTempo > 0 || stamina < 30) {
+    if (stamina >= 20) dashBuffer = 0.18;
+    return;
+  }
+  const eixo = lerEixo();
+  if (eixo !== 0) direcao = eixo > 0 ? 1 : -1;
+  // Dash-cancel: cancela recuperação do ataque para movimentação fluida
+  if (ataqueTempo > 0 && ataqueHitFeito) {
+    ataqueTempo = 0;
+    ataqueCooldown = Math.min(ataqueCooldown, 0.05);
+  }
   stamina = Math.max(0, stamina - 30);
   dashDir = direcao || 1;
   dashTempo = 0.22;
-  dashCD = 0.65;
+  dashCD = 0.62;
+  dashBuffer = 0;
   invulnTempo = Math.max(invulnTempo, 0.30);
   tocarSom("dash");
+  criarPoeira(heroiX - dashDir * 18, HEROI.peY, 5, dashDir, "rgba(180,224,255,0.68)", 8);
   efeitosVFX.push({
     tipo: "punch", x: heroiX, y: HEROI.peY - 82,
     dir: dashDir, cor: "#7ec8ff", vida: 0.24, vidaMax: 0.24, raio: 52
@@ -2521,6 +2558,8 @@ canvas.addEventListener("pointerdown", e => {
     }
   }
   if (Math.hypot(p.x - BTN_ATAQUE_HUD.cx, p.y - BTN_ATAQUE_HUD.cy) <= BTN_ATAQUE_HUD.r + 10) {
+    ataqueSegurado = true;
+    ataqueSeguradoPointer = e.pointerId;
     executarAtaqueBasico();
     return;
   }
@@ -2533,6 +2572,8 @@ canvas.addEventListener("pointerdown", e => {
   if (p.y < MUNDO_H) {
     if (p.x < HEROI.telaX - 60) direcao = -1;
     else if (p.x > HEROI.telaX + 60) direcao = 1;
+    ataqueSegurado = true;
+    ataqueSeguradoPointer = e.pointerId;
     executarAtaqueBasico();
   }
 });
@@ -2792,6 +2833,10 @@ function encerrarPointer(e) {
       if (no) noSelecionadoId = no.id;
     }
   }
+  if (e.pointerId === ataqueSeguradoPointer) {
+    ataqueSegurado = false;
+    ataqueSeguradoPointer = null;
+  }
   soltarJoystick(e);
 }
 canvas.addEventListener("pointerup", encerrarPointer);
@@ -2851,7 +2896,7 @@ addEventListener("keydown", e => {
       if (poc) usarConsumivel(poc);
       return;
     }
-    if (e.code === "Space" || e.code === "KeyJ") { executarAtaqueBasico(); return; }
+    if (e.code === "Space" || e.code === "KeyJ") { teclas.add(e.code); executarAtaqueBasico(); return; }
     if (e.code === "Digit1") { usarSkill("corte"); return; }
     if (e.code === "Digit2") { usarSkill("bola"); return; }
     if (e.code === "Digit3") { usarSkill("escudo"); return; }
@@ -2860,7 +2905,10 @@ addEventListener("keydown", e => {
   teclas.add(e.code);
 });
 addEventListener("keyup", e => teclas.delete(e.code));
-addEventListener("blur", () => { teclas.clear(); joyPointer = null; joyDX = 0; arvoreDrag = null; craftDrag = null; });
+addEventListener("blur", () => {
+  teclas.clear(); joyPointer = null; joyDX = 0; arvoreDrag = null; craftDrag = null;
+  ataqueSegurado = false; ataqueSeguradoPointer = null; ataqueBuffer = 0; dashBuffer = 0;
+});
 
 function lerEixo() {
   if (cena !== "floresta" && !(cena === "vila" && !modalVila)) return 0;
@@ -3076,12 +3124,14 @@ function aplicarDanoNoInimigo(s, multAtk, dirEmpurro, alcanceExtra = 0, corBase 
   }
 
   // Impacto visceral: hitstop + micro-shake + faíscas direcionais
-  ativarImpacto(ehCrit ? 0.045 : 0.022, ehCrit ? 0.14 : 0.075, ehCrit ? 7.5 : 4.0);
+  const ehFinalizador = multAtk >= 1.15 && multAtk < 1.7;
+  ativarImpacto(ehCrit ? 0.045 : (ehFinalizador ? 0.032 : 0.022), ehCrit ? 0.14 : (ehFinalizador ? 0.10 : 0.075), ehCrit ? 7.5 : (ehFinalizador ? 5.2 : 4.0));
   tocarSom(ehCrit ? "crit" : "acerto");
   criarTextoFlutuante(
     `${ehCrit ? "CRIT! " : ""}-${formatarNum(dano)}`,
     s.x, HEROI.peY - ((INIMIGO_SPECS[s.tipo]?.hpBarY || 140) + 18),
-    ehCrit ? "#ffea56" : corBase
+    ehCrit ? "#ffea56" : corBase,
+    ehCrit ? 1.32 : (ehFinalizador ? 1.14 : 1.0)
   );
   efeitosVFX.push({
     tipo: "impacto", x: s.x, y: HEROI.peY - 72,
@@ -3144,10 +3194,12 @@ function aplicarDanoNoInimigo(s, multAtk, dirEmpurro, alcanceExtra = 0, corBase 
   return false;
 }
 
-function executarGolpeMelee(alcance, multAtk, corArco, tipoVfx = "slash", critExtra = 0) {
+function executarGolpeMelee(alcance, multAtk, corArco, tipoVfx = "slash", critExtra = 0, extraVfx = null) {
   efeitosVFX.push({
     tipo: tipoVfx, x: heroiX + ataqueDir * 68, y: HEROI.peY - 82,
-    dir: ataqueDir, cor: corArco, vida: 0.24, vidaMax: 0.24, raio: alcance * 0.62
+    dir: ataqueDir, cor: corArco, vida: 0.24, vidaMax: 0.24, raio: alcance * 0.62,
+    invertY: Boolean(extraVfx?.invertY),
+    finisher: Boolean(extraVfx?.finisher)
   });
   let acertou = 0;
   for (let i = inimigos.length - 1; i >= 0; i--) {
@@ -3155,7 +3207,7 @@ function executarGolpeMelee(alcance, multAtk, corArco, tipoVfx = "slash", critEx
     const dx = s.x - heroiX;
     if (dx * ataqueDir >= -34 && Math.abs(dx) <= alcance) {
       acertou++;
-      const morreu = aplicarDanoNoInimigo(s, multAtk, ataqueDir, 0, corArco, critExtra);
+      const morreu = aplicarDanoNoInimigo(s, multAtk, ataqueDir, extraVfx?.empurrao || 0, corArco, critExtra);
       if (morreu) inimigos.splice(i, 1);
     }
   }
@@ -3181,13 +3233,27 @@ function executarGolpeArea(alcance, multAtk, corArco, tipoVfx = "escudo_pulso", 
 }
 
 function executarAtaqueBasico() {
-  if (cena !== "floresta" || ataqueCooldown > 0) return;
+  if (cena !== "floresta") return;
+  if (ataqueCooldown > 0) {
+    ataqueBuffer = 0.18;
+    return;
+  }
+  const eixo = lerEixo();
+  if (eixo !== 0) direcao = eixo > 0 ? 1 : -1;
+  ataqueBuffer = 0;
   ataqueTipo = obterTipoAtaqueEquipado();
   ataqueDir = direcao;
-  ataqueDuracao = ataqueTipo === "punch" ? 0.24 : (ataqueTipo === "slash" ? 0.26 : 0.30);
-  ataqueCooldown = ataqueDuracao + 0.06;
+  if (ataqueComboReset <= 0) ataqueComboPasso = 0;
+  const passo = ataqueComboPasso;
+  ataqueComboPasso = (passo + 1) % 3;
+  ataqueComboReset = 0.78;
+  ataqueDuracao = ataqueTipo === "punch"
+    ? (passo === 2 ? 0.26 : 0.21)
+    : (ataqueTipo === "slash" ? (passo === 2 ? 0.28 : 0.23) : (passo === 2 ? 0.30 : 0.27));
+  ataqueCooldown = ataqueDuracao + (passo === 2 ? 0.10 : 0.04);
   ataqueTempo = ataqueDuracao;
   ataqueHitFeito = false;
+  if (passo === 2) criarPoeira(heroiX - ataqueDir * 12, HEROI.peY, 3, ataqueDir, "rgba(255,232,170,0.62)", 6);
   tocarSom(ataqueTipo === "slash" ? "corte" : ataqueTipo === "shoot" ? "flecha" : ataqueTipo === "cast" ? "magia" : "soco");
 }
 
@@ -3442,12 +3508,39 @@ function gerenciarSpawnLoot(stats) {
   }
 }
 
-function criarTextoFlutuante(texto, x, y, cor) {
-  textosFlutuantes.push({ texto, x, y, cor: cor || "#fff", vida: 0.9, vidaMax: 0.9 });
+function criarTextoFlutuante(texto, x, y, cor, escala = 1.0) {
+  textosFlutuantes.push({
+    texto,
+    x: x + (Math.random() - 0.5) * 26,
+    y,
+    vx: (Math.random() - 0.5) * 68,
+    vy: -125 - Math.random() * 28,
+    cor: cor || "#fff",
+    escala,
+    vida: 0.92,
+    vidaMax: 0.92
+  });
 }
 
 function aplicarDanoNoHeroi(tipoInimigo, origemX, inimigoRef = null) {
-  if (cena !== "floresta" || invulnTempo > 0) return;
+  if (cena !== "floresta") return;
+  // Esquiva Perfeita: recompensar timing de Dash sem quebrar o balanceamento!
+  if (dashTempo > 0 && esquivaPerfeitaCD <= 0) {
+    esquivaPerfeitaCD = 0.55;
+    stamina = Math.min(staminaMax, stamina + 14);
+    combo += 1;
+    comboTempo = 3.2;
+    if (combo > (progresso.maiorCombo || 0)) progresso.maiorCombo = combo;
+    ativarImpacto(0.045, 0.09, 4.5);
+    tocarSom("dash");
+    efeitosVFX.push({
+      tipo: "escudo_pulso", x: heroiX, y: HEROI.peY - 82,
+      dir: 1, cor: "#7ec8ff", vida: 0.34, vidaMax: 0.34, raio: 92
+    });
+    criarTextoFlutuante("ESQUIVA!", heroiX, HEROI.peY - 210, "#7ec8ff", 1.25);
+    return;
+  }
+  if (invulnTempo > 0) return;
   if (escudoLuzTempo > 0) {
     tocarSom("escudo");
     criarTextoFlutuante("Bloqueado!", heroiX, HEROI.peY - 205, "#fff0a6");
@@ -3668,14 +3761,15 @@ function atualizar(dt) {
     particulasClima.length = 0;
   }
 
+  tempoNaFloresta += dt;
   const stats = calcularStatusHeroi();
   const distAtualM = Math.round(Math.abs(heroiX) / 10);
   if (distAtualM > runAtiva.maxDist) {
     runAtiva.maxDist = distAtualM;
     if (distAtualM > (progresso.melhorRunDist || 0)) progresso.melhorRunDist = distAtualM;
   }
-  if (stats.relEff.regenPctSeg > 0 && heroiHP > 0 && heroiHP < stats.hpMax) {
-    curarHeroi(stats.hpMax * stats.relEff.regenPctSeg * dt, stats);
+  if (stats.regenPctSegTotal > 0 && heroiHP > 0 && heroiHP < stats.hpMax) {
+    curarHeroi(stats.hpMax * stats.regenPctSegTotal * dt, stats);
   }
   for (let i = echoQueue.length - 1; i >= 0; i--) {
     const eq = echoQueue[i];
@@ -3707,8 +3801,15 @@ function atualizar(dt) {
   }
 
   if (invulnTempo > 0) invulnTempo = Math.max(0, invulnTempo - dt);
+  if (esquivaPerfeitaCD > 0) esquivaPerfeitaCD = Math.max(0, esquivaPerfeitaCD - dt);
   if (flashDano > 0) flashDano = Math.max(0, flashDano - dt);
   if (ataqueCooldown > 0) ataqueCooldown = Math.max(0, ataqueCooldown - dt);
+  if (ataqueComboReset > 0) {
+    ataqueComboReset = Math.max(0, ataqueComboReset - dt);
+    if (ataqueComboReset === 0) ataqueComboPasso = 0;
+  }
+  if (ataqueBuffer > 0) ataqueBuffer = Math.max(0, ataqueBuffer - dt);
+  if (dashBuffer > 0) dashBuffer = Math.max(0, dashBuffer - dt);
   if (escudoLuzTempo > 0) escudoLuzTempo = Math.max(0, escudoLuzTempo - dt);
   if (buffCarapacaTempo > 0) buffCarapacaTempo = Math.max(0, buffCarapacaTempo - dt);
   if (monstroSkillCD > 0) monstroSkillCD = Math.max(0, monstroSkillCD - dt);
@@ -3718,6 +3819,14 @@ function atualizar(dt) {
   }
   for (const k of Object.keys(skillsCD)) {
     if (skillsCD[k] > 0) skillsCD[k] = Math.max(0, skillsCD[k] - dt);
+  }
+  // Executa imediatamente inputs em buffer ou ataque segurado
+  if (dashBuffer > 0 && dashCD <= 0 && dashTempo <= 0 && stamina >= 30) {
+    executarDash();
+  }
+  const querAtacar = ataqueBuffer > 0 || ataqueSegurado || teclas.has("Space") || teclas.has("KeyJ");
+  if (querAtacar && ataqueCooldown <= 0 && dashTempo <= 0.06) {
+    executarAtaqueBasico();
   }
 
   // Mascote ativo (cura periódica ou ataque automático)
@@ -3756,24 +3865,40 @@ function atualizar(dt) {
   if (ataqueTempo > 0) {
     ataqueTempo = Math.max(0, ataqueTempo - dt);
     const prog = 1 - ataqueTempo / Math.max(0.01, ataqueDuracao);
-    if (!ataqueHitFeito && prog >= 0.28) {
+    const passoAtual = (ataqueComboPasso + 2) % 3;
+    const ehFin = passoAtual === 2;
+    if ((ataqueTipo === "slash" || ataqueTipo === "punch") && prog < 0.45) {
+      heroiX += ataqueDir * (ehFin ? 115 : 58) * dt;
+    }
+    if (!ataqueHitFeito && prog >= 0.24) {
       ataqueHitFeito = true;
       if (ataqueTipo === "shoot") {
         projeteis.push({
           ehInimigo: false, tipo: "flecha", x: heroiX + ataqueDir * 52, y: HEROI.peY - 96,
-          vx: ataqueDir * 760, multAtk: 1.25, raio: 18, vida: 1.15, perfura: false,
-          atingidos: new Set(), cor: "#f6e6c4"
+          vx: ataqueDir * (ehFin ? 860 : 760), multAtk: ehFin ? 1.38 : 1.22,
+          raio: ehFin ? 21 : 18, vida: 1.15, perfura: ehFin,
+          atingidos: new Set(), cor: ehFin ? "#ffe066" : "#f6e6c4"
         });
       } else if (ataqueTipo === "cast") {
         projeteis.push({
           ehInimigo: false, tipo: "orbe_arcano", x: heroiX + ataqueDir * 52, y: HEROI.peY - 96,
-          vx: ataqueDir * 540, multAtk: 1.35, raio: 20, vida: 1.35, perfura: false,
-          atingidos: new Set(), cor: "#80e8ff"
+          vx: ataqueDir * (ehFin ? 620 : 540), multAtk: ehFin ? 1.48 : 1.32,
+          raio: ehFin ? 24 : 20, vida: 1.35, perfura: ehFin,
+          atingidos: new Set(), cor: ehFin ? "#c988ff" : "#80e8ff"
         });
       } else if (ataqueTipo === "slash") {
-        executarGolpeMelee(168, 1.25, "#fff2c2", "slash");
+        const corArco = passoAtual === 0 ? "#fff2c2" : (passoAtual === 1 ? "#bfeaff" : "#ffe066");
+        executarGolpeMelee(ehFin ? 184 : 168, ehFin ? 1.42 : (passoAtual === 1 ? 1.28 : 1.22), corArco, ehFin ? "corte_duplo" : "slash", ehFin ? 0.08 : 0, {
+          invertY: passoAtual === 1,
+          finisher: ehFin,
+          empurrao: ehFin ? 130 : 0
+        });
       } else {
-        executarGolpeMelee(138, 1.0, "#ffd480", "punch");
+        const corArco = ehFin ? "#ffe066" : "#ffd480";
+        executarGolpeMelee(ehFin ? 152 : 138, ehFin ? 1.18 : 1.0, corArco, "punch", ehFin ? 0.06 : 0, {
+          finisher: ehFin,
+          empurrao: ehFin ? 110 : 0
+        });
       }
     }
   }
@@ -3787,12 +3912,20 @@ function atualizar(dt) {
   else knockbackVX = 0;
 
   const eixo = lerEixo();
-  const fatorAndar = ataqueTempo > 0 ? 0.35 : 1.0;
+  const fatorAndar = ataqueTempo > 0 ? 0.42 : 1.0;
   if (eixo !== 0) {
     heroiX += eixo * stats.velocidade * fatorAndar * dt;
     if (ataqueTempo <= 0) direcao = eixo > 0 ? 1 : -1;
     tempoAndando += dt;
-  } else tempoAndando = 0;
+    poeiraPassoTimer -= dt;
+    if (poeiraPassoTimer <= 0 && dashTempo <= 0) {
+      poeiraPassoTimer = 0.22;
+      criarPoeira(heroiX - direcao * 10, HEROI.peY, 1, direcao, "rgba(232,208,166,0.58)", 5);
+    }
+  } else {
+    tempoAndando = 0;
+    poeiraPassoTimer = 0;
+  }
 
   distPercorridaQuest += Math.abs(heroiX - ultimoHeroiXQuest) / 10;
   ultimoHeroiXQuest = heroiX;
@@ -3814,6 +3947,12 @@ function atualizar(dt) {
   for (let i = coletaveis.length - 1; i >= 0; i--) {
     const c = coletaveis[i];
     c.fase += dt * 3.8;
+    const dxC = heroiX - c.x;
+    const distC = Math.abs(dxC);
+    // Puxão magnético suave quando chega perto (coleta real permanece no raioColeta)
+    if (distC > stats.raioColeta * 0.4 && distC <= stats.raioColeta * 1.55) {
+      c.x += Math.sign(dxC) * Math.max(90, stats.velocidade * 1.15) * dt;
+    }
     if (Math.abs(heroiX - c.x) <= stats.raioColeta) {
       adicionarItem(bolsaTemporaria, c.itemId, 1);
       const m = MATERIAIS[c.itemId];
@@ -3821,7 +3960,7 @@ function atualizar(dt) {
         curarHeroi(stats.hpMax * pet.bonus.curaLoot, stats);
       }
       tocarSom("loot");
-      criarTextoFlutuante("+1 " + m.nome, c.x, HEROI.peY - 82, m.brilho);
+      criarTextoFlutuante("+1 " + m.nome, c.x, HEROI.peY - 82, m.brilho, 0.92);
       coletaveis.splice(i, 1);
     }
   }
@@ -3872,8 +4011,15 @@ function atualizar(dt) {
   }
 
   for (let i = textosFlutuantes.length - 1; i >= 0; i--) {
-    textosFlutuantes[i].vida -= dt; textosFlutuantes[i].y -= 54 * dt;
-    if (textosFlutuantes[i].vida <= 0) textosFlutuantes.splice(i, 1);
+    const tf = textosFlutuantes[i];
+    tf.vida -= dt;
+    tf.x += (tf.vx || 0) * dt;
+    tf.y += (tf.vy !== undefined ? tf.vy : -54) * dt;
+    if (tf.vy !== undefined) {
+      tf.vy += 240 * dt;
+      tf.vx *= Math.pow(0.18, dt);
+    }
+    if (tf.vida <= 0) textosFlutuantes.splice(i, 1);
   }
 }
 
@@ -4016,6 +4162,20 @@ function desenharCenaFloresta() {
       ctx.drawImage(img, -spec.ancoraX, -spec.ancoraY);
       ctx.restore();
     }
+    if (s.estado === "prepara") {
+      // Telegraph claro p/ facilitar leitura e Esquiva Perfeita no início
+      const pulsoAv = 0.55 + Math.sin(s.timer * 32) * 0.45;
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 92, 74, ${pulsoAv.toFixed(2)})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(tx, HEROI.peY, (infoSpec.sombraR || 44) + 14, 15, 0, 0, Math.PI * 2); ctx.stroke();
+      const exY = HEROI.peY - s.yOffset - (infoSpec.hpBarY || 140) - 24;
+      ctx.fillStyle = "#ffea56"; ctx.font = "900 28px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.lineWidth = 5; ctx.strokeStyle = "#7a1414";
+      ctx.strokeText("!", tx, exY);
+      ctx.fillText("!", tx, exY);
+      ctx.restore();
+    }
     if (s.hp < s.hpMax || s.elite) {
       const bw = s.elite ? 88 : 74, bh = 10, bx = tx - bw / 2, by = HEROI.peY - s.yOffset - (infoSpec.hpBarY || 140);
       const frac = Math.max(0, Math.min(1, s.hp / Math.max(1, s.hpMax)));
@@ -4110,11 +4270,21 @@ function desenharCenaFloresta() {
       ctx.restore();
       continue;
     }
+    if (fx.tipo === "poeira") {
+      const elap = fx.vidaMax - fx.vida;
+      ctx.translate(fxX + (fx.vx || 0) * elap, fx.y + (fx.vy || 0) * elap);
+      ctx.fillStyle = fx.cor || "rgba(232,208,166,0.65)";
+      ctx.beginPath();
+      ctx.arc(0, 0, (fx.raio || 6) * (1.35 - t * 0.55), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      continue;
+    }
     ctx.translate(fxX, fx.y);
     if (fx.tipo === "slash" || fx.tipo === "corte_duplo") {
-      ctx.scale(fx.dir, 1);
+      ctx.scale(fx.dir, fx.invertY ? -1 : 1);
       ctx.strokeStyle = fx.cor;
-      ctx.lineWidth = fx.tipo === "corte_duplo" ? 20 * t : 14 * t;
+      ctx.lineWidth = (fx.tipo === "corte_duplo" || fx.finisher) ? 20 * t : 14 * t;
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.arc(-18, 0, fx.raio, -1.08, 1.08);
@@ -4124,6 +4294,13 @@ function desenharCenaFloresta() {
       ctx.beginPath();
       ctx.arc(-18, 0, fx.raio + 2, -0.95, 0.95);
       ctx.stroke();
+      if (fx.finisher) {
+        ctx.strokeStyle = "#ffe866";
+        ctx.lineWidth = Math.max(1.5, 4 * t);
+        ctx.beginPath();
+        ctx.arc(-18, 0, fx.raio + 16, -0.78, 0.78);
+        ctx.stroke();
+      }
     } else if (fx.tipo === "punch") {
       ctx.strokeStyle = fx.cor; ctx.lineWidth = 9 * t;
       ctx.beginPath(); ctx.arc(0, 0, fx.raio * (1.2 - t * 0.5), 0, Math.PI * 2); ctx.stroke();
@@ -4155,11 +4332,19 @@ function desenharCenaFloresta() {
     ctx.restore();
   }
 
-  ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 26px sans-serif";
+  ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
   for (const t of textosFlutuantes) {
-    ctx.globalAlpha = Math.max(0, t.vida / t.vidaMax);
-    ctx.lineWidth = 6; ctx.strokeStyle = "#41220f"; ctx.strokeText(t.texto, HEROI.telaX + (t.x - heroiX), t.y);
-    ctx.fillStyle = t.cor; ctx.fillText(t.texto, HEROI.telaX + (t.x - heroiX), t.y);
+    const frac = Math.max(0, t.vida / t.vidaMax);
+    const pop = frac > 0.78 ? 1 + (frac - 0.78) * 1.8 : 1;
+    const esc = (t.escala || 1) * pop;
+    ctx.globalAlpha = Math.min(1, frac * 1.45);
+    ctx.save();
+    ctx.translate(HEROI.telaX + (t.x - heroiX), t.y);
+    ctx.scale(esc, esc);
+    ctx.font = "bold 25px sans-serif";
+    ctx.lineWidth = 5.5; ctx.strokeStyle = "#41220f"; ctx.strokeText(t.texto, 0, 0);
+    ctx.fillStyle = t.cor; ctx.fillText(t.texto, 0, 0);
+    ctx.restore();
   }
   ctx.restore();
 
@@ -4258,6 +4443,38 @@ function desenharCenaFloresta() {
     const nm = b.tipo === "buff_atk" ? `ATQ +${b.valor}` : b.tipo === "buff_def" ? `DEF +${b.valor}` : b.tipo === "buff_vel" ? `VEL +${b.valor}` : b.tipo === "buff_xp" ? `XP ×${b.valor}` : `ROUBO ×${b.valor}`;
     ctx.fillText(`${nm} (${Math.ceil(b.tempo)}s)`, 113, 125 + i * 36);
   });
+
+  // Seta discreta para eventos fora da tela (Baú / Altar / Portal)
+  let evProx = null, menorDistEv = 1000;
+  for (const ev of eventosMapa) {
+    if (ev.usado) continue;
+    const txEv = HEROI.telaX + (ev.x - heroiX);
+    if (txEv >= 16 && txEv <= LARGURA - 16) continue;
+    const dEv = Math.abs(ev.x - heroiX);
+    if (dEv < menorDistEv) { menorDistEv = dEv; evProx = ev; }
+  }
+  if (evProx) {
+    const dirEv = evProx.x > heroiX ? 1 : -1;
+    const exS = dirEv > 0 ? LARGURA - 36 : 36;
+    const pulsoS = Math.sin(performance.now() * 0.008) * 4;
+    const corEv = evProx.tipo === "bau" ? "#f2c14e" : evProx.tipo === "altar_cura" ? "#6ec94b" : evProx.tipo === "fenda_proibida" ? "#ff3b4e" : "#78ffe0";
+    ctx.save();
+    circulo(exS + pulsoS * dirEv, HEROI.peY - 120, 20, "rgba(27,18,12,0.82)", corEv, 3);
+    ctx.fillStyle = corEv; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 22px sans-serif";
+    ctx.fillText(dirEv > 0 ? "›" : "‹", exS + pulsoS * dirEv, HEROI.peY - 121);
+    ctx.restore();
+  }
+
+  // Dica inicial discreta (desaparece automaticamente após 2 abates ou 22s)
+  if (tempoNaFloresta < 22 && (progresso.abatesTotais || 0) < 2) {
+    const fadeD = tempoNaFloresta > 18 ? Math.max(0, (22 - tempoNaFloresta) / 4) : 1;
+    ctx.save();
+    ctx.globalAlpha = fadeD * 0.92;
+    caixa(150, MUNDO_H - 52, 420, 34, 12, "rgba(27,18,12,0.82)", "#f2c14e", 2);
+    ctx.fillStyle = "#ffe9a8"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 13px sans-serif";
+    ctx.fillText("Segure Atacar [Espaço] · [Shift] Esquiva na exclamação (!)", 360, MUNDO_H - 35);
+    ctx.restore();
+  }
 
   desenharToasts();
   ctx.restore();
