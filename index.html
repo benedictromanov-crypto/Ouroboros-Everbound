@@ -163,6 +163,130 @@
     0% { transform: scale(2.4); opacity: 0; }
     100% { transform: scale(1); opacity: 1; }
   }
+
+  /* ===== PORTAL DA EXPEDICAO & DRAFT DE RELIQUIAS ===== */
+  .exp-card, .draft-card-wrap {
+    width: 100%; max-width: 520px;
+    background: linear-gradient(180deg, #f3dca8 0%, #dfc082 100%);
+    border: 4px solid #41220f;
+    box-shadow: 0 0 0 3px #f2c14e, 0 24px 60px rgba(0, 0, 0, 0.84);
+    border-radius: 20px;
+    padding: 20px 18px;
+    color: #2b190e;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  .exp-card.qd, .draft-card-wrap.qd {
+    background:
+      linear-gradient(180deg, rgba(46, 10, 18, 0.94) 0%, rgba(16, 3, 7, 0.98) 100%),
+      url("assets/ui/fundo_quebra_dimensional.png") center/cover no-repeat;
+    border-color: #ff2438;
+    box-shadow: 0 0 0 2px #4a0b15, 0 24px 64px rgba(0, 0, 0, 0.92);
+    color: #ffe8eb;
+  }
+  .exp-header { text-align: center; margin-bottom: 12px; }
+  .exp-title {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 22px; font-weight: 900; letter-spacing: 0.5px;
+    color: #41220f;
+  }
+  .exp-card.qd .exp-title, .draft-card-wrap.qd .exp-title { color: #ff5c6c; }
+  .exp-sub {
+    font-size: 13px; font-weight: 700; color: #6e4726; margin-top: 4px;
+  }
+  .exp-card.qd .exp-sub, .draft-card-wrap.qd .exp-sub { color: #f6cfa3; }
+  .exp-qd-info {
+    display: none;
+    margin-bottom: 12px; padding: 10px 12px;
+    border-radius: 12px; border: 2px solid #ff3b4e;
+    background: rgba(94, 12, 24, 0.68);
+    font-size: 12px; font-weight: 700; color: #ffd4da;
+    line-height: 1.35; text-align: center;
+  }
+  .exp-card.qd .exp-qd-info { display: block; }
+  .mod-grid {
+    display: flex; flex-direction: column; gap: 8px;
+    margin-bottom: 14px;
+  }
+  .mod-btn {
+    width: 100%; min-height: 68px; padding: 10px 12px;
+    border-radius: 12px; border: 3px solid #6e4726;
+    background: #ebd09b; color: #2b190e;
+    text-align: left; cursor: pointer;
+    display: flex; flex-direction: column; gap: 3px;
+    transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
+  }
+  .exp-card.qd .mod-btn {
+    background: rgba(42, 18, 26, 0.9); border-color: #7d3b46; color: #f6e6c4;
+  }
+  .mod-btn.ativo {
+    background: #41220f; border-color: #f2c14e; color: #fff8e8;
+    box-shadow: 0 0 0 2px #c93a32;
+  }
+  .exp-card.qd .mod-btn.ativo {
+    background: #52101d; border-color: #ff3b4e;
+    box-shadow: 0 0 0 2px #f2c14e;
+  }
+  .mod-btn:disabled { opacity: 0.52; cursor: not-allowed; }
+  .mod-top {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 900;
+  }
+  .mod-risco { font-size: 12px; font-weight: 700; color: #a3251e; }
+  .mod-btn.ativo .mod-risco, .exp-card.qd .mod-risco { color: #ff8c96; }
+  .mod-recomp { font-size: 12px; font-weight: 700; color: #2d6a22; }
+  .mod-btn.ativo .mod-recomp, .exp-card.qd .mod-recomp { color: #a6f08c; }
+  .exp-actions {
+    display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px;
+  }
+  .btn-sec {
+    min-height: 48px; border-radius: 12px; border: 3px solid #41220f;
+    background: #8a5a2b; color: #fff8e8;
+    font-size: 15px; font-weight: 800; cursor: pointer;
+  }
+  .btn-prim {
+    min-height: 48px; border-radius: 12px; border: 3px solid #41220f;
+    background: linear-gradient(180deg, #d6453a 0%, #a3251e 100%);
+    color: #fff8e8; font-size: 16px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 3px 0 #41220f;
+  }
+
+  .relic-grid {
+    display: flex; flex-direction: column; gap: 10px;
+    margin-top: 12px;
+  }
+  .relic-btn {
+    width: 100%; min-height: 92px; padding: 12px 14px;
+    border-radius: 14px; border: 3px solid #6e4726;
+    background: #ebd09b; color: #2b190e;
+    text-align: left; cursor: pointer;
+    display: flex; align-items: center; gap: 12px;
+    transition: transform 0.1s ease, border-color 0.12s ease;
+  }
+  .relic-btn:hover { transform: translateY(-2px); border-color: #c93a32; }
+  .relic-btn.proibida {
+    background: linear-gradient(135deg, #3b0d17 0%, #1d060b 100%);
+    border-color: #ff2438; color: #ffe8eb;
+    box-shadow: inset 0 0 18px rgba(255, 36, 56, 0.25);
+  }
+  .relic-badge {
+    width: 48px; height: 48px; flex-shrink: 0;
+    border-radius: 10px; border: 2px solid #41220f;
+    background: #41220f; color: #f2c14e;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900; overflow: hidden;
+  }
+  .relic-btn.proibida .relic-badge {
+    border-color: #ff2438; background: #26070d;
+  }
+  .relic-badge img { width: 42px; height: 42px; object-fit: contain; }
+  .relic-info { flex: 1; min-width: 0; }
+  .relic-nome { font-size: 16px; font-weight: 900; color: #41220f; }
+  .relic-btn.proibida .relic-nome { color: #ff6b7a; }
+  .relic-cat { font-size: 11px; font-weight: 800; color: #6e4726; margin: 2px 0; }
+  .relic-btn.proibida .relic-cat { color: #f2c14e; }
+  .relic-desc { font-size: 13px; font-weight: 600; color: #2b190e; line-height: 1.3; }
+  .relic-btn.proibida .relic-desc { color: #f6e6c4; }
 </style>
 </head>
 <body>
@@ -193,6 +317,31 @@
   </div>
 </div>
 
+<div id="expedition-modal" class="overlay-modal oculto">
+  <div id="exp-card" class="exp-card">
+    <div class="exp-header">
+      <div class="exp-title">PORTAL DA EXPEDIÇÃO</div>
+      <div id="exp-subtitle" class="exp-sub">Escolha pactos de risco e recompensa para esta corrida</div>
+    </div>
+    <div id="exp-qd-info" class="exp-qd-info"></div>
+    <div id="exp-mod-list" class="mod-grid"></div>
+    <div class="exp-actions">
+      <button id="exp-cancel-btn" class="btn-sec" type="button">Voltar</button>
+      <button id="exp-start-btn" class="btn-prim" type="button">Iniciar Expedição</button>
+    </div>
+  </div>
+</div>
+
+<div id="relic-draft-overlay" class="overlay-modal oculto">
+  <div id="draft-card" class="draft-card-wrap">
+    <div class="exp-header">
+      <div id="draft-title" class="exp-title">RELÍQUIA DE RUN</div>
+      <div id="draft-sub" class="exp-sub">Escolha 1 relíquia (ou pressione 1, 2 ou 3)</div>
+    </div>
+    <div id="relic-draft-cards" class="relic-grid"></div>
+  </div>
+</div>
+
 <div id="quebra-intro-overlay" class="quebra-overlay oculto">
   <div id="quebra-msg" class="quebra-titulo">BEM VINDO A QUEBRA DIMENSIONAL, SEU SOFRIMENTO É MINHA FELICIDADE</div>
   <div id="quebra-countdown" class="quebra-contador">5</div>
@@ -215,10 +364,14 @@ import {
   TITULOS, TITULO_POR_ID, ITENS_LOJA, CONQUISTAS,
   gerarContratos, obterRankCombo, maestriaInimigo
 } from "./js/data/worldData.js";
-import { tocarSom, alternarMudo, somEstaMudo, atualizarMusica, pararMusica, desbloquearAudio } from "./js/systems/audio.js";
+import { tocarSom, alternarMudo, somEstaMudo } from "./js/systems/audio.js";
 import { ABAS_BAU, maxScrollAbaExtra, desenharAbaExtra, descreverEncanto } from "./js/systems/worldUI.js";
 import { obterRankPorIndex, checarRequisitosRankUp, obterBuffsRank } from "./js/data/rankSystem.js";
 import { desenharHeroiCompleto, desenharEmblemaRank } from "./js/systems/playerSprites.js";
+import {
+  RELIQUIAS_RUN, RELIQUIA_POR_ID, MODIFICADORES_RUN, MODIFICADOR_POR_ID,
+  BENCAOS_PROIBIDAS, custoBencaoProibida, somarEfeitosReliquias, sortearOpcoesReliquia
+} from "./js/data/reliquiasData.js";
 
 // ===== CONFIGURAÇÃO =====
 const LARGURA = 720, ALTURA = 1280;
@@ -542,13 +695,31 @@ let confirmandoReset = false;
 let avisoVila = "";
 let avisoVilaTempo = 0;
 let quebraIntroAtiva = false;
+let expeditionModalAberto = false;
+let draftReliquiaAtiva = false;
+let opcoesDraftAtual = [];
+let draftFila = [];
+let regenRunTimer = 0;
+let echoQueue = [];
+function criarRunPadrao() {
+  return {
+    reliquias: [],
+    modificadores: [],
+    abates: 0,
+    elites: 0,
+    maxDist: 0,
+    fragmentos: 0,
+    proxDraftAbate: 4
+  };
+}
+let runAtiva = criarRunPadrao();
 
 // Vila (zona segura caminhável)
 let vilaX = 340;
 let vilaDirecao = 1;
 let vilaAndando = 0;
 let modalVila = null;         // null | "bau"
-let abaBau = "status";        // status | rank | equipamentos | materiais | ...
+let abaBau = "status";        // status | rank | equipamentos | materiais | ... | abismo
 let scrollBau = 0;
 let confirmandoRankUp = false;
 
@@ -1032,6 +1203,41 @@ function skillDesbloqueada(id) {
   return false;
 }
 
+function obterBencaoNivel(id) {
+  if (!progresso.quebraDimensional) return 0;
+  return progresso.bencaosProibidas?.[id] || 0;
+}
+
+function obterModificadoresEfeitos(mods = runAtiva.modificadores) {
+  const soma = {
+    inimigoHp: 1, inimigoAtk: 1, inimigoDef: 1, inimigoVel: 1,
+    eliteChance: 0.14, xpMult: 1, ouroMult: 1, lootMult: 1,
+    cdr: 0, habMult: 1, pontosLoopMult: 1, refinoEliteBonus: 0,
+    comecaProibida: false, bonusFragmentos: 0
+  };
+  for (const id of mods) {
+    const m = MODIFICADOR_POR_ID[id];
+    if (!m || !m.efeito) continue;
+    if (m.exclusivoQD && !progresso.quebraDimensional) continue;
+    const e = m.efeito;
+    if (e.inimigoHp) soma.inimigoHp *= e.inimigoHp;
+    if (e.inimigoAtk) soma.inimigoAtk *= e.inimigoAtk;
+    if (e.inimigoDef) soma.inimigoDef *= e.inimigoDef;
+    if (e.inimigoVel) soma.inimigoVel *= e.inimigoVel;
+    if (e.eliteChance) soma.eliteChance = Math.max(soma.eliteChance, e.eliteChance);
+    if (e.xpMult) soma.xpMult *= e.xpMult;
+    if (e.ouroMult) soma.ouroMult *= e.ouroMult;
+    if (e.lootMult) soma.lootMult *= e.lootMult;
+    if (e.cdr) soma.cdr += e.cdr;
+    if (e.habMult) soma.habMult *= e.habMult;
+    if (e.pontosLoopMult) soma.pontosLoopMult *= e.pontosLoopMult;
+    if (e.refinoEliteBonus) soma.refinoEliteBonus += e.refinoEliteBonus;
+    if (e.comecaProibida) soma.comecaProibida = true;
+    if (e.bonusFragmentos) soma.bonusFragmentos += e.bonusFragmentos;
+  }
+  return soma;
+}
+
 function calcularStatusHeroi() {
   const eff = obterEfeitos();
   const equip = somarStatsEquipados(progresso);
@@ -1043,6 +1249,11 @@ function calcularStatusHeroi() {
   const qd = Boolean(progresso.quebraDimensional);
   const rankBuff = obterBuffsRank(rank, qd);
   const qdFator = qd ? 0.1 : 1.0;
+
+  const emRun = cena === "floresta" || cena === "loop_resumo";
+  const modEff = emRun ? obterModificadoresEfeitos(runAtiva.modificadores) : obterModificadoresEfeitos([]);
+  const nvSangue = obterBencaoNivel("bencao_sangue_eterno");
+  const nvPassos = obterBencaoNivel("bencao_passos_abismo");
 
   const nivel = Math.max(1, progresso.nivel || 1);
   const niveisExtras = Math.max(0, nivel - 1);
@@ -1074,43 +1285,56 @@ function calcularStatusHeroi() {
   const petEssPct = pet?.bonus?.essPct ? pet.bonus.essPct + (pet.bonus.essPorNv || 0) * (pet.nv - 1) : 0;
   const petHabMult = pet?.bonus?.habMult || 1;
 
+  // Primeira passada p/ hpMax com relíquias sem berserk, depois calcula hpFrac para Coroa do Sofrimento
+  const relBase = emRun ? somarEfeitosReliquias(runAtiva.reliquias, runAtiva.abates, 1) : somarEfeitosReliquias([], 0, 1);
+  const hpMaxBruto = (HEROI.hpBase + hpNivel + eff.hpBase + equip.hpMax + hpRoubado) *
+    (1 + eff.hpPct + enc.hpPct + (tit?.bonus?.hpPct || 0) + relBase.hpPct + nvSangue * 0.20) *
+    multAsc * rankBuff.hpMult;
+  const hpMax = Math.max(0.5, hpMaxBruto * qdFator);
+  const hpFrac = Math.max(0, Math.min(1, heroiHP / Math.max(0.5, hpMax)));
+  const relEff = emRun ? somarEfeitosReliquias(runAtiva.reliquias, runAtiva.abates, hpFrac) : relBase;
+
   let taxaRoubo = 0;
   if (eff.desbloqueiaRoubo) {
     taxaRoubo = ROUBO_BASE * (1 + eff.rouboSomaPct) * eff.rouboMult * buffRouboMult * multAsc * rankBuff.habMult;
   }
 
-  const hpMaxBruto = (HEROI.hpBase + hpNivel + eff.hpBase + equip.hpMax + hpRoubado) * (1 + eff.hpPct + enc.hpPct + (tit?.bonus?.hpPct || 0)) * multAsc * rankBuff.hpMult;
-  const atkBruto = (HEROI.atkBase + atkNivel + eff.atkBase + equip.atk + buffAtk + atkRoubado) * (1 + enc.atkPct + (tit?.bonus?.atkPct || 0)) * multAsc * rankBuff.atkMult;
-  const defBruto = (HEROI.defBase + defNivel + eff.defBase + equip.def + enc.defAdd + buffDef + defRoubado) * multAsc * rankBuff.defMult;
-  const velBruta = VELOCIDADE_BASE + velNivel + eff.velAdd + equip.vel + buffVel + enc.velAdd + petVel + rankBuff.velAdd;
+  const atkBruto = (HEROI.atkBase + atkNivel + eff.atkBase + equip.atk + buffAtk + atkRoubado) *
+    (1 + enc.atkPct + (tit?.bonus?.atkPct || 0) + relEff.atkPct + nvSangue * 0.25) *
+    multAsc * rankBuff.atkMult;
+  const defBruto = (HEROI.defBase + defNivel + eff.defBase + equip.def + enc.defAdd + buffDef + defRoubado) *
+    (1 + relEff.defPct) * multAsc * rankBuff.defMult;
+  const velBruta = VELOCIDADE_BASE + velNivel + eff.velAdd + equip.vel + buffVel + enc.velAdd + petVel + rankBuff.velAdd + relEff.velAdd + nvPassos * 30;
 
   return {
     nivel,
     niveisExtras,
     eff,
+    relEff,
+    modEff,
     equip,
     enc,
     pet,
     rank,
     rankBuff,
     multAsc,
-    hpMax: Math.max(0.5, hpMaxBruto * qdFator),
+    hpMax,
     atk: Math.max(0.05, atkBruto * qdFator),
     def: defBruto * qdFator,
-    crit: Math.min(0.95, critNivel + eff.critChance + equip.crit + enc.critAdd + (tit?.bonus?.critAdd || 0) + rankBuff.critAdd),
-    critMult: 1.5 + eff.critMult + enc.critMultAdd,
+    crit: Math.min(0.95, critNivel + eff.critChance + equip.crit + enc.critAdd + (tit?.bonus?.critAdd || 0) + rankBuff.critAdd + relEff.critAdd + nvPassos * 0.04),
+    critMult: 1.5 + eff.critMult + enc.critMultAdd + relEff.critMultAdd,
     velocidade: Math.max(2, velBruta * qdFator),
     tempoInvuln: HEROI.tempoInvulnBase + eff.invulnAdd,
-    ancorasMax: eff.ancoraExtra,
+    ancorasMax: eff.ancoraExtra + relEff.ancoraRun,
     taxaRoubo,
-    raioColeta: 68 + eff.raioColeta + petColeta,
+    raioColeta: 68 + eff.raioColeta + petColeta + relEff.coletaAdd,
     intervaloLoot: Math.max(110, Math.round(290 / (1 + eff.freqLoot))),
-    xpMultExtra: (1 + petXpPct + enc.xpPct + (tit?.bonus?.xpPct || 0)) * buffXpMult * multAsc * rankBuff.xpMult,
-    ouroMultExtra: (1 + petOuroPct + enc.ouroPct + (tit?.bonus?.ouroPct || 0)) * multAsc * rankBuff.ouroMult,
+    xpMultExtra: (1 + petXpPct + enc.xpPct + (tit?.bonus?.xpPct || 0) + relEff.xpPct) * buffXpMult * multAsc * rankBuff.xpMult * modEff.xpMult,
+    ouroMultExtra: (1 + petOuroPct + enc.ouroPct + (tit?.bonus?.ouroPct || 0) + relEff.ouroPct) * multAsc * rankBuff.ouroMult * modEff.ouroMult,
     essMultExtra: (1 + petEssPct) * multAsc,
-    habMultExtra: petHabMult * enc.habMult * (tit?.bonus?.habMult || 1) * multAsc * rankBuff.habMult,
-    cdr: Math.min(0.55, enc.cdr + Math.min(0.25, combo * 0.005)),
-    danoComboMult: 1 + Math.min(1.0, combo * 0.02)
+    habMultExtra: petHabMult * enc.habMult * (tit?.bonus?.habMult || 1) * multAsc * rankBuff.habMult * relEff.habMult * modEff.habMult,
+    cdr: Math.min(0.75, enc.cdr + relEff.cdr + modEff.cdr + Math.min(0.25, combo * 0.005)),
+    danoComboMult: 1 + Math.min(1.0 + relEff.comboExtraMax, combo * (0.02 + relEff.comboExtraMax * 0.02))
   };
 }
 
@@ -1240,10 +1464,188 @@ function quebrarTexto(texto, x, y, larguraMax, alturaLinha) {
   if (linha.trim()) ctx.fillText(linha.trim(), x, ly);
 }
 
+// ===== PORTAL DA EXPEDICAO & DRAFT DE RELIQUIAS =====
+const elExpModal = document.getElementById("expedition-modal");
+const elExpCard = document.getElementById("exp-card");
+const elExpSub = document.getElementById("exp-subtitle");
+const elExpQdInfo = document.getElementById("exp-qd-info");
+const elExpModList = document.getElementById("exp-mod-list");
+const elExpCancelBtn = document.getElementById("exp-cancel-btn");
+const elExpStartBtn = document.getElementById("exp-start-btn");
+
+const elDraftOverlay = document.getElementById("relic-draft-overlay");
+const elDraftCardWrap = document.getElementById("draft-card");
+const elDraftTitle = document.getElementById("draft-title");
+const elDraftSub = document.getElementById("draft-sub");
+const elDraftCards = document.getElementById("relic-draft-cards");
+
+function renderizarPortalExpedicao() {
+  const qd = Boolean(progresso.quebraDimensional);
+  elExpCard.classList.toggle("qd", qd);
+  const bioma = obterBiomaAtual();
+  const dif = obterDificuldadeAtual();
+  elExpSub.textContent = `${bioma.nome} · Dificuldade ${dif.nome}`;
+  if (qd) {
+    const nvS = obterBencaoNivel("bencao_sangue_eterno");
+    const nvP = obterBencaoNivel("bencao_passos_abismo");
+    const nvT = obterBencaoNivel("bencao_colecionador_proibido");
+    elExpQdInfo.textContent = `QUEBRA DIMENSIONAL · Fragmentos: ${progresso.fragmentosProibidos || 0} · Bênçãos: Sangue Nv.${nvS} / Passos Nv.${nvP} / Tomo Nv.${nvT}`;
+  }
+  const ativos = new Set(progresso.modificadoresAtivos || []);
+  elExpModList.innerHTML = "";
+  for (const mod of MODIFICADORES_RUN) {
+    const bloqueado = mod.exclusivoQD && !qd;
+    const ativo = !bloqueado && ativos.has(mod.id);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mod-btn" + (ativo ? " ativo" : "");
+    btn.disabled = bloqueado;
+    btn.innerHTML = `
+      <div class="mod-top">
+        <span>${mod.nome}${mod.exclusivoQD ? " [Quebra]" : ""}</span>
+        <span>${bloqueado ? "BLOQUEADO" : (ativo ? "ATIVO" : "ATIVAR")}</span>
+      </div>
+      <div class="mod-risco">Risco: ${mod.risco}</div>
+      <div class="mod-recomp">Recompensa: ${mod.recompensa}</div>
+    `;
+    if (!bloqueado) {
+      btn.addEventListener("click", () => {
+        if (!Array.isArray(progresso.modificadoresAtivos)) progresso.modificadoresAtivos = [];
+        const idx = progresso.modificadoresAtivos.indexOf(mod.id);
+        if (idx >= 0) progresso.modificadoresAtivos.splice(idx, 1);
+        else progresso.modificadoresAtivos.push(mod.id);
+        tocarSom("clique");
+        salvarProgresso(progresso);
+        renderizarPortalExpedicao();
+      });
+    }
+    elExpModList.appendChild(btn);
+  }
+}
+
+function abrirPortalExpedicao() {
+  if (cena !== "vila" || modalVila || quebraIntroAtiva || !progresso.criacaoConcluida) return;
+  joyPointer = null;
+  joyDX = 0;
+  teclas.clear();
+  expeditionModalAberto = true;
+  renderizarPortalExpedicao();
+  elExpModal.classList.remove("oculto");
+  tocarSom("clique");
+}
+
+function fecharPortalExpedicao() {
+  expeditionModalAberto = false;
+  elExpModal.classList.add("oculto");
+}
+
+function abrirDraftReliquia(garantirProibida = false, tituloMotivo = "Relíquia de Run") {
+  if (cena !== "floresta") return;
+  if (draftReliquiaAtiva) {
+    draftFila.push({ garantirProibida, tituloMotivo });
+    return;
+  }
+  const qd = Boolean(progresso.quebraDimensional);
+  const nvTomo = obterBencaoNivel("bencao_colecionador_proibido");
+  opcoesDraftAtual = sortearOpcoesReliquia(runAtiva.reliquias, qd, garantirProibida, nvTomo);
+  if (opcoesDraftAtual.length === 0) return;
+
+  draftReliquiaAtiva = true;
+  joyPointer = null;
+  joyDX = 0;
+  teclas.clear();
+  elDraftCardWrap.classList.toggle("qd", qd || garantirProibida);
+  elDraftTitle.textContent = tituloMotivo;
+  elDraftSub.textContent = qd
+    ? "Escolha 1 Relíquia para esta corrida (teclas 1, 2 ou 3) · Quebra ativa!"
+    : "Escolha 1 Relíquia para esta corrida (teclas 1, 2 ou 3)";
+  elDraftCards.innerHTML = "";
+  opcoesDraftAtual.forEach((rel, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "relic-btn" + (rel.proibida ? " proibida" : "");
+    btn.innerHTML = `
+      <div class="relic-badge">
+        ${rel.proibida ? '<img src="assets/ui/ranks/emblema_quebra_dimensional.png" alt="Proibida">' : `[${idx + 1}]`}
+      </div>
+      <div class="relic-info">
+        <div class="relic-nome">[${idx + 1}] ${rel.nome}</div>
+        <div class="relic-cat">${rel.proibida ? "RELÍQUIA PROIBIDA · QUEBRA DIMENSIONAL" : rel.categoria}</div>
+        <div class="relic-desc">${rel.resumo}</div>
+      </div>
+    `;
+    btn.addEventListener("click", () => escolherReliquiaDraft(idx));
+    elDraftCards.appendChild(btn);
+  });
+  elDraftOverlay.classList.remove("oculto");
+  tocarSom(garantirProibida ? "roubo" : "conquista");
+}
+
+function escolherReliquiaDraft(idx) {
+  if (!draftReliquiaAtiva) return;
+  const rel = opcoesDraftAtual[idx];
+  if (!rel) return;
+
+  runAtiva.reliquias.push(rel.id);
+  if (!Array.isArray(progresso.reliquiasDescobertas)) progresso.reliquiasDescobertas = [];
+  if (!progresso.reliquiasDescobertas.includes(rel.id)) {
+    progresso.reliquiasDescobertas.push(rel.id);
+  }
+  const stats = calcularStatusHeroi();
+  if (rel.efeito?.hpPct) {
+    heroiHP = Math.min(stats.hpMax, heroiHP + stats.hpMax * rel.efeito.hpPct * 0.5);
+  }
+  if (rel.efeito?.ancoraRun) {
+    ancorasRestantes += rel.efeito.ancoraRun;
+  }
+
+  tocarSom(rel.proibida ? "roubo" : "conquista");
+  adicionarToast(`Relíquia: ${rel.nome}!`, rel.cor || "#f2c14e");
+  salvarProgresso(progresso);
+
+  draftReliquiaAtiva = false;
+  opcoesDraftAtual = [];
+  elDraftOverlay.classList.add("oculto");
+
+  if (draftFila.length > 0 && cena === "floresta") {
+    const prox = draftFila.shift();
+    abrirDraftReliquia(prox.garantirProibida, prox.tituloMotivo);
+  }
+}
+
+elExpCancelBtn.addEventListener("click", () => {
+  tocarSom("clique");
+  fecharPortalExpedicao();
+});
+elExpStartBtn.addEventListener("click", () => {
+  fecharPortalExpedicao();
+  iniciarExpedicao();
+});
+
 // ===== TRANSIÇÕES DE CENA =====
 function iniciarExpedicao() {
-  const stats = calcularStatusHeroi();
+  const qd = Boolean(progresso.quebraDimensional);
+  const modsAtivos = (progresso.modificadoresAtivos || []).filter(id => {
+    const m = MODIFICADOR_POR_ID[id];
+    return m && (!m.exclusivoQD || qd);
+  });
+  runAtiva = {
+    reliquias: [],
+    modificadores: modsAtivos,
+    abates: 0,
+    elites: 0,
+    maxDist: 0,
+    fragmentos: 0,
+    proxDraftAbate: 4
+  };
+  draftReliquiaAtiva = false;
+  opcoesDraftAtual = [];
+  draftFila = [];
+  regenRunTimer = 0;
+  echoQueue = [];
+
   cena = "floresta";
+  const stats = calcularStatusHeroi();
   modalVila = null;
   confirmandoReset = false;
   heroiX = 0;
@@ -1302,8 +1704,16 @@ function iniciarExpedicao() {
   coletaveis.push(criarColetavel(520, "erva_floresta"));
   coletaveis.push(criarColetavel(610, "graveto_antigo"));
   eventosMapa.push(criarEventoMapa(410, "bau"));
+  eventosMapa.push(criarEventoMapa(qd ? 690 : 790, qd ? "fenda_proibida" : "santuario_reliquia"));
   ultimoLootDir = 610;
   ultimoLootEsq = 0;
+
+  if (obterBencaoNivel("bencao_colecionador_proibido") >= 1) {
+    abrirDraftReliquia(false, "Tomo Proibido · Relíquia Inicial");
+  }
+  if (stats.modEff.comecaProibida) {
+    abrirDraftReliquia(true, "Colapso Real · Relíquia Proibida");
+  }
 }
 
 function voltarParaVilaIntacta() {
@@ -1311,6 +1721,19 @@ function voltarParaVilaIntacta() {
   for (const id of Object.keys(bolsaTemporaria)) {
     if (bolsaTemporaria[id] > 0) adicionarItem(progresso.bauSalvo, id, bolsaTemporaria[id]);
   }
+  progresso.melhorRunAbates = Math.max(progresso.melhorRunAbates || 0, runAtiva.abates);
+  progresso.melhorRunDist = Math.max(progresso.melhorRunDist || 0, runAtiva.maxDist);
+  const resumoRunTxt = runAtiva.abates > 0 || runAtiva.reliquias.length > 0 || runAtiva.fragmentos > 0
+    ? ` (${runAtiva.abates} abates, ${runAtiva.reliquias.length} relíquias${runAtiva.fragmentos > 0 ? `, +${runAtiva.fragmentos} Frag.` : ""})`
+    : "";
+
+  draftReliquiaAtiva = false;
+  opcoesDraftAtual = [];
+  draftFila = [];
+  echoQueue = [];
+  elDraftOverlay.classList.add("oculto");
+  runAtiva = criarRunPadrao();
+
   bolsaTemporaria = {};
   buffsAtivos = [];
   inimigos = [];
@@ -1335,7 +1758,11 @@ function voltarParaVilaIntacta() {
   vilaAndando = 0;
   heroiHP = calcularStatusHeroi().hpMax;
   salvarProgresso(progresso);
-  mostrarAvisoVila(qtd > 0 ? `Voltou intacta! ${qtd} ${qtd === 1 ? "material salvo" : "materiais salvos"} no Baú.` : "Retornou intacta para a Vila.");
+  mostrarAvisoVila(
+    qtd > 0
+      ? `Voltou intacta! ${qtd} ${qtd === 1 ? "material salvo" : "materiais salvos"}${resumoRunTxt}.`
+      : `Retornou intacta para a Vila${resumoRunTxt}.`
+  );
 }
 
 function abrirArvore() {
@@ -1373,14 +1800,17 @@ function ativarLoopTemporal(tipoInimigo) {
 
   progresso.loops += 1;
   progresso.mortesPorInimigo[tipoInimigo] = mortesAntes + 1;
+  progresso.melhorRunAbates = Math.max(progresso.melhorRunAbates || 0, runAtiva.abates);
+  progresso.melhorRunDist = Math.max(progresso.melhorRunDist || 0, runAtiva.maxDist);
 
   let pontosGanhos = 1 + dif.id;
   const bonusExtra = stats.eff.bonusPontoChance > 0 && Math.random() < stats.eff.bonusPontoChance;
   if (bonusExtra) pontosGanhos += 1;
+  pontosGanhos = Math.max(1, Math.round(pontosGanhos * stats.relEff.pontosLoopMult * stats.modEff.pontosLoopMult));
   progresso.pontosLoop += pontosGanhos;
 
   const multEco = mortesAntes >= 1 ? (1 + stats.eff.ecoInimigoBonus) : 1;
-  const taxaEfetiva = stats.taxaRoubo * multEco;
+  const taxaEfetiva = stats.taxaRoubo * multEco * stats.relEff.rouboStatusRunMult;
   let roubado = null;
   if (taxaEfetiva > 0) {
     const qdMult = progresso.quebraDimensional ? 2.0 : 1;
@@ -1394,13 +1824,14 @@ function ativarLoopTemporal(tipoInimigo) {
     progresso.statusRoubados.def += roubado.def;
   }
 
-  // Separa itens salvos (via passiva de Relíquias) vs itens perdidos
+  // Separa itens salvos (via passiva de Relíquias + Núcleo Fraturado) vs itens perdidos
   const listaExp = [];
   for (const id of Object.keys(bolsaTemporaria)) {
     for (let i = 0; i < (bolsaTemporaria[id] || 0); i++) listaExp.push(id);
   }
   const salvos = {}, perdidos = {};
-  const qtdManter = Math.min(listaExp.length, Math.floor(listaExp.length * stats.eff.pctSalvarLoop));
+  const pctSalvar = Math.min(0.95, stats.eff.pctSalvarLoop + stats.relEff.salvarLoopAdd);
+  const qtdManter = Math.min(listaExp.length, Math.floor(listaExp.length * pctSalvar));
   for (let i = listaExp.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [listaExp[i], listaExp[j]] = [listaExp[j], listaExp[i]];
@@ -1410,6 +1841,29 @@ function ativarLoopTemporal(tipoInimigo) {
     if (i < qtdManter) { adicionarItem(salvos, id, 1); adicionarItem(progresso.bauSalvo, id, 1); }
     else adicionarItem(perdidos, id, 1);
   }
+
+  resumoLoop = {
+    loopNumero: progresso.loops,
+    inimigoNome: enemy.nome,
+    difNome: dif.nome,
+    pontosGanhos,
+    bonusExtra,
+    taxaEfetiva,
+    roubado,
+    salvos,
+    perdidos,
+    temRoubo: temNo("roubar_status"),
+    runAbates: runAtiva.abates,
+    runReliquias: runAtiva.reliquias.length,
+    runFragmentos: runAtiva.fragmentos
+  };
+
+  draftReliquiaAtiva = false;
+  opcoesDraftAtual = [];
+  draftFila = [];
+  echoQueue = [];
+  elDraftOverlay.classList.add("oculto");
+  runAtiva = criarRunPadrao();
 
   bolsaTemporaria = {};
   buffsAtivos = [];
@@ -1428,18 +1882,6 @@ function ativarLoopTemporal(tipoInimigo) {
   teclas.clear();
   salvarProgresso(progresso);
 
-  resumoLoop = {
-    loopNumero: progresso.loops,
-    inimigoNome: enemy.nome,
-    difNome: dif.nome,
-    pontosGanhos,
-    bonusExtra,
-    taxaEfetiva,
-    roubado,
-    salvos,
-    perdidos,
-    temRoubo: temNo("roubar_status")
-  };
   animLoopTempo = 0;
   cena = "loop_resumo";
 }
@@ -1534,13 +1976,31 @@ function ativarEventoMapa(ev) {
     tocarSom("roubo");
     criarTextoFlutuante("Meteoro Estelar! +Poeira +Refino!", ev.x, HEROI.peY - 160, "#ffe066");
     salvarProgresso(progresso);
+  } else if (ev.tipo === "santuario_reliquia") {
+    criarTextoFlutuante("Santuário de Relíquia!", ev.x, HEROI.peY - 170, "#78ffe0");
+    abrirDraftReliquia(false, "Santuário de Relíquia");
+  } else if (ev.tipo === "fenda_proibida") {
+    const ganhoF = 1 + (stats.modEff.bonusFragmentos || 0);
+    progresso.fragmentosProibidos = (progresso.fragmentosProibidos || 0) + ganhoF;
+    runAtiva.fragmentos += ganhoF;
+    criarTextoFlutuante(`FENDA PROIBIDA! +${ganhoF} Frag.!`, ev.x, HEROI.peY - 180, "#ff3b4e");
+    const bioma = obterBiomaAtual();
+    const pool = bioma.inimigos.filter(id => INIMIGOS_DATA[id]?.ativo);
+    const tipoSpawn = pool[Math.floor(Math.random() * pool.length)] || "slime_green";
+    const eliteFenda = criarInimigo(tipoSpawn, ev.x + (direcao >= 0 ? 180 : -180), true);
+    if (!eliteFenda.elite) eliteFenda.elite = ELITE_AFIXOS[0];
+    inimigos.push(eliteFenda);
+    salvarProgresso(progresso);
+    abrirDraftReliquia(true, "Fenda Proibida · Relíquia Proibida");
   }
 }
 
 function gerenciarEventosMapa() {
   eventosMapa = eventosMapa.filter(ev => !ev.usado && Math.abs(ev.x - heroiX) <= 1700);
   if (eventosMapa.length >= 4) return;
-  const tipos = ["bau", "bau", "altar_cura", "totem_furia", "meteoro"];
+  const tipos = progresso.quebraDimensional
+    ? ["bau", "altar_cura", "totem_furia", "meteoro", "santuario_reliquia", "fenda_proibida"]
+    : ["bau", "bau", "altar_cura", "totem_furia", "meteoro", "santuario_reliquia"];
   const sortear = () => tipos[Math.floor(Math.random() * tipos.length)];
   const bd = heroiX + (LARGURA - HEROI.telaX);
   if (bd - ultimoEventoDir >= 680) {
@@ -1642,7 +2102,7 @@ function interacaoProximaNaVila() {
 }
 
 function executarInteracaoVila(inter) {
-  if (inter.tipo === "floresta") iniciarExpedicao();
+  if (inter.tipo === "floresta") abrirPortalExpedicao();
   else if (inter.tipo === "arvore") abrirArvore();
   else if (inter.tipo === "bau") { modalVila = "bau"; abaBau = "status"; scrollBau = 0; confirmandoReset = false; }
   else abrirBancada(inter.tipo);
@@ -1690,7 +2150,7 @@ function teleportarEstacaoVila(dest) {
 }
 
 canvas.addEventListener("pointerdown", e => {
-  if (!progresso.criacaoConcluida || quebraIntroAtiva) return;
+  if (!progresso.criacaoConcluida || quebraIntroAtiva || expeditionModalAberto || draftReliquiaAtiva) return;
   const p = posicaoNoJogo(e);
 
   if (cena === "qte") {
@@ -1730,13 +2190,13 @@ canvas.addEventListener("pointerdown", e => {
     if (dentroDoRet(p, BTN_MUTE)) { alternarMudo(); return; }
     if (modalVila === "bau") {
       if (dentroDoRet(p, BTN_MODAL_FECHAR)) { modalVila = null; confirmandoReset = false; tocarSom("clique"); return; }
-      // Abas do modal do Baú (2 linhas: 6 + 5 = 11 abas)
+      // Abas do modal do Baú (2 linhas simétricas: 6 + 6 = 12 abas)
       for (let i = 0; i < ABAS_BAU.length; i++) {
         const naLinha2 = i >= 6;
         const col = naLinha2 ? i - 6 : i;
         const row = naLinha2 ? 1 : 0;
-        const aw = naLinha2 ? 113 : 94;
-        const gap = naLinha2 ? 6 : 5;
+        const aw = 94;
+        const gap = 5;
         const ax = 66 + col * (aw + gap), ay = 144 + row * 40, ah = 34;
         if (p.x >= ax && p.x <= ax + aw && p.y >= ay && p.y <= ay + ah) {
           abaBau = ABAS_BAU[i].id;
@@ -1846,7 +2306,7 @@ canvas.addEventListener("pointerdown", e => {
     }
     if (dentroDoRet(p, BTN_VILA_DIF)) { alternarDificuldade(); return; }
     if (dentroDoRet(p, BTN_VILA_BIOMA)) { alternarBioma(); return; }
-    if (dentroDoRet(p, BTN_VILA_FLORESTA)) { iniciarExpedicao(); return; }
+    if (dentroDoRet(p, BTN_VILA_FLORESTA)) { abrirPortalExpedicao(); return; }
     if (dentroDoRet(p, BTN_VILA_ARVORE)) { abrirArvore(); return; }
     if (dentroDoRet(p, BTN_VILA_BAU)) {
       if (!Array.isArray(progresso.contratos) || progresso.contratos.length === 0) {
@@ -2092,6 +2552,36 @@ function encerrarPointer(e) {
             break;
           }
         }
+      } else if (abaBau === "abismo" && p.y >= 302 && p.y <= 470) {
+        for (let i = 0; i < BENCAOS_PROIBIDAS.length; i++) {
+          const b = BENCAOS_PROIBIDAS[i];
+          const y = 302 + i * 56;
+          if (p.x >= 498 && p.x <= 644 && p.y >= y + 3 && p.y <= y + 47) {
+            if (!progresso.quebraDimensional) {
+              tocarSom("erro");
+              adicionarToast("Bênçãos Proibidas são exclusivas de Benedict Romanov!", "#ff5c6c");
+              break;
+            }
+            const nv = progresso.bencaosProibidas?.[b.id] || 0;
+            const custo = custoBencaoProibida(b, nv);
+            if (nv >= b.maxNivel) {
+              tocarSom("erro");
+              adicionarToast(`${b.nome} já está no nível máximo!`, "#f2c14e");
+            } else if ((progresso.fragmentosProibidos || 0) < custo) {
+              tocarSom("erro");
+              adicionarToast(`Precisa de ${custo} Fragmentos Proibidos!`, "#ff5c6c");
+            } else {
+              progresso.fragmentosProibidos -= custo;
+              if (!progresso.bencaosProibidas) progresso.bencaosProibidas = {};
+              progresso.bencaosProibidas[b.id] = nv + 1;
+              heroiHP = calcularStatusHeroi().hpMax;
+              tocarSom("conquista");
+              adicionarToast(`${b.nome} evoluiu para Nv.${nv + 1}!`, b.cor);
+              salvarProgresso(progresso);
+            }
+            break;
+          }
+        }
       }
     } else if (foiClique && !modoBau && cena === "bancada") {
       const lista = receitasVisiveisBancada(bancadaAtual);
@@ -2117,7 +2607,7 @@ canvas.addEventListener("pointercancel", encerrarPointer);
 canvas.addEventListener("contextmenu", e => e.preventDefault());
 
 canvas.addEventListener("wheel", e => {
-  if (!progresso.criacaoConcluida || quebraIntroAtiva) return;
+  if (!progresso.criacaoConcluida || quebraIntroAtiva || expeditionModalAberto || draftReliquiaAtiva) return;
   if (cena === "arvore") {
     e.preventDefault();
     arvoreZoom = Math.max(0.22, Math.min(1.5, arvoreZoom + (e.deltaY < 0 ? 0.1 : -0.1)));
@@ -2134,6 +2624,17 @@ canvas.addEventListener("wheel", e => {
 
 addEventListener("keydown", e => {
   if (!progresso.criacaoConcluida || quebraIntroAtiva) return;
+  if (draftReliquiaAtiva) {
+    if (e.code === "Digit1" || e.code === "Numpad1") escolherReliquiaDraft(0);
+    else if (e.code === "Digit2" || e.code === "Numpad2") escolherReliquiaDraft(1);
+    else if (e.code === "Digit3" || e.code === "Numpad3") escolherReliquiaDraft(2);
+    return;
+  }
+  if (expeditionModalAberto) {
+    if (e.code === "Escape") fecharPortalExpedicao();
+    else if (e.code === "Enter") { fecharPortalExpedicao(); iniciarExpedicao(); }
+    return;
+  }
   if (["ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
   if (e.code === "KeyM") { alternarMudo(); return; }
   if (cena === "qte" && (e.code === "Space" || e.code === "Enter")) {
@@ -2173,8 +2674,6 @@ addEventListener("keydown", e => {
   teclas.add(e.code);
 });
 addEventListener("keyup", e => teclas.delete(e.code));
-addEventListener("pointerdown", () => desbloquearAudio(), { capture: true, passive: true });
-addEventListener("keydown", () => desbloquearAudio(), { capture: true, passive: true });
 addEventListener("blur", () => { teclas.clear(); joyPointer = null; joyDX = 0; arvoreDrag = null; craftDrag = null; });
 
 function lerEixo() {
@@ -2215,10 +2714,28 @@ function registrarAbateInimigo(s) {
   progresso.abatesTotais = (progresso.abatesTotais || 0) + 1;
   progresso.abatesNoRank = (progresso.abatesNoRank || 0) + 1;
   progresso.abatesPorInimigo[s.tipo] = (progresso.abatesPorInimigo[s.tipo] || 0) + 1;
-  if (ehElite) progresso.elitesDerrotados = (progresso.elitesDerrotados || 0) + 1;
+  runAtiva.abates += 1;
+  if (runAtiva.abates > (progresso.melhorRunAbates || 0)) progresso.melhorRunAbates = runAtiva.abates;
+  if (ehElite) {
+    progresso.elitesDerrotados = (progresso.elitesDerrotados || 0) + 1;
+    runAtiva.elites += 1;
+  }
   if (ehBoss) {
     progresso.bossesDerrotados = (progresso.bossesDerrotados || 0) + 1;
     progresso.bossesNoRank = (progresso.bossesNoRank || 0) + 1;
+  }
+
+  if (stats.relEff.healKillPct > 0) {
+    const curaAbate = stats.hpMax * stats.relEff.healKillPct;
+    heroiHP = Math.min(stats.hpMax, heroiHP + curaAbate);
+    criarTextoFlutuante(`+${formatarNum(curaAbate)} HP`, heroiX, HEROI.peY - 196, "#ff5c77");
+  }
+
+  if (progresso.quebraDimensional && (ehElite || ehBoss)) {
+    const frags = (ehBoss ? 3 : 1) + (stats.modEff.bonusFragmentos || 0);
+    progresso.fragmentosProibidos = (progresso.fragmentosProibidos || 0) + frags;
+    runAtiva.fragmentos += frags;
+    criarTextoFlutuante(`+${frags} Frag. Proibido!`, s.x, HEROI.peY - 240, "#ff3b4e");
   }
 
   avancarContrato("abates", 1);
@@ -2254,7 +2771,7 @@ function registrarAbateInimigo(s) {
     progresso.pergEncanto = (progresso.pergEncanto || 0) + 1;
     progresso.chavesTesouro = (progresso.chavesTesouro || 0) + 1;
     adicionarToast("BOSS DERROTADO! +3 Refino, +1 Encanto, +1 Chave!", "#f2c14e");
-  } else if (ehElite && Math.random() < 0.35) {
+  } else if (ehElite && Math.random() < (0.35 + (stats.modEff.refinoEliteBonus || 0))) {
     progresso.pedrasRefino = (progresso.pedrasRefino || 0) + 1;
     criarTextoFlutuante("+1 Pedra de Refino!", s.x, HEROI.peY - 220, "#7cc8ff");
   }
@@ -2312,11 +2829,21 @@ function registrarAbateInimigo(s) {
       adicionarToast(`HABILIDADE ROUBADA: ${hab.nome}!`, hab.cor || "#f2c14e");
     }
   }
+
+  if (ehBoss) {
+    abrirDraftReliquia(Boolean(progresso.quebraDimensional), "Chefe Derrotado · Relíquia");
+  } else if (ehElite) {
+    abrirDraftReliquia(false, "Elite Derrotado · Relíquia");
+  } else if (runAtiva.abates >= runAtiva.proxDraftAbate) {
+    runAtiva.proxDraftAbate += 4;
+    abrirDraftReliquia(false, `Marco de ${runAtiva.abates} Abates · Relíquia`);
+  }
+
   verificarConquistas();
   salvarProgresso(progresso);
 }
 
-function aplicarDanoNoInimigo(s, multAtk, dirEmpurro, alcanceExtra = 0, corBase = "#ffe066", critExtra = 0) {
+function aplicarDanoNoInimigo(s, multAtk, dirEmpurro, alcanceExtra = 0, corBase = "#ffe066", critExtra = 0, permitirEcho = true) {
   const stats = calcularStatusHeroi();
   const data = INIMIGOS_DATA[s.tipo] || INIMIGOS_DATA.slime_green;
   const maest = maestriaInimigo(progresso.abatesPorInimigo?.[s.tipo] || 0);
@@ -2334,12 +2861,14 @@ function aplicarDanoNoInimigo(s, multAtk, dirEmpurro, alcanceExtra = 0, corBase 
   if (combo > (progresso.maiorCombo || 0)) progresso.maiorCombo = combo;
   avancarContrato("combo", 1);
 
-  if (stats.enc.lifesteal > 0) {
-    heroiHP = Math.min(stats.hpMax, heroiHP + dano * stats.enc.lifesteal);
+  const totalLifesteal = (stats.enc.lifesteal || 0) + (stats.relEff.lifesteal || 0);
+  if (totalLifesteal > 0) {
+    heroiHP = Math.min(stats.hpMax, heroiHP + dano * totalLifesteal);
   }
-  if (stats.enc.burn > 0) {
+  const burnTotal = Math.max(stats.enc.burn || 0, stats.relEff.burn || 0);
+  if (burnTotal > 0) {
     s.burnTempo = 3.2;
-    s.burnDps = Math.max(1.5, stats.atk * stats.enc.burn);
+    s.burnDps = Math.max(1.5, stats.atk * burnTotal);
   }
   if (stats.enc.slow > 0) {
     s.slowTempo = 2.6;
@@ -2357,6 +2886,15 @@ function aplicarDanoNoInimigo(s, multAtk, dirEmpurro, alcanceExtra = 0, corBase 
     vida: 0.22, vidaMax: 0.22, raio: ehCrit ? 48 : 34
   });
 
+  if (permitirEcho && s.hp > 0 && stats.relEff.echoChance > 0 && Math.random() < stats.relEff.echoChance) {
+    echoQueue.push({
+      delay: 0.12,
+      inimigo: s,
+      multAtk: multAtk * (stats.relEff.echoMult || 0.65),
+      dirEmpurro
+    });
+  }
+
   if (s.hp <= 0) {
     efeitosVFX.push({
       tipo: "morte", x: s.x, y: HEROI.peY - 64,
@@ -2364,7 +2902,7 @@ function aplicarDanoNoInimigo(s, multAtk, dirEmpurro, alcanceExtra = 0, corBase 
     });
     let dropou = false;
     const clima = obterClimaAtual();
-    const multLoot = (s.elite ? 1.6 : 1) * (data.boss ? 2.5 : 1) * clima.multLoot;
+    const multLoot = (s.elite ? 1.6 : 1) * (data.boss ? 2.5 : 1) * clima.multLoot * (stats.modEff.lootMult || 1);
     for (const d of (data.drops || [])) {
       if (Math.random() < Math.min(1, d.chance * multLoot) && MATERIAIS[d.item]) {
         const espalhar = (Math.random() - 0.5) * 68;
@@ -2611,13 +3149,14 @@ function criarInimigo(tipo, x, permitirElite = true) {
   const spec = INIMIGO_SPECS[tipo] || INIMIGO_SPECS.slime_green;
   const dif = obterDificuldadeAtual();
   const bioma = obterBiomaAtual();
+  const modEff = obterModificadoresEfeitos(runAtiva.modificadores);
   const ehBoss = Boolean(st.boss);
-  const elite = (!ehBoss && permitirElite && Math.random() < 0.14)
+  const elite = (!ehBoss && permitirElite && Math.random() < (modEff.eliteChance || 0.14))
     ? ELITE_AFIXOS[Math.floor(Math.random() * ELITE_AFIXOS.length)]
     : null;
   const qd = Boolean(progresso.quebraDimensional);
   const escala = dif.multStats * (ehBoss ? 1.0 : bioma.multStats) * (1 + Math.abs(x) / 3800);
-  const hpEsc = Math.round(st.hp * escala * (elite ? elite.hp : 1) * (qd ? 1.9 : 1));
+  const hpEsc = Math.round(st.hp * escala * (elite ? elite.hp : 1) * (qd ? 1.9 : 1) * modEff.inimigoHp);
   return {
     id: proximoInimigoId++, tipo, x, yOffset: spec.voador ? 58 : 0,
     direcao: x >= heroiX ? -1 : 1, estado: "patrulha",
@@ -2625,9 +3164,9 @@ function criarInimigo(tipo, x, permitirElite = true) {
     origemX: x, alvoPatrulha: x - SLIME.raioPatrulha * 0.6,
     ataqueDir: -1, danoAplicado: false,
     hp: hpEsc, hpMax: hpEsc,
-    atkEscala: st.atk * escala * (elite ? elite.atk : 1) * (qd ? 2.4 : 1),
-    defEscala: st.def * escala * (elite ? elite.def : 1) * (qd ? 1.5 : 1),
-    velMult: (elite ? elite.vel : 1) * (qd ? 1.3 : 1),
+    atkEscala: st.atk * escala * (elite ? elite.atk : 1) * (qd ? 2.4 : 1) * modEff.inimigoAtk,
+    defEscala: st.def * escala * (elite ? elite.def : 1) * (qd ? 1.5 : 1) * modEff.inimigoDef,
+    velMult: (elite ? elite.vel : 1) * (qd ? 1.3 : 1) * modEff.inimigoVel,
     elite,
     burnTempo: 0, burnDps: 0, slowTempo: 0, stunTempo: 0,
     flashDano: 0, knockbackVX: 0,
@@ -2686,8 +3225,8 @@ function aplicarDanoNoHeroi(tipoInimigo, origemX, inimigoRef = null) {
   }
   const stats = calcularStatusHeroi();
   const enemy = INIMIGOS_DATA[tipoInimigo] || INIMIGOS_DATA.slime_green;
-  const atkInimigo = inimigoRef?.atkEscala ?? (enemy.atk * obterDificuldadeAtual().multStats * (progresso.quebraDimensional ? 2.4 : 1));
-  let danoFinal = Math.max(1, atkInimigo - stats.def);
+  const atkInimigo = inimigoRef?.atkEscala ?? (enemy.atk * obterDificuldadeAtual().multStats * (progresso.quebraDimensional ? 2.4 : 1) * stats.modEff.inimigoAtk);
+  let danoFinal = Math.max(1, atkInimigo - stats.def) * (stats.relEff.danoRecebidoMult || 1);
   if (buffCarapacaTempo > 0) danoFinal = Math.max(1, danoFinal * 0.5);
 
   if (heroiHP - danoFinal <= 0 && ancorasRestantes > 0) {
@@ -2824,42 +3363,9 @@ function atualizarInimigo(s, dt) {
   }
 }
 
-function sincronizarMusicaCena() {
-  if (quebraIntroAtiva) {
-    pararMusica();
-    return;
-  }
-  if (!progresso.criacaoConcluida) {
-    atualizarMusica("arvore");
-    return;
-  }
-  if (cena === "arvore" || cena === "loop_resumo" || (cena === "vila" && modalVila === "bau" && abaBau === "altar")) {
-    atualizarMusica("arvore");
-    return;
-  }
-  if (cena === "bancada" || cena === "qte") {
-    atualizarMusica("bancada");
-    return;
-  }
-  if (cena === "floresta") {
-    const temBoss = slimes.some(s => INIMIGOS_DATA[s.tipo]?.boss);
-    if (temBoss) {
-      atualizarMusica("boss");
-    } else if (progresso.quebraDimensional) {
-      atualizarMusica("quebra_dimensional");
-    } else {
-      const b = obterBiomaAtual().id;
-      atualizarMusica(b === "caverna" ? "caverna" : b === "ruinas" ? "ruinas" : "floresta");
-    }
-    return;
-  }
-  atualizarMusica("vila");
-}
-
 // ===== LÓGICA =====
 function atualizar(dt) {
-  sincronizarMusicaCena();
-  if (!progresso.criacaoConcluida || quebraIntroAtiva) return;
+  if (!progresso.criacaoConcluida || quebraIntroAtiva || expeditionModalAberto || draftReliquiaAtiva) return;
   if (avisoVilaTempo > 0) avisoVilaTempo = Math.max(0, avisoVilaTempo - dt);
   for (let i = toasts.length - 1; i >= 0; i--) {
     toasts[i].vida -= dt;
@@ -2918,6 +3424,26 @@ function atualizar(dt) {
   }
 
   const stats = calcularStatusHeroi();
+  const distAtualM = Math.round(Math.abs(heroiX) / 10);
+  if (distAtualM > runAtiva.maxDist) {
+    runAtiva.maxDist = distAtualM;
+    if (distAtualM > (progresso.melhorRunDist || 0)) progresso.melhorRunDist = distAtualM;
+  }
+  if (stats.relEff.regenPctSeg > 0 && heroiHP > 0 && heroiHP < stats.hpMax) {
+    heroiHP = Math.min(stats.hpMax, heroiHP + stats.hpMax * stats.relEff.regenPctSeg * dt);
+  }
+  for (let i = echoQueue.length - 1; i >= 0; i--) {
+    const eq = echoQueue[i];
+    eq.delay -= dt;
+    if (eq.delay <= 0) {
+      echoQueue.splice(i, 1);
+      const idxIn = inimigos.indexOf(eq.inimigo);
+      if (idxIn >= 0) {
+        const morreu = aplicarDanoNoInimigo(eq.inimigo, eq.multAtk, eq.dirEmpurro, 0, "#ffe066", 0, false);
+        if (morreu) inimigos.splice(idxIn, 1);
+      }
+    }
+  }
   stamina = Math.min(staminaMax, stamina + 24 * dt);
   if (dashCD > 0) dashCD = Math.max(0, dashCD - dt);
   if (dashTempo > 0) {
@@ -3177,6 +3703,15 @@ function desenharCenaFloresta() {
     } else if (ev.tipo === "totem_furia") {
       caixa(tx - 16, HEROI.peY - 72 + bob, 32, 68, 8, "#5e2a1e", "#ff9955", 3);
       ctx.fillStyle = "#ff9955"; ctx.beginPath(); ctx.arc(tx, HEROI.peY - 52 + bob, 9, 0, Math.PI * 2); ctx.fill();
+    } else if (ev.tipo === "santuario_reliquia") {
+      ctx.fillStyle = "#2b4a5e"; ctx.beginPath(); ctx.arc(tx, HEROI.peY - 38 + bob, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#78ffe0"; ctx.lineWidth = 4; ctx.stroke();
+      ctx.fillStyle = "#ffe066"; ctx.font = "bold 22px sans-serif"; ctx.textAlign = "center"; ctx.fillText("★", tx, HEROI.peY - 30 + bob);
+    } else if (ev.tipo === "fenda_proibida") {
+      ctx.fillStyle = "rgba(180, 12, 34, 0.45)";
+      ctx.beginPath(); ctx.ellipse(tx, HEROI.peY - 46 + bob, 26, 42, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#ff2438"; ctx.lineWidth = 4; ctx.stroke();
+      ctx.fillStyle = "#ff8090"; ctx.font = "900 18px sans-serif"; ctx.textAlign = "center"; ctx.fillText("Ω", tx, HEROI.peY - 40 + bob);
     } else {
       ctx.fillStyle = "#ffe066"; ctx.beginPath(); ctx.arc(tx, HEROI.peY - 34 + bob, 22, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "#c988e6"; ctx.lineWidth = 4; ctx.stroke();
@@ -3372,10 +3907,23 @@ function desenharCenaFloresta() {
   ctx.fillStyle = "#f2c14e"; ctx.textAlign = "right"; ctx.font = "bold 16px sans-serif";
   ctx.fillText(`${progresso.pontosLoop}pt`, 260, 42);
 
-  // Botão Mute
+  // Botão Mute + Card compacto da Run (Relíquias / Pactos / Frag.)
   caixa(BTN_MUTE.x, BTN_MUTE.y, BTN_MUTE.w, BTN_MUTE.h, 12, "rgba(27,18,12,0.78)", somEstaMudo() ? "#ff7b6b" : "#f2c14e", 2);
   ctx.fillStyle = somEstaMudo() ? "#ff7b6b" : "#f2c14e"; ctx.textAlign = "center"; ctx.font = "bold 16px sans-serif";
   ctx.fillText(somEstaMudo() ? "✕" : "♪", BTN_MUTE.x + 24, BTN_MUTE.y + 24);
+
+  if (runAtiva.reliquias.length > 0 || runAtiva.modificadores.length > 0 || progresso.quebraDimensional) {
+    caixa(282, 18, 128, 48, 12, progresso.quebraDimensional ? "rgba(56,10,18,0.86)" : "rgba(27,18,12,0.78)", progresso.quebraDimensional ? "#ff3b4e" : "#78ffe0", 2);
+    ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
+    ctx.fillText(`Relíquias: ${runAtiva.reliquias.length}`, 346, 33);
+    ctx.fillStyle = progresso.quebraDimensional ? "#ff8090" : "#ffe066";
+    ctx.fillText(
+      progresso.quebraDimensional
+        ? `Frag: ${progresso.fragmentosProibidos || 0}`
+        : `Pactos: ${runAtiva.modificadores.length}`,
+      346, 51
+    );
+  }
 
   // Barra de Essência + Dificuldade
   const metaEss = metaEssenciaPonto();
@@ -3590,23 +4138,30 @@ function desenharModalBau() {
   ctx.fillStyle = "#6e4726"; ctx.font = "bold 13px sans-serif";
   ctx.fillText(`Ref:${progresso.pedrasRefino || 0}  Enc:${progresso.pergEncanto || 0}  Chv:${progresso.chavesTesouro || 0}`, 296, 110);
 
-  // 11 Abas (2 linhas: 6 + 5)
+  // 12 Abas (2 linhas simétricas: 6 + 6)
   for (let i = 0; i < ABAS_BAU.length; i++) {
     const a = ABAS_BAU[i];
     const naLinha2 = i >= 6;
     const col = naLinha2 ? i - 6 : i;
     const row = naLinha2 ? 1 : 0;
-    const aw = naLinha2 ? 113 : 94;
-    const gap = naLinha2 ? 6 : 5;
+    const aw = 94;
+    const gap = 5;
     const ax = 66 + col * (aw + gap), ay = 144 + row * 40, ah = 34;
     const ativo = abaBau === a.id;
     const ehRank = a.id === "rank";
-    caixa(ax, ay, aw, ah, 10, ativo ? "#4a2e1a" : (ehRank ? "#3a223b" : "#d9be8c"), ativo ? "#f2c14e" : (ehRank ? obterRankAtual().cor : "#6e4726"), 2);
-    ctx.fillStyle = ativo ? "#f2c14e" : (ehRank ? obterRankAtual().cor : "#41220f"); ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
+    const ehAbismo = a.id === "abismo";
+    caixa(
+      ax, ay, aw, ah, 10,
+      ativo ? "#4a2e1a" : (ehAbismo ? "#331018" : (ehRank ? "#3a223b" : "#d9be8c")),
+      ativo ? "#f2c14e" : (ehAbismo ? "#ff3b4e" : (ehRank ? obterRankAtual().cor : "#6e4726")),
+      2
+    );
+    ctx.fillStyle = ativo ? "#f2c14e" : (ehAbismo ? "#ff8090" : (ehRank ? obterRankAtual().cor : "#41220f"));
+    ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
     ctx.fillText(a.nome, ax + aw / 2, ay + ah / 2);
   }
 
-  if (["rank", "pets", "bestiario", "missoes", "loja", "conquistas", "altar"].includes(abaBau)) {
+  if (["rank", "pets", "bestiario", "missoes", "loja", "conquistas", "altar", "abismo"].includes(abaBau)) {
     desenharAbaExtra(ctx, abaBau, scrollBau, progresso, {
       caixa, circulo, formatarNum, calcularCristaisGanhoAsc, obterImgInimigo,
       desenharEmblemaRank,
@@ -3906,7 +4461,7 @@ function desenharCenaVila() {
   const podeUp = !temNo("roubar_status") && progresso.pontosLoop >= 1;
   caixa(BTN_VILA_BAU.x, BTN_VILA_BAU.y, BTN_VILA_BAU.w, BTN_VILA_BAU.h, 16, "#8a5a2b", "#41220f", 4);
   ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "center"; ctx.font = "bold 18px sans-serif"; ctx.fillText("Baú/Menu", BTN_VILA_BAU.x + 60, BTN_VILA_BAU.y + 24);
-  ctx.font = "bold 12px sans-serif"; ctx.fillText("10 abas", BTN_VILA_BAU.x + 60, BTN_VILA_BAU.y + 49);
+  ctx.font = "bold 12px sans-serif"; ctx.fillText("12 abas", BTN_VILA_BAU.x + 60, BTN_VILA_BAU.y + 49);
 
   caixa(BTN_VILA_ARVORE.x, BTN_VILA_ARVORE.y, BTN_VILA_ARVORE.w, BTN_VILA_ARVORE.h, 16, "#4a2e1a", podeUp ? "#f2c14e" : "#41220f", 4);
   ctx.fillStyle = "#f2c14e"; ctx.font = "bold 19px sans-serif"; ctx.fillText("Árvore", BTN_VILA_ARVORE.x + 60, BTN_VILA_ARVORE.y + 24);
@@ -3920,7 +4475,7 @@ function desenharCenaVila() {
     caixa(BTN_VILA_ACAO.x, BTN_VILA_ACAO.y, BTN_VILA_ACAO.w, BTN_VILA_ACAO.h, 16, inter.cor, "#f2c14e", 4);
     ctx.fillStyle = "#fff"; ctx.font = "bold 18px sans-serif"; ctx.fillText(inter.rotulo, BTN_VILA_ACAO.x + BTN_VILA_ACAO.w / 2, BTN_VILA_ACAO.y + 31);
   } else {
-    ctx.fillStyle = "#5e3c20"; ctx.font = "bold 14px sans-serif"; ctx.fillText("Use Baú/Menu p/ Pets, Missões, Loja, Troféus e Altar", BTN_VILA_ACAO.x + BTN_VILA_ACAO.w / 2, BTN_VILA_ACAO.y + 31);
+    ctx.fillStyle = "#5e3c20"; ctx.font = "bold 14px sans-serif"; ctx.fillText("Use Baú/Menu p/ Pets, Missões, Loja, Altar e Abismo", BTN_VILA_ACAO.x + BTN_VILA_ACAO.w / 2, BTN_VILA_ACAO.y + 31);
   }
 
   circulo(JOY.x, JOY.y, JOY.raio, "rgba(116,73,34,0.35)");
@@ -4131,12 +4686,17 @@ function desenharCenaLoopResumo() {
   if (animLoopTempo < 0.25 || !resumoLoop) return;
   caixa(58, 128, 604, 594, 28, "#f0d8a8", "#f2c14e", 6);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillStyle = "#41220f"; ctx.font = "bold 46px sans-serif"; ctx.fillText("Loop Temporal", LARGURA / 2, 190);
-  ctx.fillStyle = "#8a3a22"; ctx.font = "bold 20px sans-serif"; ctx.fillText(`Loop #${resumoLoop.loopNumero} · ${resumoLoop.difNome || "Normal"} · Caiu para: ${resumoLoop.inimigoNome}`, LARGURA / 2, 236);
+  ctx.fillStyle = "#41220f"; ctx.font = "bold 46px sans-serif"; ctx.fillText("Loop Temporal", LARGURA / 2, 184);
+  ctx.fillStyle = "#8a3a22"; ctx.font = "bold 19px sans-serif"; ctx.fillText(`Loop #${resumoLoop.loopNumero} · ${resumoLoop.difNome || "Normal"} · Caiu para: ${resumoLoop.inimigoNome}`, LARGURA / 2, 226);
+  ctx.fillStyle = "#5e3c20"; ctx.font = "bold 14px sans-serif";
+  ctx.fillText(
+    `Run: ${resumoLoop.runAbates || 0} abates · ${resumoLoop.runReliquias || 0} relíquias${resumoLoop.runFragmentos ? ` · +${resumoLoop.runFragmentos} Frag. Proibidos` : ""}`,
+    LARGURA / 2, 250
+  );
 
-  caixa(94, 268, 532, 76, 18, "#fff5db", "#d9a230", 4);
-  ctx.fillStyle = "#41220f"; ctx.font = "bold 26px sans-serif";
-  ctx.fillText(`+${resumoLoop.pontosGanhos} Ponto${resumoLoop.pontosGanhos > 1 ? "s" : ""} do Loop${resumoLoop.bonusExtra ? " (Bônus!)" : ""}`, LARGURA / 2, 306);
+  caixa(94, 270, 532, 74, 18, "#fff5db", "#d9a230", 4);
+  ctx.fillStyle = "#41220f"; ctx.font = "bold 25px sans-serif";
+  ctx.fillText(`+${resumoLoop.pontosGanhos} Ponto${resumoLoop.pontosGanhos > 1 ? "s" : ""} do Loop${resumoLoop.bonusExtra ? " (Bônus!)" : ""}`, LARGURA / 2, 307);
 
   caixa(94, 362, 532, 118, 18, "#e6d0a2", "#41220f", 4);
   if (resumoLoop.temRoubo && resumoLoop.roubado) {
@@ -4382,8 +4942,6 @@ function abrirCriacaoPersonagem() {
 }
 
 function iniciarSequenciaQuebraDimensional(aoFinalizar) {
-  desbloquearAudio();
-  pararMusica();
   quebraIntroAtiva = true;
   let passo = 5;
   elQuebraSofra.classList.remove("ativo");
@@ -4391,7 +4949,6 @@ function iniciarSequenciaQuebraDimensional(aoFinalizar) {
   elQuebraCont.textContent = String(passo);
   elQuebra.classList.add("tremor");
   elQuebra.classList.remove("oculto");
-  tocarSom("vortex");
   tocarSom("boss");
 
   const timer = setInterval(() => {

@@ -7,6 +7,9 @@ import {
 import {
   RANKS, obterRankPorIndex, checarRequisitosRankUp, obterBuffsRank, NOMES_ARMA_VISUAL
 } from "../data/rankSystem.js";
+import {
+  RELIQUIAS_RUN, BENCAOS_PROIBIDAS, custoBencaoProibida
+} from "../data/reliquiasData.js";
 
 export const ABAS_BAU = [
   { id: "status",     nome: "Status" },
@@ -19,7 +22,8 @@ export const ABAS_BAU = [
   { id: "missoes",    nome: "Missões" },
   { id: "loja",       nome: "Loja" },
   { id: "conquistas", nome: "Troféus" },
-  { id: "altar",      nome: "Altar" }
+  { id: "altar",      nome: "Altar" },
+  { id: "abismo",     nome: "Abismo" }
 ];
 
 export function maxScrollAbaExtra(aba, progresso) {
@@ -30,6 +34,7 @@ export function maxScrollAbaExtra(aba, progresso) {
   if (aba === "loja") return Math.max(0, ITENS_LOJA.length * 72 - 400);
   if (aba === "conquistas") return Math.max(0, CONQUISTAS.length * 64 - 410);
   if (aba === "altar") return Math.max(0, TITULOS.length * 56 - 200);
+  if (aba === "abismo") return Math.max(0, RELIQUIAS_RUN.length * 58 - 188);
   return 0;
 }
 
@@ -334,6 +339,66 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
       ctx.textAlign = "right"; ctx.fillStyle = eq ? "#a6f08c" : (lib ? "#2d6a22" : "#7a6855");
       ctx.font = "bold 12px sans-serif";
       ctx.fillText(eq ? "EQUIPADO" : (lib ? "EQUIPAR" : "BLOQUEADO"), 638, y + 23);
+    });
+    ctx.restore();
+    return;
+  }
+
+  if (aba === "abismo") {
+    const qd = Boolean(progresso.quebraDimensional);
+    const frags = progresso.fragmentosProibidos || 0;
+    const descobertas = new Set(progresso.reliquiasDescobertas || []);
+
+    caixa(66, 230, 588, 62, 14, qd ? "#2c0d14" : "#3a251c", qd ? "#ff3b4e" : "#806b79", 3);
+    ctx.textAlign = "left";
+    ctx.fillStyle = qd ? "#ff6b7a" : "#f2c14e"; ctx.font = "900 15px sans-serif";
+    ctx.fillText(qd ? "QUEBRA DIMENSIONAL · BÊNÇÃOS PROIBIDAS" : "RECORDES DE RUN & CÓDICE DE RELÍQUIAS", 82, 248);
+    ctx.fillStyle = "#f6e6c4"; ctx.font = "bold 12px sans-serif";
+    ctx.fillText(
+      `Recorde: ${progresso.melhorRunAbates || 0} abates · ${progresso.melhorRunDist || 0}m · Códice: ${descobertas.size}/${RELIQUIAS_RUN.length}`,
+      82, 272
+    );
+    ctx.textAlign = "right";
+    ctx.fillStyle = qd ? "#ff99a8" : "#cbbdc6"; ctx.font = "bold 13px sans-serif";
+    ctx.fillText(qd ? `${frags} Frag. Proibidos` : "Exclusivo Benedict R.", 638, 250);
+
+    BENCAOS_PROIBIDAS.forEach((b, i) => {
+      const y = 302 + i * 56;
+      const nv = progresso.bencaosProibidas?.[b.id] || 0;
+      const maxed = nv >= b.maxNivel;
+      const custo = custoBencaoProibida(b, nv);
+      const pode = qd && !maxed && frags >= custo;
+      caixa(66, y, 588, 50, 12, qd ? "#29121a" : "#cbb38a", qd ? b.cor : "#7a6855", 2);
+      ctx.textAlign = "left";
+      ctx.fillStyle = qd ? b.cor : "#41220f"; ctx.font = "bold 14px sans-serif";
+      ctx.fillText(`${b.nome} · Nv.${nv}/${b.maxNivel}`, 82, y + 17);
+      ctx.fillStyle = qd ? "#e6cfa3" : "#5e493b"; ctx.font = "11px sans-serif";
+      ctx.fillText(b.desc.slice(0, 62), 82, y + 36);
+
+      caixa(498, y + 3, 146, 44, 10, !qd ? "#5a4654" : (maxed ? "#2d6a22" : (pode ? "#a61b2b" : "#5a4654")), "#2b190e", 2);
+      ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
+      ctx.fillText(!qd ? "SÓ QUEBRA" : (maxed ? "MÁXIMO" : `${custo} Frag.`), 571, y + 25);
+    });
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = qd ? "#a31524" : "#41220f"; ctx.font = "bold 13px sans-serif";
+    ctx.fillText("Códice de Relíquias (desbloqueadas ao escolher em runs):", 68, 480);
+
+    ctx.save(); ctx.beginPath(); ctx.rect(56, 492, 608, 196); ctx.clip();
+    RELIQUIAS_RUN.forEach((r, i) => {
+      const y = 496 + i * 58 - scrollBau;
+      if (y + 52 < 492 || y > 690) return;
+      const achou = descobertas.has(r.id);
+      const fundo = r.proibida ? (achou ? "#331018" : "#220c12") : (achou ? "#e3c58e" : "#cbb38a");
+      caixa(66, y, 588, 52, 10, fundo, r.proibida ? "#ff2438" : (achou ? r.cor : "#7a6855"), 2);
+      ctx.textAlign = "left";
+      ctx.fillStyle = r.proibida ? "#ff8090" : "#41220f"; ctx.font = "bold 13px sans-serif";
+      ctx.fillText(`${achou ? "★ " : "• "}${r.nome} · ${r.categoria}`, 82, y + 17);
+      ctx.fillStyle = r.proibida ? "#e6cfa3" : "#5e493b"; ctx.font = "11px sans-serif";
+      ctx.fillText(achou ? r.resumo : (r.proibida ? "Descoberta apenas na Quebra Dimensional." : "Obtenha em drafts de Relíquia durante a corrida."), 82, y + 37);
+      ctx.textAlign = "right";
+      ctx.fillStyle = achou ? "#a6f08c" : (r.proibida ? "#ff5c77" : "#6e4726"); ctx.font = "bold 11px sans-serif";
+      ctx.fillText(achou ? "DESCOBERTA" : (r.proibida ? "PROIBIDA" : "NÃO OBTIDA"), 638, y + 26);
     });
     ctx.restore();
   }

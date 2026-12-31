@@ -60,6 +60,12 @@ export function criarProgressoPadrao() {
     abatesNoRank: 0,
     bossesNoRank: 0,
     craftsTotais: { horrivel: 0, meia_boca: 0, perfeito: 0 },
+    fragmentosProibidos: 0,
+    bencaosProibidas: {},
+    modificadoresAtivos: [],
+    melhorRunAbates: 0,
+    melhorRunDist: 0,
+    reliquiasDescobertas: [],
     proximoUid: 1
   };
 }
@@ -165,6 +171,12 @@ export function carregarProgresso(arvorePorId) {
       craftsTotais: (d.craftsTotais && typeof d.craftsTotais === "object")
         ? { horrivel: d.craftsTotais.horrivel || 0, meia_boca: d.craftsTotais.meia_boca || 0, perfeito: d.craftsTotais.perfeito || 0 }
         : { horrivel: 0, meia_boca: 0, perfeito: 0 },
+      fragmentosProibidos: Number.isFinite(d.fragmentosProibidos) ? Math.max(0, Math.floor(d.fragmentosProibidos)) : 0,
+      bencaosProibidas: (d.bencaosProibidas && typeof d.bencaosProibidas === "object") ? d.bencaosProibidas : {},
+      modificadoresAtivos: Array.isArray(d.modificadoresAtivos) ? d.modificadoresAtivos.filter(x => typeof x === "string") : [],
+      melhorRunAbates: Number.isFinite(d.melhorRunAbates) ? Math.max(0, Math.floor(d.melhorRunAbates)) : 0,
+      melhorRunDist: Number.isFinite(d.melhorRunDist) ? Math.max(0, Math.floor(d.melhorRunDist)) : 0,
+      reliquiasDescobertas: Array.isArray(d.reliquiasDescobertas) ? d.reliquiasDescobertas.filter(x => typeof x === "string") : [],
       proximoUid: Number.isFinite(d.proximoUid) ? Math.max(1, Math.floor(d.proximoUid)) : 1
     };
 
