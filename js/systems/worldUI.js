@@ -10,6 +10,13 @@ import {
 import {
   RELIQUIAS_RUN, BENCAOS_PROIBIDAS, custoBencaoProibida
 } from "../data/reliquiasData.js";
+import { HABILIDADES_MONSTROS } from "../data/enemies.js";
+import { RECEITA_POR_ID } from "../data/recipes.js";
+import { desenharIconeReceita } from "../ui/icons.js";
+import {
+  QUALIDADES, chanceFusaoItem, chanceFusaoHabilidade,
+  custoFusaoItem, custoFusaoHabilidade, formatarStatsCurto
+} from "./crafting.js";
 
 export const ABAS_BAU = [
   { id: "status",     nome: "Status" },
@@ -23,10 +30,11 @@ export const ABAS_BAU = [
   { id: "loja",       nome: "Loja" },
   { id: "conquistas", nome: "Troféus" },
   { id: "altar",      nome: "Altar" },
-  { id: "abismo",     nome: "Abismo" }
+  { id: "abismo",     nome: "Abismo" },
+  { id: "fusao",      nome: "Fusão" }
 ];
 
-export function maxScrollAbaExtra(aba, progresso) {
+export function maxScrollAbaExtra(aba, progresso, extra = {}) {
   if (aba === "rank") return Math.max(0, RANKS.length * 44 - 165);
   if (aba === "pets") return Math.max(0, PETS.length * 88 - 370);
   if (aba === "bestiario") return Math.max(0, LISTA_INIMIGOS.length * 76 - 410);
@@ -35,6 +43,13 @@ export function maxScrollAbaExtra(aba, progresso) {
   if (aba === "conquistas") return Math.max(0, CONQUISTAS.length * 64 - 410);
   if (aba === "altar") return Math.max(0, TITULOS.length * 56 - 200);
   if (aba === "abismo") return Math.max(0, RELIQUIAS_RUN.length * 58 - 188);
+  if (aba === "fusao") {
+    if (extra.fusaoModo === "habilidades") {
+      return Math.max(0, (progresso.habilidadesMonstros?.length || 0) * 52 - 200);
+    }
+    const equips = (progresso.itensCraftados || []).filter(it => it.tipo !== "consumivel" && it.slot);
+    return Math.max(0, equips.length * 56 - 200);
+  }
   return 0;
 }
 
@@ -42,7 +57,7 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
   const {
     caixa, circulo, formatarNum, calcularCristaisGanhoAsc, obterImgInimigo,
     desenharEmblemaRank, desenharHeroiPreview, obterArmaSubtipoEquipada, confirmandoRankUp,
-    obterImgCaminho, obterImgMaterial
+    obterImgCaminho, obterImgMaterial, obterImgReceita, formatarChanceHab
   } = helpers;
   const imgDe = (caminho) => (obterImgCaminho ? obterImgCaminho(caminho) : null);
   const desenharImgCover = (img, x, y, w, h, raio = 10) => {
@@ -537,11 +552,288 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
       ctx.fillText(achou ? "DESCOBERTA" : (r.proibida ? "PROIBIDA" : "NÃO OBTIDA"), 638, y + 26);
     });
     ctx.restore();
+    return;
+  }
+
+  if (aba === "fusao") {
+    const modo = helpers.fusaoModo === "habilidades" ? "habilidades" : "itens";
+    const eff = helpers.eff || {};
+    const fmtChance = formatarChanceHab || ((p) => `${(p * 100).toFixed(2).replace(".", ",")}%`);
+
+    // Sub-abas: Fusão de Itens | Fusão de Habilidades
+    caixa(66, 228, 288, 36, 10, modo === "itens" ? "#4a2e1a" : "#cbb38a", modo === "itens" ? "#f2c14e" : "#6e4726", 3);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = modo === "itens" ? "#f2c14e" : "#41220f"; ctx.font = "bold 14px sans-serif";
+    ctx.fillText("Fusão de Itens", 210, 246);
+
+    caixa(366, 228, 288, 36, 10, modo === "habilidades" ? "#3b234d" : "#cbb38a", modo === "habilidades" ? "#d182e0" : "#6e4726", 3);
+    ctx.fillStyle = modo === "habilidades" ? "#f3d1ff" : "#41220f"; ctx.font = "bold 14px sans-serif";
+    ctx.fillText("Fusão de Habilidades", 510, 246);
+
+    if (modo === "itens") {
+      const lib = Boolean(eff.liberaFusaoItens);
+      const ch = chanceFusaoItem(eff);
+      const equips = (helpers.itensEquipamentos || []).filter(it => it.tipo !== "consumivel" && it.slot);
+      const item1 = equips.find(it => it.uid === helpers.fusaoItem1Uid) || null;
+      const item2 = equips.find(it => it.uid === helpers.fusaoItem2Uid && it.uid !== item1?.uid) || null;
+      const pronto = lib && item1 && item2 && item1.slot === item2.slot;
+      const custo = pronto ? custoFusaoItem(item1, item2) : 0;
+      const temOuro = pronto && (progresso.ouro || 0) >= custo;
+
+      caixa(66, 270, 588, 50, 12, lib ? "#2f2116" : "#3b234d", lib ? "#f2c14e" : "#d182e0", 3);
+      ctx.textAlign = "left";
+      ctx.fillStyle = lib ? "#f2c14e" : "#ffd166"; ctx.font = "bold 13px sans-serif";
+      ctx.fillText(
+        lib
+          ? `Chance de Fusão: ${fmtChance(ch)} · Bônus Status: +${Math.round((eff.bonusFusaoItem || 0) * 100)}%`
+          : "Bloqueado · Desbloqueie 'Forja da Fusão' (Árvore: Anel 7 - Forja)",
+        82, 286
+      );
+      ctx.fillStyle = "#e6cfa3"; ctx.font = "11px sans-serif";
+      ctx.fillText(
+        lib
+          ? `Sucessos: ${progresso.fusoesItensSucesso || 0}/${progresso.fusoesItensTentativas || 0} · Treine Forja & Marcenaria na Árvore até 100%!`
+          : "Começa com chance baixíssima (0,10%) — treine Forja/Marcenaria até chegar em 100%!",
+        82, 306
+      );
+
+      // Slot 1: Base
+      const q1 = item1 ? (QUALIDADES[item1.qualidade] || QUALIDADES.meia_boca) : null;
+      caixa(66, 328, 214, 96, 12, item1 ? "#4a2e1a" : "#d9be8c", item1 ? q1.cor : "#6e4726", 3);
+      ctx.textAlign = "center";
+      ctx.fillStyle = item1 ? "#f2c14e" : "#6e4726"; ctx.font = "bold 11px sans-serif";
+      ctx.fillText("1. ITEM BASE (mantido)", 173, 344);
+      if (item1) {
+        const rec1 = RECEITA_POR_ID[item1.receitaId];
+        if (rec1 && obterImgReceita) desenharIconeReceita(ctx, rec1, 96, 384, 38, item1.qualidade, obterImgReceita(rec1, item1.qualidade));
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif";
+        ctx.fillText(`${item1.nome}${item1.refino ? ` +${item1.refino}` : ""}`.slice(0, 19), 120, 369);
+        ctx.fillStyle = q1.cor; ctx.font = "bold 11px sans-serif";
+        ctx.fillText(`${q1.nome}${item1.fusao ? ` · ★F${item1.fusao}` : ""}`, 120, 387);
+        ctx.fillStyle = "#a6f08c"; ctx.font = "10px sans-serif";
+        ctx.fillText(formatarStatsCurto(item1.stats).slice(0, 26), 120, 405);
+      } else {
+        ctx.fillStyle = "#5e493b"; ctx.font = "bold 12px sans-serif";
+        ctx.fillText("Escolha na lista abaixo", 173, 382);
+      }
+
+      ctx.fillStyle = "#41220f"; ctx.textAlign = "center"; ctx.font = "900 22px sans-serif";
+      ctx.fillText("+", 290, 376);
+
+      // Slot 2: Catalisador
+      const q2 = item2 ? (QUALIDADES[item2.qualidade] || QUALIDADES.meia_boca) : null;
+      caixa(300, 328, 214, 96, 12, item2 ? "#4a2323" : "#d9be8c", item2 ? "#ff7b6b" : "#6e4726", 3);
+      ctx.textAlign = "center";
+      ctx.fillStyle = item2 ? "#ff998c" : "#6e4726"; ctx.font = "bold 11px sans-serif";
+      ctx.fillText("2. CATALISADOR (consumido)", 407, 344);
+      if (item2) {
+        const rec2 = RECEITA_POR_ID[item2.receitaId];
+        if (rec2 && obterImgReceita) desenharIconeReceita(ctx, rec2, 330, 384, 38, item2.qualidade, obterImgReceita(rec2, item2.qualidade));
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif";
+        ctx.fillText(`${item2.nome}${item2.refino ? ` +${item2.refino}` : ""}`.slice(0, 19), 354, 369);
+        ctx.fillStyle = q2.cor; ctx.font = "bold 11px sans-serif";
+        ctx.fillText(`${q2.nome}${item2.fusao ? ` · ★F${item2.fusao}` : ""}`, 354, 387);
+        ctx.fillStyle = "#ffb8a6"; ctx.font = "10px sans-serif";
+        ctx.fillText(formatarStatsCurto(item2.stats).slice(0, 26), 354, 405);
+      } else {
+        ctx.fillStyle = "#5e493b"; ctx.font = "bold 12px sans-serif";
+        ctx.fillText(item1 ? `Mesmo slot (${item1.slot})` : "Selecione 2º item", 407, 382);
+      }
+
+      // Botão FUNDIR
+      caixa(522, 328, 132, 96, 12, !lib ? "#5a4654" : (pronto && temOuro ? "#c93a32" : "#705740"), "#f2c14e", 3);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fff"; ctx.font = "900 16px sans-serif";
+      ctx.fillText("FUNDIR", 588, 355);
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillStyle = pronto && !temOuro ? "#ff998c" : "#ffe066";
+      ctx.fillText(pronto ? `${custo}g` : "---", 588, 381);
+      ctx.fillStyle = "#e6cfa3"; ctx.font = "bold 11px sans-serif";
+      ctx.fillText(lib ? fmtChance(ch) : "Bloqueado", 588, 404);
+
+      // Cabeçalho da lista
+      ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 12px sans-serif";
+      ctx.fillText(
+        item1 && !item2
+          ? `Escolha Catalisador (${item1.slot} · consumido!):`
+          : "Toque nos itens para escolher Base e Catal.:",
+        68, 445
+      );
+      caixa(422, 432, 134, 26, 8, lib ? "#2d6a22" : "#6e5a47", "#41220f", 2);
+      ctx.fillStyle = "#f6fff0"; ctx.textAlign = "center"; ctx.font = "bold 11px sans-serif";
+      ctx.fillText("⚡ Auto-Fundir", 489, 445);
+      caixa(564, 432, 90, 26, 8, "#8a5a2b", "#41220f", 2);
+      ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "center"; ctx.font = "bold 11px sans-serif";
+      ctx.fillText("Limpar", 609, 445);
+
+      ctx.save(); ctx.beginPath(); ctx.rect(56, 464, 608, 222); ctx.clip();
+      if (equips.length === 0) {
+        ctx.textAlign = "center"; ctx.fillStyle = "#6e4726"; ctx.font = "bold 14px sans-serif";
+        ctx.fillText("Crafte equipamentos na Vila para poder fundi-los.", 360, 560);
+      } else {
+        equips.forEach((it, i) => {
+          const y = 468 + i * 56 - scrollBau;
+          if (y + 50 < 464 || y > 688) return;
+          const q = QUALIDADES[it.qualidade] || QUALIDADES.meia_boca;
+          const eh1 = it.uid === item1?.uid;
+          const eh2 = it.uid === item2?.uid;
+          const compativel = !item1 || eh1 || it.slot === item1.slot;
+          const fundo = eh1 ? "#4a2e1a" : (eh2 ? "#4a2323" : (compativel ? "#e3c58e" : "#cbb38a"));
+          caixa(66, y, 588, 50, 10, fundo, eh1 ? "#f2c14e" : (eh2 ? "#ff7b6b" : q.borda), 2);
+          const rec = RECEITA_POR_ID[it.receitaId];
+          if (rec && obterImgReceita) desenharIconeReceita(ctx, rec, 94, y + 25, 34, it.qualidade, obterImgReceita(rec, it.qualidade));
+          ctx.textAlign = "left";
+          ctx.fillStyle = eh1 || eh2 ? "#fff" : "#41220f"; ctx.font = "bold 13px sans-serif";
+          ctx.fillText(`${it.nome}${it.refino ? ` +${it.refino}` : ""}${it.fusao ? ` ★F${it.fusao}` : ""}`, 120, y + 17);
+          ctx.fillStyle = eh1 || eh2 ? "#d9ffca" : "#5e493b"; ctx.font = "11px sans-serif";
+          ctx.fillText(`${it.slot.toUpperCase()} · ${formatarStatsCurto(it.stats).slice(0, 44)}`, 120, y + 36);
+          ctx.textAlign = "right"; ctx.font = "bold 11px sans-serif";
+          if (eh1) { ctx.fillStyle = "#f2c14e"; ctx.fillText("BASE ✓", 640, y + 25); }
+          else if (eh2) { ctx.fillStyle = "#ff998c"; ctx.fillText("CATAL. ✓", 640, y + 25); }
+          else if (!compativel) { ctx.fillStyle = "#7a6855"; ctx.fillText("Outro slot", 640, y + 25); }
+          else { ctx.fillStyle = "#2d6a22"; ctx.fillText(item1 ? "USAR CATAL." : "USAR BASE", 640, y + 25); }
+        });
+      }
+      ctx.restore();
+    } else {
+      const lib = Boolean(eff.liberaFusaoHabilidades);
+      const ch = chanceFusaoHabilidade(eff);
+      const listaIds = progresso.habilidadesMonstros || [];
+      const hab1 = helpers.fusaoHab1Id && listaIds.includes(helpers.fusaoHab1Id) ? HABILIDADES_MONSTROS[helpers.fusaoHab1Id] : null;
+      const hab2 = helpers.fusaoHab2Id && listaIds.includes(helpers.fusaoHab2Id) && helpers.fusaoHab2Id !== hab1?.id
+        ? HABILIDADES_MONSTROS[helpers.fusaoHab2Id] : null;
+      const pronto = lib && hab1 && hab2;
+      let existente = null;
+      if (hab1 && hab2) {
+        const [a, b] = [hab1.id, hab2.id].sort();
+        existente = (progresso.habilidadesFundidas || []).find(f => f.id === `fusao_${a}__${b}`) || null;
+      }
+      const custo = custoFusaoHabilidade(existente);
+      const temOuro = pronto && (progresso.ouro || 0) >= custo;
+
+      caixa(66, 270, 588, 50, 12, lib ? "#281838" : "#3b234d", "#d182e0", 3);
+      ctx.textAlign = "left";
+      ctx.fillStyle = lib ? "#f3d1ff" : "#ffd166"; ctx.font = "bold 13px sans-serif";
+      ctx.fillText(
+        lib
+          ? `Chance de Fusão: ${fmtChance(ch)} · Skills Fundidas: ${(progresso.habilidadesFundidas || []).length}`
+          : "Bloqueado · Desbloqueie 'Fusão de Habilidades' (Árvore: Anel 12 - Absorção)",
+        82, 286
+      );
+      ctx.fillStyle = "#e6cfa3"; ctx.font = "11px sans-serif";
+      ctx.fillText(
+        lib
+          ? `Tentativas: ${progresso.fusoesHabilidadesTentativas || 0} (não perde skills roubadas) · Treine Absorção/Alquimia até 100%!`
+          : "Começa com chance baixíssima (0,05%) — treine Absorção/Alquimia até 100%!",
+        82, 306
+      );
+
+      // Slot A
+      caixa(66, 328, 214, 96, 12, hab1 ? "#331e47" : "#d9be8c", hab1 ? (hab1.cor || "#d182e0") : "#6e4726", 3);
+      ctx.textAlign = "center";
+      ctx.fillStyle = hab1 ? "#f3d1ff" : "#6e4726"; ctx.font = "bold 11px sans-serif";
+      ctx.fillText("1. HABILIDADE A", 173, 344);
+      if (hab1) {
+        const img1 = imgDe(`assets/skills/icons/${hab1.id}.png`);
+        if (img1) desenharImgCover(img1, 78, 362, 42, 42, 8);
+        ctx.textAlign = "left";
+        ctx.fillStyle = hab1.cor || "#fff"; ctx.font = "bold 12px sans-serif";
+        ctx.fillText(hab1.nome.slice(0, 19), img1 ? 126 : 80, 374);
+        ctx.fillStyle = "#e6cfa3"; ctx.font = "10px sans-serif";
+        ctx.fillText(hab1.origemNome, img1 ? 126 : 80, 393);
+      } else {
+        ctx.fillStyle = "#5e493b"; ctx.font = "bold 12px sans-serif";
+        ctx.fillText("Escolha abaixo", 173, 382);
+      }
+
+      ctx.fillStyle = "#41220f"; ctx.textAlign = "center"; ctx.font = "900 22px sans-serif";
+      ctx.fillText("×", 290, 376);
+
+      // Slot B
+      caixa(300, 328, 214, 96, 12, hab2 ? "#331e47" : "#d9be8c", hab2 ? (hab2.cor || "#d182e0") : "#6e4726", 3);
+      ctx.textAlign = "center";
+      ctx.fillStyle = hab2 ? "#f3d1ff" : "#6e4726"; ctx.font = "bold 11px sans-serif";
+      ctx.fillText("2. HABILIDADE B", 407, 344);
+      if (hab2) {
+        const img2 = imgDe(`assets/skills/icons/${hab2.id}.png`);
+        if (img2) desenharImgCover(img2, 312, 362, 42, 42, 8);
+        ctx.textAlign = "left";
+        ctx.fillStyle = hab2.cor || "#fff"; ctx.font = "bold 12px sans-serif";
+        ctx.fillText(hab2.nome.slice(0, 19), img2 ? 360 : 314, 374);
+        ctx.fillStyle = "#e6cfa3"; ctx.font = "10px sans-serif";
+        ctx.fillText(hab2.origemNome, img2 ? 360 : 314, 393);
+      } else {
+        ctx.fillStyle = "#5e493b"; ctx.font = "bold 12px sans-serif";
+        ctx.fillText("Escolha outra skill", 407, 382);
+      }
+
+      // Botão FUNDIR
+      caixa(522, 328, 132, 96, 12, !lib ? "#5a4654" : (pronto && temOuro ? "#8b2fc9" : "#705740"), "#f2c14e", 3);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fff"; ctx.font = "900 15px sans-serif";
+      ctx.fillText(existente ? `EVOLUIR Nv.${existente.nivel + 1}` : "FUNDIR", 588, 355);
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillStyle = pronto && !temOuro ? "#ff998c" : "#ffe066";
+      ctx.fillText(hab1 && hab2 ? `${custo}g` : "---", 588, 381);
+      ctx.fillStyle = "#f3d1ff"; ctx.font = "bold 11px sans-serif";
+      ctx.fillText(lib ? fmtChance(ch) : "Bloqueado", 588, 404);
+
+      // Cabeçalho da lista
+      ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 12px sans-serif";
+      ctx.fillText(
+        existente
+          ? `Fusão Nv.${existente.nivel}: ${existente.nome.slice(0, 24)}`
+          : "Skills Roubadas (combine 2 no [4]):",
+        68, 445
+      );
+      caixa(422, 432, 134, 26, 8, lib ? "#6f229c" : "#6e5a47", "#41220f", 2);
+      ctx.fillStyle = "#f8e8ff"; ctx.textAlign = "center"; ctx.font = "bold 11px sans-serif";
+      ctx.fillText("⚡ Auto-Fundir", 489, 445);
+      caixa(564, 432, 90, 26, 8, "#8a5a2b", "#41220f", 2);
+      ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "center"; ctx.font = "bold 11px sans-serif";
+      ctx.fillText("Limpar", 609, 445);
+
+      ctx.save(); ctx.beginPath(); ctx.rect(56, 464, 608, 222); ctx.clip();
+      if (listaIds.length < 2) {
+        ctx.textAlign = "center"; ctx.fillStyle = "#6e4726"; ctx.font = "bold 14px sans-serif";
+        ctx.fillText(`Roube pelo menos 2 habilidades de monstros (você tem ${listaIds.length}).`, 360, 560);
+      } else {
+        listaIds.forEach((hId, i) => {
+          const h = HABILIDADES_MONSTROS[hId];
+          if (!h) return;
+          const y = 468 + i * 52 - scrollBau;
+          if (y + 46 < 464 || y > 688) return;
+          const eh1 = h.id === hab1?.id;
+          const eh2 = h.id === hab2?.id;
+          caixa(66, y, 588, 46, 10, eh1 || eh2 ? "#3b234d" : "#e3c58e", eh1 ? "#f2c14e" : (eh2 ? "#d182e0" : h.cor), 2);
+          const imgH = imgDe(`assets/skills/icons/${h.id}.png`);
+          if (imgH) desenharImgCover(imgH, 74, y + 5, 36, 36, 6);
+          ctx.textAlign = "left";
+          ctx.fillStyle = eh1 || eh2 ? "#fff" : "#41220f"; ctx.font = "bold 13px sans-serif";
+          ctx.fillText(`${h.nome} (${h.origemNome})`, imgH ? 118 : 82, y + 16);
+          ctx.fillStyle = eh1 || eh2 ? "#e6cfa3" : "#5e493b"; ctx.font = "11px sans-serif";
+          ctx.fillText(h.desc.slice(0, 56), imgH ? 118 : 82, y + 34);
+          ctx.textAlign = "right"; ctx.font = "bold 11px sans-serif";
+          if (eh1) { ctx.fillStyle = "#f2c14e"; ctx.fillText("SKILL A ✓", 640, y + 23); }
+          else if (eh2) { ctx.fillStyle = "#f3d1ff"; ctx.fillText("SKILL B ✓", 640, y + 23); }
+          else { ctx.fillStyle = "#2d6a22"; ctx.fillText(hab1 ? "USAR B" : "USAR A", 640, y + 23); }
+        });
+      }
+      ctx.restore();
+    }
+    return;
   }
 }
 
 export function descreverEncanto(item) {
-  if (!item?.encanto) return "";
-  const e = ENCANTAMENTO_POR_ID[item.encanto];
-  return e ? ` [${e.nome}]` : "";
+  if (!item) return "";
+  const partes = [];
+  if (item.fusao) partes.push(`★F${item.fusao}`);
+  const e1 = item.encanto ? ENCANTAMENTO_POR_ID[item.encanto] : null;
+  const e2 = item.encanto2 ? ENCANTAMENTO_POR_ID[item.encanto2] : null;
+  if (e1) partes.push(e1.nome);
+  if (e2) partes.push(e2.nome);
+  return partes.length ? ` [${partes.join(" · ")}]` : "";
 }

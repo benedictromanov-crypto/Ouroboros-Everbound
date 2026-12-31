@@ -697,13 +697,18 @@ import { criarProgressoPadrao, carregarProgresso, salvarProgresso, ehNomeQuebraD
 import {
   QUALIDADES, temIngredientes, consumirIngredientes,
   criarSessaoQTE, atualizarQTE, registrarAcertoQTE, finalizarCraft, somarStatsEquipados,
-  obterChancePerfeitoBancada, calcularPoderItem, formatarStatsCurto, compararStatsComEquipado
+  obterChancePerfeitoBancada, calcularPoderItem, formatarStatsCurto, compararStatsComEquipado,
+  chanceFusaoItem, chanceFusaoHabilidade, custoFusaoItem, custoFusaoHabilidade,
+  tentarFundirItens, tentarFundirHabilidades,
+  calcularBonusConjuntos, autoEquiparMelhor, obterSobrasParaVenda, venderEmMassaSobras,
+  encontrarParAutoFusaoItem, encontrarParAutoFusaoHabilidade
 } from "./js/systems/crafting.js";
 import { desenharIconeMaterial, desenharIconeReceita } from "./js/ui/icons.js";
 import {
   BIOMAS, BIOMA_POR_ID, PERIODOS_DIA, CLIMAS, ELITE_AFIXOS,
   ENCANTAMENTOS, ENCANTAMENTO_POR_ID, PETS, PET_POR_ID,
   TITULOS, TITULO_POR_ID, ITENS_LOJA, CONQUISTAS, PORTAIS_ESTRADA, MISSOES_GUILDA_FASES,
+  CONJUNTO_POR_RECEITA,
   gerarContratos, gerarMissaoGuildaFase, obterRankCombo, maestriaInimigo
 } from "./js/data/worldData.js";
 import { tocarSom, alternarMudo, somEstaMudo, obterVolume, definirVolume, ajustarVolume, definirTrilha } from "./js/systems/audio.js";
@@ -1137,7 +1142,9 @@ const MAPA_TP_ICONE = {
 const MAPA_NO_ICONE = {
   loop_temporal: "assets/ui/skills/nodes/loop_temporal.png",
   roubar_status: "assets/ui/skills/nodes/roubar_status.png",
-  roubar_habilidades: "assets/ui/skills/nodes/roubar_habilidades.png"
+  roubar_habilidades: "assets/ui/skills/nodes/roubar_habilidades.png",
+  sistema_fusao_itens: "assets/ui/skills/nodes/node_forja.png",
+  sistema_fusao_habilidades: "assets/ui/skills/nodes/roubar_habilidades.png"
 };
 const MAPA_RAMO_NO_ICONE = {
   combate: "assets/ui/skills/nodes/node_combate.png",
@@ -1196,9 +1203,16 @@ let vilaX = 340;
 let vilaDirecao = 1;
 let vilaAndando = 0;
 let modalVila = null;         // null | "bau"
-let abaBau = "status";        // status | rank | equipamentos | materiais | ... | abismo
+let abaBau = "status";        // status | rank | equipamentos | materiais | ... | abismo | fusao
 let scrollBau = 0;
+let filtroBauItens = "todos"; // todos | arma | armadura | escudo | acessorio | consumivel
+let combateHUDTimer = 0;
 let confirmandoRankUp = false;
+let fusaoModo = "itens";      // "itens" | "habilidades"
+let fusaoItem1Uid = null;
+let fusaoItem2Uid = null;
+let fusaoHab1Id = null;
+let fusaoHab2Id = null;
 
 // Bancada de Craft & QTE
 let bancadaAtual = null;      // "ferreiro" | "carpintaria" | "alquimia"
@@ -1417,6 +1431,7 @@ function metaXpNivel(nv = progresso.nivel || 1) {
 function formatarChanceHab(prob) {
   const pct = prob * 100;
   if (pct <= 0) return "0%";
+  if (pct >= 99.9999) return "100%";
   if (pct < 0.001) return pct.toFixed(5).replace(".", ",") + "%";
   if (pct < 0.1) return pct.toFixed(4).replace(".", ",") + "%";
   if (pct < 1) return pct.toFixed(3).replace(".", ",") + "%";
@@ -1614,6 +1629,8 @@ function realizarRankUp() {
   buffsAtivos = [];
   heroiHP = calcularStatusHeroi().hpMax;
   confirmandoRankUp = false;
+  fusaoItem1Uid = null;
+  fusaoItem2Uid = null;
   scrollBau = 0;
   verificarConquistas();
   salvarProgresso(progresso);
@@ -1636,22 +1653,25 @@ function obterEncantosEquipados() {
     const uid = progresso.equipado?.[slot];
     if (!uid) continue;
     const it = progresso.itensCraftados.find(x => x.uid === uid);
-    if (!it?.encanto) continue;
-    const e = ENCANTAMENTO_POR_ID[it.encanto];
-    if (!e) continue;
-    if (e.atkPct) out.atkPct += e.atkPct;
-    if (e.hpPct) out.hpPct += e.hpPct;
-    if (e.defAdd) out.defAdd += e.defAdd;
-    if (e.critAdd) out.critAdd += e.critAdd;
-    if (e.critMultAdd) out.critMultAdd += e.critMultAdd;
-    if (e.velAdd) out.velAdd += e.velAdd;
-    if (e.cdr) out.cdr += e.cdr;
-    if (e.ouroPct) out.ouroPct += e.ouroPct;
-    if (e.xpPct) out.xpPct += e.xpPct;
-    if (e.habMult) out.habMult *= e.habMult;
-    if (e.lifesteal) out.lifesteal += e.lifesteal;
-    if (e.burn) out.burn = Math.max(out.burn, e.burn);
-    if (e.slow) out.slow = Math.max(out.slow, e.slow);
+    if (!it) continue;
+    for (const encId of [it.encanto, it.encanto2]) {
+      if (!encId) continue;
+      const e = ENCANTAMENTO_POR_ID[encId];
+      if (!e) continue;
+      if (e.atkPct) out.atkPct += e.atkPct;
+      if (e.hpPct) out.hpPct += e.hpPct;
+      if (e.defAdd) out.defAdd += e.defAdd;
+      if (e.critAdd) out.critAdd += e.critAdd;
+      if (e.critMultAdd) out.critMultAdd += e.critMultAdd;
+      if (e.velAdd) out.velAdd += e.velAdd;
+      if (e.cdr) out.cdr += e.cdr;
+      if (e.ouroPct) out.ouroPct += e.ouroPct;
+      if (e.xpPct) out.xpPct += e.xpPct;
+      if (e.habMult) out.habMult *= e.habMult;
+      if (e.lifesteal) out.lifesteal += e.lifesteal;
+      if (e.burn) out.burn = Math.max(out.burn, e.burn);
+      if (e.slow) out.slow = Math.max(out.slow, e.slow);
+    }
   }
   return out;
 }
@@ -1735,9 +1755,9 @@ function chanceRouboHabilidade(stats, data, tipoInimigo) {
   const clima = obterClimaAtual();
   const abatesTipo = progresso.abatesPorInimigo?.[tipoInimigo] || 0;
   const maest = maestriaInimigo(abatesTipo);
-  const base = 0.0000001 + (stats.eff.rouboHabAdd || 0); // 0,00001% base
+  const base = 0.0000001 + (stats.eff.rouboHabAdd || 0); // 0,00001% base -> sobe até 100% na árvore!
   return Math.min(
-    0.55,
+    1.0,
     base *
       (stats.eff.rouboHabMult || 1) *
       dif.multRouboHab *
@@ -1750,12 +1770,34 @@ function chanceRouboHabilidade(stats, data, tipoInimigo) {
   );
 }
 
+function obterHabilidadeMonstroEquipadaInfo() {
+  const id = progresso.habilidadeMonstroEquipada;
+  if (!id) return null;
+  if (HABILIDADES_MONSTROS[id]) return { ...HABILIDADES_MONSTROS[id], fundida: false };
+  const fus = (progresso.habilidadesFundidas || []).find(f => f.id === id);
+  if (!fus) return null;
+  const hA = HABILIDADES_MONSTROS[fus.baseA];
+  const hB = HABILIDADES_MONSTROS[fus.baseB];
+  return {
+    id: fus.id,
+    nome: fus.nome,
+    nomeCompleto: fus.nomeCompleto,
+    cor: fus.cor || hA?.cor || "#f2c14e",
+    cor2: fus.cor2 || hB?.cor || "#d182e0",
+    cd: Math.max(hA?.cd || 5, hB?.cd || 5) * 0.92,
+    baseA: fus.baseA,
+    baseB: fus.baseB,
+    nivel: fus.nivel || 1,
+    fundida: true
+  };
+}
+
 function skillDesbloqueada(id) {
   const eff = obterEfeitos();
   if (id === "corte") return eff.liberaSkillCorte;
   if (id === "bola") return eff.liberaSkillBola;
   if (id === "escudo") return eff.liberaSkillEscudo;
-  if (id === "monstro") return eff.desbloqueiaRouboHab && Boolean(progresso.habilidadeMonstroEquipada);
+  if (id === "monstro") return eff.desbloqueiaRouboHab && Boolean(obterHabilidadeMonstroEquipadaInfo());
   return false;
 }
 
@@ -1797,6 +1839,7 @@ function obterModificadoresEfeitos(mods = runAtiva.modificadores) {
 function calcularStatusHeroi() {
   const eff = obterEfeitos();
   const equip = somarStatsEquipados(progresso);
+  const conj = calcularBonusConjuntos(progresso);
   const enc = obterEncantosEquipados();
   const pet = obterPetAtivo();
   const tit = TITULO_POR_ID[progresso.tituloEquipado] || TITULOS[0];
@@ -1847,7 +1890,7 @@ function calcularStatusHeroi() {
   // Primeira passada p/ hpMax com relíquias sem berserk, depois calcula hpFrac para Coroa do Sofrimento
   const relBase = emRun ? somarEfeitosReliquias(runAtiva.reliquias, runAtiva.abates, 1) : somarEfeitosReliquias([], 0, 1);
   const hpMaxBruto = (HEROI.hpBase + hpNivel + eff.hpBase * qdBuff + equip.hpMax + hpRoubado) *
-    (1 + eff.hpPct * qdBuff + (enc.hpPct || 0) * qdBuff + (tit?.bonus?.hpPct || 0) * qdBuff + (relBase.hpPct || 0) * qdBuff + nvSangue * 0.20 * qdBuff) *
+    (1 + eff.hpPct * qdBuff + (enc.hpPct || 0) * qdBuff + (conj.hpPct || 0) * qdBuff + (tit?.bonus?.hpPct || 0) * qdBuff + (relBase.hpPct || 0) * qdBuff + nvSangue * 0.20 * qdBuff) *
     multAsc * rankBuff.hpMult * poderDiv;
   const hpMax = Math.max(0.5, hpMaxBruto * qdFator);
   const hpFrac = Math.max(0, Math.min(1, heroiHP / Math.max(0.5, hpMax)));
@@ -1859,13 +1902,14 @@ function calcularStatusHeroi() {
   }
 
   const atkBruto = (HEROI.atkBase + atkNivel + eff.atkBase * qdBuff + equip.atk + buffAtk + atkRoubado) *
-    (1 + (eff.atkPct || 0) * qdBuff + (enc.atkPct || 0) * qdBuff + (tit?.bonus?.atkPct || 0) * qdBuff + (relEff.atkPct || 0) * qdBuff + nvSangue * 0.25 * qdBuff) *
+    (1 + (eff.atkPct || 0) * qdBuff + (enc.atkPct || 0) * qdBuff + (conj.atkPct || 0) * qdBuff + (tit?.bonus?.atkPct || 0) * qdBuff + (relEff.atkPct || 0) * qdBuff + nvSangue * 0.25 * qdBuff) *
     multAsc * rankBuff.atkMult * poderDiv;
   const defBruto = (HEROI.defBase + defNivel + eff.defBase * qdBuff + equip.def + (enc.defAdd || 0) * qdBuff + buffDef + defRoubado) *
-    (1 + (eff.defPct || 0) * qdBuff + (relEff.defPct || 0) * qdBuff) * multAsc * rankBuff.defMult * poderDiv;
-  const velBruta = VELOCIDADE_BASE + velNivel + eff.velAdd * qdBuff + equip.vel + buffVel + (enc.velAdd || 0) * qdBuff + petVel + rankBuff.velAdd + (relEff.velAdd || 0) * qdBuff + nvPassos * 30 * qdBuff;
+    (1 + (eff.defPct || 0) * qdBuff + (conj.defPct || 0) * qdBuff + (relEff.defPct || 0) * qdBuff) * multAsc * rankBuff.defMult * poderDiv;
+  const velBruta = VELOCIDADE_BASE + velNivel + eff.velAdd * qdBuff + equip.vel + buffVel + (enc.velAdd || 0) * qdBuff + (conj.velAdd || 0) * qdBuff + petVel + rankBuff.velAdd + (relEff.velAdd || 0) * qdBuff + nvPassos * 30 * qdBuff;
 
   const encHabMult = 1 + ((enc.habMult || 1) - 1) * qdBuff;
+  const conjHabMult = 1 + ((conj.habMult || 1) - 1) * qdBuff;
   const titHabMult = 1 + ((tit?.bonus?.habMult || 1) - 1) * qdBuff;
   const relHabMult = 1 + ((relEff.habMult || 1) - 1) * qdBuff;
 
@@ -1876,6 +1920,7 @@ function calcularStatusHeroi() {
     relEff,
     modEff,
     equip,
+    conj,
     enc,
     pet,
     rank,
@@ -1885,7 +1930,7 @@ function calcularStatusHeroi() {
     hpMax,
     atk: Math.max(0.05, atkBruto * qdFator),
     def: defBruto * qdFator,
-    crit: Math.min(0.95, critNivel + eff.critChance * qdBuff + equip.crit + (enc.critAdd || 0) * qdBuff + (tit?.bonus?.critAdd || 0) * qdBuff + rankBuff.critAdd + (relEff.critAdd || 0) * qdBuff + nvPassos * 0.04 * qdBuff),
+    crit: Math.min(0.95, critNivel + eff.critChance * qdBuff + equip.crit + (enc.critAdd || 0) * qdBuff + (conj.critAdd || 0) * qdBuff + (tit?.bonus?.critAdd || 0) * qdBuff + rankBuff.critAdd + (relEff.critAdd || 0) * qdBuff + nvPassos * 0.04 * qdBuff),
     critMult: 1.5 + eff.critMult * qdBuff + (enc.critMultAdd || 0) * qdBuff + (relEff.critMultAdd || 0) * qdBuff,
     velocidade: Math.max(2, velBruta * qdFator),
     tempoInvuln: HEROI.tempoInvulnBase + eff.invulnAdd * qdBuff,
@@ -1893,13 +1938,13 @@ function calcularStatusHeroi() {
     taxaRoubo,
     raioColeta: 72 + eff.raioColeta * qdBuff + petColeta + (relEff.coletaAdd || 0) * qdBuff,
     intervaloLoot: Math.max(85, Math.round(210 / (1 + eff.freqLoot))),
-    xpMultExtra: (1 + petXpPct + (enc.xpPct || 0) * qdBuff + (tit?.bonus?.xpPct || 0) * qdBuff + (relEff.xpPct || 0) * qdBuff) * buffXpMult * multAsc * rankBuff.xpMult * modEff.xpMult,
-    ouroMultExtra: (1 + petOuroPct + (enc.ouroPct || 0) * qdBuff + (tit?.bonus?.ouroPct || 0) * qdBuff + (relEff.ouroPct || 0) * qdBuff) * multAsc * rankBuff.ouroMult * modEff.ouroMult,
+    xpMultExtra: (1 + petXpPct + (enc.xpPct || 0) * qdBuff + (conj.xpPct || 0) * qdBuff + (tit?.bonus?.xpPct || 0) * qdBuff + (relEff.xpPct || 0) * qdBuff) * buffXpMult * multAsc * rankBuff.xpMult * modEff.xpMult,
+    ouroMultExtra: (1 + petOuroPct + (enc.ouroPct || 0) * qdBuff + (conj.ouroPct || 0) * qdBuff + (tit?.bonus?.ouroPct || 0) * qdBuff + (relEff.ouroPct || 0) * qdBuff) * multAsc * rankBuff.ouroMult * modEff.ouroMult,
     essMultExtra: (1 + petEssPct) * multAsc,
-    habMultExtra: petHabMult * encHabMult * titHabMult * multAsc * rankBuff.habMult * relHabMult * modEff.habMult,
+    habMultExtra: petHabMult * encHabMult * conjHabMult * titHabMult * multAsc * rankBuff.habMult * relHabMult * modEff.habMult,
     cdr: Math.min(0.75, ((enc.cdr || 0) + (relEff.cdr || 0)) * qdBuff + modEff.cdr + Math.min(0.25, combo * 0.005)),
     danoComboMult: 1 + Math.min(1.0 + (relEff.comboExtraMax || 0) * qdBuff, combo * (0.02 + (relEff.comboExtraMax || 0) * 0.02) * qdBuff),
-    lifestealTotal: ((enc.lifesteal || 0) + (relEff.lifesteal || 0)) * qdBuff,
+    lifestealTotal: ((enc.lifesteal || 0) + (relEff.lifesteal || 0) + (conj.lifesteal || 0)) * qdBuff,
     regenPctSegTotal: (relEff.regenPctSeg || 0) * qdBuff,
     healKillPctTotal: (relEff.healKillPct || 0) * qdBuff,
     echoChanceTotal: Math.min(0.95, (relEff.echoChance || 0) * qdBuff)
@@ -2646,6 +2691,7 @@ function iniciarExpedicao() {
   shakeMag = 0;
 
   cena = "floresta";
+  combateHUDTimer = 0;
   const stats = calcularStatusHeroi();
   modalVila = null;
   confirmandoReset = false;
@@ -2791,6 +2837,7 @@ function voltarParaVilaIntacta() {
   joyPointer = null;
   joyDX = 0;
   teclas.clear();
+  combateHUDTimer = 0;
   cena = "vila";
   modalVila = null;
   vilaX = 340;
@@ -2932,6 +2979,7 @@ function ativarLoopTemporal(tipoInimigo) {
   joyPointer = null;
   joyDX = 0;
   teclas.clear();
+  combateHUDTimer = 0;
   salvarProgresso(progresso);
 
   animLoopTempo = 0;
@@ -2955,6 +3003,7 @@ function resetarSaveCompleto() {
   confirmandoReset = false;
   modalVila = null;
   cena = "vila";
+  combateHUDTimer = 0;
   vilaX = 340;
   monstroSkillCD = 0;
   buffCarapacaTempo = 0;
@@ -3375,14 +3424,9 @@ canvas.addEventListener("pointerdown", e => {
     if (dentroDoRet(p, BTN_CONFIG)) { abrirMenuConfig(); return; }
     if (modalVila === "bau") {
       if (dentroDoRet(p, BTN_MODAL_FECHAR)) { modalVila = null; confirmandoReset = false; tocarSom("clique"); return; }
-      // Abas do modal do Baú (2 linhas simétricas: 6 + 6 = 12 abas)
+      // Abas do modal do Baú (2 linhas simétricas: 7 + 6 = 13 abas)
       for (let i = 0; i < ABAS_BAU.length; i++) {
-        const naLinha2 = i >= 6;
-        const col = naLinha2 ? i - 6 : i;
-        const row = naLinha2 ? 1 : 0;
-        const aw = 94;
-        const gap = 5;
-        const ax = 66 + col * (aw + gap), ay = 144 + row * 40, ah = 34;
+        const { ax, ay, aw, ah } = retanguloAbaBau(i);
         if (p.x >= ax && p.x <= ax + aw && p.y >= ay && p.y <= ay + ah) {
           abaBau = ABAS_BAU[i].id;
           scrollBau = 0;
@@ -3578,10 +3622,12 @@ canvas.addEventListener("pointerdown", e => {
     return;
   }
 
-  // Floresta
-  if (dentroDoRet(p, BTN_MUTE)) { alternarMudo(); return; }
-  if (dentroDoRet(p, BTN_CONFIG)) { abrirMenuConfig(); return; }
-  if (dentroDoRet(p, BTN_VOLTAR_VILA_HUD)) { voltarParaVilaIntacta(); return; }
+  // Floresta (atalhos secundários só clicáveis fora de combate para evitar toques acidentais)
+  if (combateHUDTimer <= 0) {
+    if (dentroDoRet(p, BTN_MUTE)) { alternarMudo(); return; }
+    if (dentroDoRet(p, BTN_CONFIG)) { abrirMenuConfig(); return; }
+    if (dentroDoRet(p, BTN_VOLTAR_VILA_HUD)) { voltarParaVilaIntacta(); return; }
+  }
   if (dentroDoRet(p, BTN_USAR_POCAO_HUD)) {
     const poc = obterPrimeiroConsumivel();
     if (poc) usarConsumivel(poc);
@@ -3640,11 +3686,40 @@ function obterListaItensOrdenada() {
   return arr;
 }
 
+const FILTROS_BAU_ITENS = [
+  ["todos", "Todos"],
+  ["arma", "Armas"],
+  ["armadura", "Armad."],
+  ["escudo", "Escudos"],
+  ["acessorio", "Acess."],
+  ["consumivel", "Poções"]
+];
+
+function obterListaItensFiltrada() {
+  const lista = obterListaItensOrdenada();
+  if (filtroBauItens === "todos") return lista;
+  if (filtroBauItens === "consumivel") return lista.filter(it => it.tipo === "consumivel");
+  return lista.filter(it => it.tipo !== "consumivel" && it.slot === filtroBauItens);
+}
+
+function retanguloAbaBau(i) {
+  const naLinha2 = i >= 7;
+  const col = naLinha2 ? i - 7 : i;
+  const row = naLinha2 ? 1 : 0;
+  const aw = naLinha2 ? 95 : 81;
+  const gap = 4;
+  return { ax: 66 + col * (aw + gap), ay: 144 + row * 40, aw, ah: 34 };
+}
+
 function obterMaxScrollBau() {
-  if (abaBau === "equipamentos") return Math.max(0, (progresso.itensCraftados?.length || 0) * 104 - 430);
-  if (abaBau === "habilidades") return Math.max(0, Object.values(HABILIDADES_MONSTROS).filter(h => INIMIGOS_DATA[h.origemId]?.ativo).length * 70 - 250);
+  if (abaBau === "equipamentos") return Math.max(0, obterListaItensFiltrada().length * 104 - 388);
+  if (abaBau === "habilidades") {
+    const qtd = (progresso.habilidadesFundidas?.length || 0) +
+      Object.values(HABILIDADES_MONSTROS).filter(h => INIMIGOS_DATA[h.origemId]?.ativo).length;
+    return Math.max(0, qtd * 68 - 290);
+  }
   if (abaBau === "materiais") return Math.max(0, Math.ceil(LISTA_MATERIAIS.length / 2) * 62 - 430);
-  return maxScrollAbaExtra(abaBau, progresso);
+  return maxScrollAbaExtra(abaBau, progresso, { fusaoModo });
 }
 
 canvas.addEventListener("pointermove", e => {
@@ -3680,24 +3755,68 @@ function encerrarPointer(e) {
     craftDrag = null;
     if (foiClique && modoBau && cena === "vila" && modalVila === "bau") {
       if (abaBau === "equipamentos") {
-        const lista = obterListaItensOrdenada();
-        for (let i = 0; i < lista.length; i++) {
-          const y = 232 + i * 104 - scrollBau;
-          if (y + 94 < 224 || y > 690) continue;
-          if (p.x >= 66 && p.x <= 654 && p.y >= y && p.y <= y + 94) {
-            const it = lista[i];
-            if (it.tipo !== "consumivel" && p.y >= y + 58) {
-              if (p.x >= 352 && p.x <= 444) { refinarItem(it); break; }
-              if (p.x >= 452 && p.x <= 544) { encantarItem(it); break; }
-              if (p.x >= 552 && p.x <= 644) { venderItem(it); break; }
-            }
-            if (it.tipo === "consumivel") usarConsumivel(it);
-            else if (it.slot) {
-              progresso.equipado[it.slot] = progresso.equipado[it.slot] === it.uid ? null : it.uid;
+        if (p.y >= 228 && p.y <= 256) {
+          for (let fi = 0; fi < FILTROS_BAU_ITENS.length; fi++) {
+            const fx = 66 + fi * 98;
+            if (p.x >= fx && p.x <= fx + 94) {
+              filtroBauItens = FILTROS_BAU_ITENS[fi][0];
+              scrollBau = 0;
               tocarSom("clique");
-              salvarProgresso(progresso);
+              break;
             }
-            break;
+          }
+        } else if (p.y >= 260 && p.y <= 288) {
+          if (p.x >= 66 && p.x <= 354) {
+            const resEq = autoEquiparMelhor(progresso);
+            if (resEq.qtd > 0) {
+              const conjRes = calcularBonusConjuntos(progresso);
+              tocarSom("conquista");
+              adicionarToast(
+                conjRes.ativos.length > 0
+                  ? `Auto-equipado (${resEq.qtd}) · Set ${conjRes.ativos[0].conjunto.nome}!`
+                  : `Auto-equipado: ${resEq.qtd} ${resEq.qtd === 1 ? "melhor item" : "melhores itens"}!`,
+                "#a6f08c"
+              );
+              salvarProgresso(progresso);
+            } else {
+              tocarSom("clique");
+              adicionarToast("Você já usa o melhor equipamento disponível.", "#e6cfa3");
+            }
+          } else if (p.x >= 366 && p.x <= 654) {
+            const resV = venderEmMassaSobras(progresso, RECEITA_POR_ID);
+            if (resV.qtd > 0) {
+              ganharOuro(resV.ouroTotal);
+              const uidsVivos = new Set((progresso.itensCraftados || []).map(x => x.uid));
+              if (fusaoItem1Uid && !uidsVivos.has(fusaoItem1Uid)) fusaoItem1Uid = null;
+              if (fusaoItem2Uid && !uidsVivos.has(fusaoItem2Uid)) fusaoItem2Uid = null;
+              tocarSom("ouro");
+              adicionarToast(`Vendidas ${resV.qtd} sobras (+${resV.ouroTotal}g)!`, "#f2c14e");
+              salvarProgresso(progresso);
+            } else {
+              tocarSom("erro");
+              adicionarToast("Nenhuma sobra inferior encontrada.", "#ffd166");
+            }
+          }
+        } else if (p.y >= 294 && p.y <= 688) {
+          const lista = obterListaItensFiltrada();
+          for (let i = 0; i < lista.length; i++) {
+            const y = 298 + i * 104 - scrollBau;
+            if (y + 94 < 294 || y > 690) continue;
+            if (p.x >= 66 && p.x <= 654 && p.y >= y && p.y <= y + 94) {
+              const it = lista[i];
+              if (it.tipo !== "consumivel" && p.y >= y + 58) {
+                if (p.x >= 352 && p.x <= 444) { refinarItem(it); break; }
+                if (p.x >= 452 && p.x <= 544) { encantarItem(it); break; }
+                if (p.x >= 552 && p.x <= 644) { venderItem(it); break; }
+              }
+              if (it.tipo === "consumivel") usarConsumivel(it);
+              else if (it.slot) {
+                progresso.equipado[it.slot] = progresso.equipado[it.slot] === it.uid ? null : it.uid;
+                tocarSom("clique");
+                salvarProgresso(progresso);
+              }
+              break;
+            }
           }
         }
       } else if (abaBau === "missoes" && p.y >= 420 && p.y <= 690) {
@@ -3731,18 +3850,191 @@ function encerrarPointer(e) {
         }
       } else if (abaBau === "habilidades") {
         if (p.y >= 384 && p.y <= 686) {
+          const listaFund = (progresso.habilidadesFundidas || []).map(f => ({ ...f, fundida: true }));
           const listaMon = Object.values(HABILIDADES_MONSTROS).filter(h => INIMIGOS_DATA[h.origemId]?.ativo);
-          for (let i = 0; i < listaMon.length; i++) {
+          const combinada = [...listaFund, ...listaMon];
+          for (let i = 0; i < combinada.length; i++) {
             const y = 392 + i * 68 - scrollBau;
             if (y + 58 < 384 || y > 686) continue;
             if (p.x >= 66 && p.x <= 654 && p.y >= y && p.y <= y + 58) {
-              const h = listaMon[i];
-              if (progresso.habilidadesMonstros.includes(h.id)) {
+              const h = combinada[i];
+              if (h.fundida || progresso.habilidadesMonstros.includes(h.id)) {
                 progresso.habilidadeMonstroEquipada = progresso.habilidadeMonstroEquipada === h.id ? null : h.id;
                 tocarSom("clique");
                 salvarProgresso(progresso);
               }
               break;
+            }
+          }
+        }
+      } else if (abaBau === "fusao") {
+        if (p.y >= 228 && p.y <= 264) {
+          if (p.x >= 66 && p.x <= 354) { fusaoModo = "itens"; scrollBau = 0; tocarSom("clique"); }
+          else if (p.x >= 366 && p.x <= 654) { fusaoModo = "habilidades"; scrollBau = 0; tocarSom("clique"); }
+        } else if (p.x >= 422 && p.x <= 556 && p.y >= 432 && p.y <= 458) {
+          const eff = obterEfeitos();
+          if (fusaoModo === "itens") {
+            if (!eff.liberaFusaoItens) {
+              tocarSom("erro");
+              adicionarToast("Desbloqueie 'Forja da Fusão' na Árvore (Anel 7)!", "#ff7b6b");
+            } else {
+              const equips = obterListaItensOrdenada().filter(it => it.tipo !== "consumivel" && it.slot);
+              let item1 = equips.find(it => it.uid === fusaoItem1Uid) || null;
+              let item2 = equips.find(it => it.uid === fusaoItem2Uid) || null;
+              if (!item1 || !item2 || item1.uid === item2.uid || item1.slot !== item2.slot) {
+                const par = encontrarParAutoFusaoItem(progresso, fusaoItem1Uid);
+                if (par) { item1 = par.item1; item2 = par.item2; fusaoItem1Uid = item1.uid; fusaoItem2Uid = item2.uid; }
+              }
+              if (!item1 || !item2) {
+                tocarSom("erro");
+                adicionarToast("Sem par seguro (não-equipado e sem encanto/fusão) p/ Auto-Fundir!", "#ff7b6b");
+              } else {
+                const res = tentarFundirItens(progresso, item1, item2, eff);
+                if (!res.ok) {
+                  tocarSom("erro");
+                  adicionarToast(res.motivo, "#ff7b6b");
+                } else if (res.sucesso) {
+                  fusaoItem2Uid = null;
+                  tocarSom("craft_perf");
+                  adicionarToast(`AUTO-FUSÃO PERFEITA: ${res.item.nome} ★F${res.item.fusao}!`, "#f2c14e");
+                  verificarConquistas();
+                  salvarProgresso(progresso);
+                } else {
+                  fusaoItem2Uid = null;
+                  tocarSom("craft_fail");
+                  adicionarToast(`Auto-Fusão falhou (${formatarChanceHab(res.chance)}) · Catal. consumido.`, "#ff7b6b");
+                  salvarProgresso(progresso);
+                }
+              }
+            }
+          } else {
+            if (!eff.liberaFusaoHabilidades) {
+              tocarSom("erro");
+              adicionarToast("Desbloqueie 'Fusão de Habilidades' na Árvore (Anel 12)!", "#ff7b6b");
+            } else {
+              let hab1 = fusaoHab1Id ? HABILIDADES_MONSTROS[fusaoHab1Id] : null;
+              let hab2 = fusaoHab2Id ? HABILIDADES_MONSTROS[fusaoHab2Id] : null;
+              if (!hab1 || !hab2 || hab1.id === hab2.id) {
+                const parH = encontrarParAutoFusaoHabilidade(progresso, HABILIDADES_MONSTROS);
+                if (parH) { hab1 = parH.habA; hab2 = parH.habB; fusaoHab1Id = hab1.id; fusaoHab2Id = hab2.id; }
+              }
+              if (!hab1 || !hab2) {
+                tocarSom("erro");
+                adicionarToast("Roube pelo menos 2 habilidades para Auto-Fundir!", "#ff7b6b");
+              } else {
+                const res = tentarFundirHabilidades(progresso, hab1, hab2, eff);
+                if (!res.ok) {
+                  tocarSom("erro");
+                  adicionarToast(res.motivo, "#ff7b6b");
+                } else if (res.sucesso) {
+                  tocarSom("roubo");
+                  adicionarToast(
+                    res.evoluiu
+                      ? `AUTO-FUSÃO EVOLUIU: ${res.fusao.nome} Nv.${res.fusao.nivel}!`
+                      : `AUTO-FUSÃO: ${res.fusao.nome}!`,
+                    "#d182e0"
+                  );
+                  verificarConquistas();
+                  salvarProgresso(progresso);
+                } else {
+                  tocarSom("craft_fail");
+                  adicionarToast(`Auto-Fusão de skill falhou (${formatarChanceHab(res.chance)}).`, "#ff998c");
+                  salvarProgresso(progresso);
+                }
+              }
+            }
+          }
+        } else if (p.x >= 564 && p.x <= 654 && p.y >= 432 && p.y <= 458) {
+          if (fusaoModo === "itens") { fusaoItem1Uid = null; fusaoItem2Uid = null; }
+          else { fusaoHab1Id = null; fusaoHab2Id = null; }
+          tocarSom("clique");
+        } else if (p.y >= 328 && p.y <= 424) {
+          if (p.x >= 66 && p.x <= 280) {
+            if (fusaoModo === "itens") fusaoItem1Uid = null;
+            else fusaoHab1Id = null;
+            tocarSom("clique");
+          } else if (p.x >= 300 && p.x <= 514) {
+            if (fusaoModo === "itens") fusaoItem2Uid = null;
+            else fusaoHab2Id = null;
+            tocarSom("clique");
+          } else if (p.x >= 522 && p.x <= 654) {
+            const eff = obterEfeitos();
+            if (fusaoModo === "itens") {
+              const equips = obterListaItensOrdenada().filter(it => it.tipo !== "consumivel" && it.slot);
+              const item1 = equips.find(it => it.uid === fusaoItem1Uid) || null;
+              const item2 = equips.find(it => it.uid === fusaoItem2Uid) || null;
+              const res = tentarFundirItens(progresso, item1, item2, eff);
+              if (!res.ok) {
+                tocarSom("erro");
+                adicionarToast(res.motivo, "#ff7b6b");
+              } else if (res.sucesso) {
+                fusaoItem2Uid = null;
+                tocarSom("craft_perf");
+                adicionarToast(`FUSÃO PERFEITA: ${res.item.nome} ★F${res.item.fusao}!`, "#f2c14e");
+                verificarConquistas();
+                salvarProgresso(progresso);
+              } else {
+                fusaoItem2Uid = null;
+                tocarSom("craft_fail");
+                adicionarToast(`Fusão falhou (${formatarChanceHab(res.chance)}) · Catalisador consumido.`, "#ff7b6b");
+                salvarProgresso(progresso);
+              }
+            } else {
+              const hab1 = fusaoHab1Id ? HABILIDADES_MONSTROS[fusaoHab1Id] : null;
+              const hab2 = fusaoHab2Id ? HABILIDADES_MONSTROS[fusaoHab2Id] : null;
+              const res = tentarFundirHabilidades(progresso, hab1, hab2, eff);
+              if (!res.ok) {
+                tocarSom("erro");
+                adicionarToast(res.motivo, "#ff7b6b");
+              } else if (res.sucesso) {
+                tocarSom("roubo");
+                adicionarToast(
+                  res.evoluiu
+                    ? `SKILL FUNDIDA EVOLUIU: ${res.fusao.nome} Nv.${res.fusao.nivel}!`
+                    : `NOVA HABILIDADE FUNDIDA: ${res.fusao.nome}!`,
+                  "#d182e0"
+                );
+                verificarConquistas();
+                salvarProgresso(progresso);
+              } else {
+                tocarSom("craft_fail");
+                adicionarToast(`Fusão de habilidade falhou (${formatarChanceHab(res.chance)}).`, "#ff998c");
+                salvarProgresso(progresso);
+              }
+            }
+          }
+        } else if (p.y >= 464 && p.y <= 686 && p.x >= 66 && p.x <= 654) {
+          if (fusaoModo === "itens") {
+            const equips = obterListaItensOrdenada().filter(it => it.tipo !== "consumivel" && it.slot);
+            const item1 = equips.find(it => it.uid === fusaoItem1Uid) || null;
+            for (let i = 0; i < equips.length; i++) {
+              const y = 468 + i * 56 - scrollBau;
+              if (y + 50 < 464 || y > 688) continue;
+              if (p.y >= y && p.y <= y + 50) {
+                const it = equips[i];
+                if (it.uid === fusaoItem1Uid) fusaoItem1Uid = null;
+                else if (it.uid === fusaoItem2Uid) fusaoItem2Uid = null;
+                else if (!item1) { fusaoItem1Uid = it.uid; fusaoItem2Uid = null; }
+                else if (it.slot === item1.slot) fusaoItem2Uid = it.uid;
+                else { fusaoItem1Uid = it.uid; fusaoItem2Uid = null; }
+                tocarSom("clique");
+                break;
+              }
+            }
+          } else {
+            const listaIds = progresso.habilidadesMonstros || [];
+            for (let i = 0; i < listaIds.length; i++) {
+              const hId = listaIds[i];
+              const y = 468 + i * 52 - scrollBau;
+              if (y + 46 < 464 || y > 688) continue;
+              if (p.y >= y && p.y <= y + 46) {
+                if (hId === fusaoHab1Id) fusaoHab1Id = null;
+                else if (hId === fusaoHab2Id) fusaoHab2Id = null;
+                else if (!fusaoHab1Id) fusaoHab1Id = hId;
+                else fusaoHab2Id = hId;
+                tocarSom("clique");
+                break;
+              }
             }
           }
         }
@@ -4162,7 +4454,7 @@ function registrarAbateInimigo(s) {
   const hab = data.habilidade;
   if (hab && stats.eff.desbloqueiaRouboHab && !progresso.habilidadesMonstros.includes(hab.id)) {
     const ch = chanceRouboHabilidade(stats, data, s.tipo) * (ehElite ? (s.elite.hab || 2.5) : 1) * (ehBoss ? 3.5 : 1);
-    if (Math.random() < Math.min(0.85, ch)) {
+    if (Math.random() < Math.min(1.0, ch)) {
       progresso.habilidadesMonstros.push(hab.id);
       if (!progresso.habilidadeMonstroEquipada) progresso.habilidadeMonstroEquipada = hab.id;
       tocarSom("roubo");
@@ -4211,7 +4503,7 @@ function aplicarDanoNoInimigo(s, multAtk, dirEmpurro, alcanceExtra = 0, corBase 
   if (combo > (progresso.maiorCombo || 0)) progresso.maiorCombo = combo;
   avancarContrato("combo", 1);
 
-  const rawLifesteal = (stats.enc.lifesteal || 0) + (stats.relEff.lifesteal || 0);
+  const rawLifesteal = stats.lifestealTotal || 0;
   if (rawLifesteal > 0) {
     curarHeroi(dano * rawLifesteal, stats);
   }
@@ -4456,29 +4748,7 @@ function dispararAtaqueCarregado(estagio) {
   }
 }
 
-function usarHabilidadeMonstro() {
-  const stats = calcularStatusHeroi();
-  if (!stats.eff.desbloqueiaRouboHab) {
-    criarTextoFlutuante("Libere Roubar Habilidades (10º Up)!", heroiX, HEROI.peY - 210, "#ff998c");
-    return;
-  }
-  const habId = progresso.habilidadeMonstroEquipada;
-  const hab = habId ? HABILIDADES_MONSTROS[habId] : null;
-  if (!hab) {
-    criarTextoFlutuante("Nenhuma hab. de monstro roubada!", heroiX, HEROI.peY - 210, "#ffd166");
-    return;
-  }
-  if (monstroSkillCD > 0) return;
-  monstroSkillCD = Math.max(1.4, hab.cd * 0.88 * (1 - (stats.cdr || 0)));
-  const mult = 1 + (stats.eff.danoSkillMonstro || 0);
-  ataqueDir = direcao;
-  ataqueTempo = 0.32;
-  ataqueDuracao = 0.32;
-  ataqueCooldown = 0.25;
-  ataqueHitFeito = true;
-  tocarSom("skill");
-  avancarContrato("skills", 1);
-
+function executarEfeitoHabilidadeMonstro(habId, hab, mult, stats) {
   if (habId === "salto_acido") {
     ataqueTipo = "punch";
     efeitosVFX.push({ tipo: "sprite", src: "assets/skills/effects/salto_acido.png", x: heroiX + direcao * 30, y: HEROI.peY - 82, dir: direcao, vida: 0.45, vidaMax: 0.45, tamanho: 220 });
@@ -4561,7 +4831,42 @@ function usarHabilidadeMonstro() {
     ataqueTipo = "cast";
     executarGolpeArea(250, 3.8 * mult, hab.cor || "#f2c14e", "escudo_pulso");
   }
-  criarTextoFlutuante(hab.nome + "!", heroiX, HEROI.peY - 220, hab.cor || "#f2c14e");
+}
+
+function usarHabilidadeMonstro() {
+  const stats = calcularStatusHeroi();
+  if (!stats.eff.desbloqueiaRouboHab) {
+    criarTextoFlutuante("Libere Roubar Habilidades (10º Up)!", heroiX, HEROI.peY - 210, "#ff998c");
+    return;
+  }
+  const hab = obterHabilidadeMonstroEquipadaInfo();
+  if (!hab) {
+    criarTextoFlutuante("Nenhuma hab. de monstro roubada!", heroiX, HEROI.peY - 210, "#ffd166");
+    return;
+  }
+  if (monstroSkillCD > 0) return;
+  monstroSkillCD = Math.max(1.4, hab.cd * 0.88 * (1 - (stats.cdr || 0)));
+  const mult = 1 + (stats.eff.danoSkillMonstro || 0);
+  ataqueDir = direcao;
+  ataqueTempo = 0.32;
+  ataqueDuracao = 0.32;
+  ataqueCooldown = 0.25;
+  ataqueHitFeito = true;
+  tocarSom("skill");
+  avancarContrato("skills", 1);
+
+  if (hab.fundida) {
+    const sinergia = 1.25 + ((hab.nivel || 1) - 1) * 0.25;
+    const hA = HABILIDADES_MONSTROS[hab.baseA];
+    const hB = HABILIDADES_MONSTROS[hab.baseB];
+    if (hA) executarEfeitoHabilidadeMonstro(hA.id, hA, mult * sinergia, stats);
+    if (hB) executarEfeitoHabilidadeMonstro(hB.id, hB, mult * sinergia, stats);
+    ativarFlashTela(hab.cor || "#d182e0", 0.12);
+    criarTextoFlutuante(`${hab.nome} Nv.${hab.nivel}!`, heroiX, HEROI.peY - 224, hab.cor || "#f2c14e", 1.15);
+  } else {
+    executarEfeitoHabilidadeMonstro(hab.id, hab, mult, stats);
+    criarTextoFlutuante(hab.nome + "!", heroiX, HEROI.peY - 220, hab.cor || "#f2c14e");
+  }
 }
 
 function usarSkill(id) {
@@ -5064,6 +5369,15 @@ function atualizar(dt) {
   }
 
   tempoNaFloresta += dt;
+  const ameacaCombate = inimigos.some(s =>
+    Math.abs(s.x - heroiX) <= 440 ||
+    s.estado === "persegue" || s.estado === "prepara" || s.estado === "ataca"
+  ) || projeteis.some(pr => pr.ehInimigo);
+  if (ameacaCombate || ataqueTempo > 0 || parryJanela > 0 || dashTempo > 0 || flashDano > 0 || combo > 0) {
+    combateHUDTimer = 2.5;
+  } else if (combateHUDTimer > 0) {
+    combateHUDTimer = Math.max(0, combateHUDTimer - dt);
+  }
   const stats = calcularStatusHeroi();
   const distAtualM = Math.round(Math.abs(heroiX) / 10);
   if (distAtualM > runAtiva.maxDist) {
@@ -5585,15 +5899,29 @@ function desenharCenaFloresta() {
       ctx.restore();
     }
     if (s.estado === "prepara") {
-      // Telegraph claro p/ facilitar leitura e Parry/Esquiva Perfeita
-      const pulsoAv = 0.6 + Math.sin(s.timer * 34) * 0.4;
+      // Aviso visual limpo cronometrado para Parry / Esquiva
+      const fracAv = Math.max(0, Math.min(1, s.timer / Math.max(0.05, infoSpec.tempoAviso || 0.35)));
+      const janelaQuase = fracAv >= 0.45;
+      const corAv = janelaQuase ? "#ffea56" : "#ff9b44";
+      const corSec = janelaQuase ? "#ff3b4e" : "#7a1414";
+      const raioAlvo = (50 - 28 * fracAv) * mbEsc;
+      const centroY = HEROI.peY - s.yOffset - 76 * mbEsc;
       ctx.save();
-      ctx.strokeStyle = `rgba(255, 222, 70, ${pulsoAv.toFixed(2)})`;
-      ctx.lineWidth = 5;
+      ctx.strokeStyle = corAv;
+      ctx.lineWidth = janelaQuase ? 5 : 3;
       ctx.beginPath(); ctx.ellipse(tx, HEROI.peY, (infoSpec.sombraR || 44) * mbEsc + 14, 16, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = janelaQuase ? "rgba(255, 234, 86, 0.95)" : "rgba(255, 160, 68, 0.72)";
+      ctx.lineWidth = janelaQuase ? 4.5 : 3;
+      ctx.beginPath(); ctx.arc(tx, centroY, raioAlvo, 0, Math.PI * 2); ctx.stroke();
+      if (janelaQuase) {
+        ctx.strokeStyle = "rgba(255, 59, 78, 0.9)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(tx, centroY, 20 * mbEsc, 0, Math.PI * 2); ctx.stroke();
+      }
       const exY = HEROI.peY - s.yOffset - (infoSpec.hpBarY || 140) * mbEsc - 28;
-      ctx.fillStyle = "#ffea56"; ctx.font = "900 32px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.lineWidth = 6; ctx.strokeStyle = "#7a1414";
+      ctx.fillStyle = corAv; ctx.font = janelaQuase ? "900 34px sans-serif" : "900 28px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.lineWidth = 6; ctx.strokeStyle = corSec;
       ctx.strokeText("!", tx, exY);
       ctx.fillText("!", tx, exY);
       ctx.restore();
@@ -5874,85 +6202,84 @@ function desenharCenaFloresta() {
     ctx.fillRect(0, 0, LARGURA, MUNDO_H);
   }
 
-  // HUD Superior
-  const difAtual = obterDificuldadeAtual();
-  caixa(18, 18, 256, 48, 16, "rgba(27, 18, 12, 0.78)", "#f2c14e", 3);
-  const imgOuroHud = obterImgCaminho("assets/ui/icons/ouro.png");
-  if (imgOuroHud) ctx.drawImage(imgOuroHud, 26, 29, 24, 24);
-  ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "bold 16px sans-serif";
-  ctx.fillText(`L#${progresso.loops} · ${progresso.ouro || 0}g`, imgOuroHud ? 54 : 32, 42);
-  ctx.fillStyle = "#f2c14e"; ctx.textAlign = "right"; ctx.font = "bold 16px sans-serif";
-  ctx.fillText(`${progresso.pontosLoop}pt`, 260, 42);
+  // HUD Superior (em combate oculta atalhos e cards secundários para tela ultra limpa)
+  const emCombateHUD = combateHUDTimer > 0;
+  if (!emCombateHUD) {
+    const difAtual = obterDificuldadeAtual();
+    caixa(18, 18, 256, 48, 16, "rgba(27, 18, 12, 0.78)", "#f2c14e", 3);
+    const imgOuroHud = obterImgCaminho("assets/ui/icons/ouro.png");
+    if (imgOuroHud) ctx.drawImage(imgOuroHud, 26, 29, 24, 24);
+    ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "bold 16px sans-serif";
+    ctx.fillText(`L#${progresso.loops} · ${progresso.ouro || 0}g`, imgOuroHud ? 54 : 32, 42);
+    ctx.fillStyle = "#f2c14e"; ctx.textAlign = "right"; ctx.font = "bold 16px sans-serif";
+    ctx.fillText(`${progresso.pontosLoop}pt`, 260, 42);
 
-  // Botão Mute + Card compacto da Run (Relíquias / Pactos / Frag.)
-  caixa(BTN_MUTE.x, BTN_MUTE.y, BTN_MUTE.w, BTN_MUTE.h, 12, "rgba(27,18,12,0.78)", somEstaMudo() ? "#ff7b6b" : "#f2c14e", 2);
-  const imgSomHud = obterImgCaminho(somEstaMudo() ? "assets/ui/icons/btn_som_off.png" : "assets/ui/icons/btn_som_on.png");
-  if (imgSomHud) {
-    ctx.drawImage(imgSomHud, BTN_MUTE.x + 8, BTN_MUTE.y + 8, 32, 32);
-  } else {
-    ctx.fillStyle = somEstaMudo() ? "#ff7b6b" : "#f2c14e"; ctx.textAlign = "center"; ctx.font = "bold 16px sans-serif";
-    ctx.fillText(somEstaMudo() ? "✕" : "♪", BTN_MUTE.x + 24, BTN_MUTE.y + 24);
-  }
-  caixa(BTN_CONFIG.x, BTN_CONFIG.y, BTN_CONFIG.w, BTN_CONFIG.h, 11, "rgba(27,18,12,0.82)", "#f2c14e", 2);
-  ctx.fillStyle = "#f2c14e"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 20px sans-serif";
-  ctx.fillText("⚙", BTN_CONFIG.x + BTN_CONFIG.w / 2, BTN_CONFIG.y + BTN_CONFIG.h / 2 + 1);
+    caixa(BTN_MUTE.x, BTN_MUTE.y, BTN_MUTE.w, BTN_MUTE.h, 12, "rgba(27,18,12,0.78)", somEstaMudo() ? "#ff7b6b" : "#f2c14e", 2);
+    const imgSomHud = obterImgCaminho(somEstaMudo() ? "assets/ui/icons/btn_som_off.png" : "assets/ui/icons/btn_som_on.png");
+    if (imgSomHud) {
+      ctx.drawImage(imgSomHud, BTN_MUTE.x + 8, BTN_MUTE.y + 8, 32, 32);
+    } else {
+      ctx.fillStyle = somEstaMudo() ? "#ff7b6b" : "#f2c14e"; ctx.textAlign = "center"; ctx.font = "bold 16px sans-serif";
+      ctx.fillText(somEstaMudo() ? "✕" : "♪", BTN_MUTE.x + 24, BTN_MUTE.y + 24);
+    }
+    caixa(BTN_CONFIG.x, BTN_CONFIG.y, BTN_CONFIG.w, BTN_CONFIG.h, 11, "rgba(27,18,12,0.82)", "#f2c14e", 2);
+    ctx.fillStyle = "#f2c14e"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 20px sans-serif";
+    ctx.fillText("⚙", BTN_CONFIG.x + BTN_CONFIG.w / 2, BTN_CONFIG.y + BTN_CONFIG.h / 2 + 1);
 
-  if (runAtiva.reliquias.length > 0 || runAtiva.modificadores.length > 0 || progresso.quebraDimensional) {
-    caixa(282, 18, 128, 48, 12, progresso.quebraDimensional ? "rgba(56,10,18,0.86)" : "rgba(27,18,12,0.78)", progresso.quebraDimensional ? "#ff3b4e" : "#78ffe0", 2);
-    const imgFragH = progresso.quebraDimensional ? obterImgCaminho("assets/ui/icons/fragmento_proibido.png") : null;
-    if (imgFragH) ctx.drawImage(imgFragH, 289, 39, 18, 18);
-    ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
-    ctx.fillText(`Relíquias: ${runAtiva.reliquias.length}`, 346, 33);
-    ctx.fillStyle = progresso.quebraDimensional ? "#ff8090" : "#ffe066";
-    ctx.fillText(
-      progresso.quebraDimensional
-        ? `Frag: ${progresso.fragmentosProibidos || 0}`
-        : `Pactos: ${runAtiva.modificadores.length}`,
-      imgFragH ? 352 : 346, 51
-    );
-  }
+    if (runAtiva.reliquias.length > 0 || runAtiva.modificadores.length > 0 || progresso.quebraDimensional) {
+      caixa(282, 18, 128, 48, 12, progresso.quebraDimensional ? "rgba(56,10,18,0.86)" : "rgba(27,18,12,0.78)", progresso.quebraDimensional ? "#ff3b4e" : "#78ffe0", 2);
+      const imgFragH = progresso.quebraDimensional ? obterImgCaminho("assets/ui/icons/fragmento_proibido.png") : null;
+      if (imgFragH) ctx.drawImage(imgFragH, 289, 39, 18, 18);
+      ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
+      ctx.fillText(`Relíquias: ${runAtiva.reliquias.length}`, 346, 33);
+      ctx.fillStyle = progresso.quebraDimensional ? "#ff8090" : "#ffe066";
+      ctx.fillText(
+        progresso.quebraDimensional
+          ? `Frag: ${progresso.fragmentosProibidos || 0}`
+          : `Pactos: ${runAtiva.modificadores.length}`,
+        imgFragH ? 352 : 346, 51
+      );
+    }
 
-  // Barra de Essência + Dificuldade
-  const metaEss = metaEssenciaPonto();
-  const fracEss = Math.max(0, Math.min(1, (progresso.essenciaPontos || 0) / metaEss));
-  caixa(18, 72, 256, 30, 10, "rgba(27, 18, 12, 0.75)", difAtual.cor, 2);
-  if (fracEss > 0) {
-    ctx.save(); ctx.beginPath(); ctx.roundRect(22, 76, 248, 22, 8); ctx.clip();
-    ctx.fillStyle = "rgba(242, 193, 78, 0.28)";
-    ctx.fillRect(22, 76, 248 * fracEss, 22);
-    ctx.restore();
-  }
-  const imgEssH = obterImgCaminho("assets/ui/icons/essencia.png");
-  if (imgEssH) ctx.drawImage(imgEssH, 24, 77, 20, 20);
-  ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "left"; ctx.font = "bold 12px sans-serif";
-  ctx.fillText(`Abates: ${progresso.abatesTotais || 0} (${Math.round(fracEss * 100)}%)`, imgEssH ? 48 : 28, 87);
-  ctx.fillStyle = difAtual.cor; ctx.textAlign = "right";
-  ctx.fillText(difAtual.nome, 264, 87);
+    const metaEss = metaEssenciaPonto();
+    const fracEss = Math.max(0, Math.min(1, (progresso.essenciaPontos || 0) / metaEss));
+    caixa(18, 72, 256, 30, 10, "rgba(27, 18, 12, 0.75)", difAtual.cor, 2);
+    if (fracEss > 0) {
+      ctx.save(); ctx.beginPath(); ctx.roundRect(22, 76, 248, 22, 8); ctx.clip();
+      ctx.fillStyle = "rgba(242, 193, 78, 0.28)";
+      ctx.fillRect(22, 76, 248 * fracEss, 22);
+      ctx.restore();
+    }
+    const imgEssH = obterImgCaminho("assets/ui/icons/essencia.png");
+    if (imgEssH) ctx.drawImage(imgEssH, 24, 77, 20, 20);
+    ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "left"; ctx.font = "bold 12px sans-serif";
+    ctx.fillText(`Abates: ${progresso.abatesTotais || 0} (${Math.round(fracEss * 100)}%)`, imgEssH ? 48 : 28, 87);
+    ctx.fillStyle = difAtual.cor; ctx.textAlign = "right";
+    ctx.fillText(difAtual.nome, 264, 87);
 
-  // Bioma / Tempo / Clima
-  const distM = Math.round(Math.abs(heroiX) / 10);
-  caixa(474, 18, 228, 42, 14, "rgba(27, 18, 12, 0.78)", bioma.cor, 2);
-  ctx.fillStyle = bioma.cor; ctx.textAlign = "center"; ctx.font = "bold 14px sans-serif";
-  ctx.fillText(`${bioma.nome} · ${distM}m`, 588, 39);
+    const distM = Math.round(Math.abs(heroiX) / 10);
+    caixa(474, 18, 228, 42, 14, "rgba(27, 18, 12, 0.78)", bioma.cor, 2);
+    ctx.fillStyle = bioma.cor; ctx.textAlign = "center"; ctx.font = "bold 14px sans-serif";
+    ctx.fillText(`${bioma.nome} · ${distM}m`, 588, 39);
 
-  caixa(474, 66, 228, 32, 10, "rgba(27, 18, 12, 0.72)", clima.cor, 2);
-  const imgPer = obterImgCaminho(`assets/ui/weather/${periodo.id}.png`);
-  const imgCli = clima.id !== "limpo" ? obterImgCaminho(`assets/ui/weather/${clima.id}.png`) : null;
-  if (imgPer) ctx.drawImage(imgPer, 480, 71, 22, 22);
-  if (imgCli) ctx.drawImage(imgCli, 674, 71, 22, 22);
-  ctx.fillStyle = periodo.cor; ctx.font = "bold 12px sans-serif";
-  ctx.fillText(`${periodo.nome} · ${clima.nome}`, 588, 82);
+    caixa(474, 66, 228, 32, 10, "rgba(27, 18, 12, 0.72)", clima.cor, 2);
+    const imgPer = obterImgCaminho(`assets/ui/weather/${periodo.id}.png`);
+    const imgCli = clima.id !== "limpo" ? obterImgCaminho(`assets/ui/weather/${clima.id}.png`) : null;
+    if (imgPer) ctx.drawImage(imgPer, 480, 71, 22, 22);
+    if (imgCli) ctx.drawImage(imgCli, 674, 71, 22, 22);
+    ctx.fillStyle = periodo.cor; ctx.font = "bold 12px sans-serif";
+    ctx.fillText(`${periodo.nome} · ${clima.nome}`, 588, 82);
 
-  // Rastreador da Missão da Guilda na Estrada
-  const mgHud = progresso.missaoGuilda;
-  if (mgHud) {
-    const concl = mgHud.progresso >= mgHud.meta;
-    const faltam = Math.max(0, mgHud.meta - mgHud.progresso);
-    caixa(474, 104, 228, 44, 10, concl ? "rgba(32,74,30,0.88)" : "rgba(27,18,12,0.80)", concl ? "#a6f08c" : "#f2c14e", 2);
-    ctx.fillStyle = concl ? "#a6f08c" : "#f2c14e"; ctx.textAlign = "center"; ctx.font = "bold 11px sans-serif";
-    ctx.fillText(`Missão Fase ${mgHud.fase}: ${mgHud.alvoNome.slice(0, 16)}`, 588, 119);
-    ctx.fillStyle = concl ? "#f6fff0" : "#f6e6c4"; ctx.font = "bold 12px sans-serif";
-    ctx.fillText(concl ? "✓ Concluída! Volte à Guilda" : `${mgHud.progresso}/${mgHud.meta} (restam ${faltam})`, 588, 136);
+    const mgHud = progresso.missaoGuilda;
+    if (mgHud) {
+      const concl = mgHud.progresso >= mgHud.meta;
+      const faltam = Math.max(0, mgHud.meta - mgHud.progresso);
+      caixa(474, 104, 228, 44, 10, concl ? "rgba(32,74,30,0.88)" : "rgba(27,18,12,0.80)", concl ? "#a6f08c" : "#f2c14e", 2);
+      ctx.fillStyle = concl ? "#a6f08c" : "#f2c14e"; ctx.textAlign = "center"; ctx.font = "bold 11px sans-serif";
+      ctx.fillText(`Missão Fase ${mgHud.fase}: ${mgHud.alvoNome.slice(0, 16)}`, 588, 119);
+      ctx.fillStyle = concl ? "#f6fff0" : "#f6e6c4"; ctx.font = "bold 12px sans-serif";
+      ctx.fillText(concl ? "✓ Concluída! Volte à Guilda" : `${mgHud.progresso}/${mgHud.meta} (restam ${faltam})`, 588, 136);
+    }
   }
 
   // Combo Rank
@@ -6048,9 +6375,11 @@ function desenharCenaFloresta() {
     ctx.fillStyle = "#ff2438"; ctx.font = "900 11px sans-serif"; ctx.textAlign = "left";
     ctx.fillText("QUEBRA", imgQD ? 444 : 420, 840);
   }
-  caixa(BTN_VOLTAR_VILA_HUD.x, BTN_VOLTAR_VILA_HUD.y, BTN_VOLTAR_VILA_HUD.w, BTN_VOLTAR_VILA_HUD.h, 14, "#8a5a2b", "#41220f", 4);
-  ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "center"; ctx.font = "bold 20px sans-serif";
-  ctx.fillText("← Voltar à Vila", BTN_VOLTAR_VILA_HUD.x + 103, BTN_VOLTAR_VILA_HUD.y + 27);
+  if (!emCombateHUD) {
+    caixa(BTN_VOLTAR_VILA_HUD.x, BTN_VOLTAR_VILA_HUD.y, BTN_VOLTAR_VILA_HUD.w, BTN_VOLTAR_VILA_HUD.h, 14, "#8a5a2b", "#41220f", 4);
+    ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "center"; ctx.font = "bold 20px sans-serif";
+    ctx.fillText("← Voltar à Vila", BTN_VOLTAR_VILA_HUD.x + 103, BTN_VOLTAR_VILA_HUD.y + 27);
+  }
 
   desenharBarraVida(160, 872, 518, 30, 15, stats.hpMax);
   desenharBarraXP(160, 906, 518, 16, 8, progresso.xp || 0, metaXpNivel(stats.nivel), stats.nivel);
@@ -6062,23 +6391,37 @@ function desenharCenaFloresta() {
     ctx.beginPath(); ctx.roundRect(160, 926, 518 * stFrac, 8, 4); ctx.fillStyle = "#5cb8e6"; ctx.fill();
   }
 
-  const qtdBolsa = totalItens(bolsaTemporaria);
-  caixa(292, 944, 210, 72, 16, "rgba(240, 216, 168, 0.92)", qtdBolsa > 0 ? "#c93a32" : "#6e4726", 4);
-  ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 14px sans-serif";
-  ctx.fillText(`Mochila (${qtdBolsa})`, 306, 964);
-  const top3 = Object.keys(bolsaTemporaria).filter(k => bolsaTemporaria[k] > 0).slice(0, 2);
-  if (top3.length === 0) {
-    ctx.fillStyle = "#6e4726"; ctx.font = "12px sans-serif"; ctx.fillText("Loot na estrada", 306, 992);
-  } else {
-    top3.forEach((id, i) => {
-      desenharIconeMaterial(ctx, id, 320 + i * 86, 992, 22, obterImgMaterial(id));
-      ctx.fillStyle = "#41220f"; ctx.font = "bold 15px sans-serif"; ctx.fillText("×" + bolsaTemporaria[id], 338 + i * 86, 993);
-    });
+  if (!emCombateHUD) {
+    const qtdBolsa = totalItens(bolsaTemporaria);
+    caixa(292, 944, 210, 72, 16, "rgba(240, 216, 168, 0.92)", qtdBolsa > 0 ? "#c93a32" : "#6e4726", 4);
+    ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 14px sans-serif";
+    ctx.fillText(`Mochila (${qtdBolsa})`, 306, 964);
+    const top3 = Object.keys(bolsaTemporaria).filter(k => bolsaTemporaria[k] > 0).slice(0, 2);
+    if (top3.length === 0) {
+      ctx.fillStyle = "#6e4726"; ctx.font = "12px sans-serif"; ctx.fillText("Loot na estrada", 306, 992);
+    } else {
+      top3.forEach((id, i) => {
+        desenharIconeMaterial(ctx, id, 320 + i * 86, 992, 22, obterImgMaterial(id));
+        ctx.fillStyle = "#41220f"; ctx.font = "bold 15px sans-serif"; ctx.fillText("×" + bolsaTemporaria[id], 338 + i * 86, 993);
+      });
+    }
   }
 
-  // Botão PARRY
+  // Botão PARRY (pulsa borda quando inimigo próximo entra na janela de parry)
+  const janelaParryAtiva = inimigos.some(s => {
+    if (s.estado !== "prepara") return false;
+    const sp = INIMIGO_SPECS[s.tipo] || INIMIGO_SPECS.slime_green;
+    const fracAv = s.timer / Math.max(0.05, sp.tempoAviso || 0.35);
+    return fracAv >= 0.40 && Math.abs(s.x - heroiX) <= (sp.alcanceAtaque || 140) * 1.4;
+  });
   const parryPronto = parryCD <= 0;
-  circulo(BTN_PARRY_HUD.cx, BTN_PARRY_HUD.cy, BTN_PARRY_HUD.r, parryJanela > 0 ? "#c79a1e" : (parryPronto ? "#6c4a12" : "#4a433d"), parryJanela > 0 ? "#fff6b0" : (parryPronto ? "#ffe066" : "#2b190e"), 4);
+  const parryBrilha = janelaParryAtiva && parryPronto && parryJanela <= 0;
+  circulo(
+    BTN_PARRY_HUD.cx, BTN_PARRY_HUD.cy, BTN_PARRY_HUD.r,
+    parryJanela > 0 ? "#c79a1e" : (parryBrilha ? "#9c5914" : (parryPronto ? "#6c4a12" : "#4a433d")),
+    parryJanela > 0 ? "#fff6b0" : (parryBrilha ? "#ff4d4d" : (parryPronto ? "#ffe066" : "#2b190e")),
+    parryBrilha ? 6 : 4
+  );
   ctx.fillStyle = parryPronto || parryJanela > 0 ? "#fff8d6" : "#c8bdb0";
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.font = "bold 12px sans-serif";
@@ -6115,7 +6458,7 @@ function desenharCenaFloresta() {
   ctx.fillText(poc ? `Usar [Q] (×${poc.qtd})` : "Crafte na Alquimia", BTN_USAR_POCAO_HUD.x + 129, BTN_USAR_POCAO_HUD.y + 40);
 
   // 4 Skills Ativas
-  const habEq = progresso.habilidadeMonstroEquipada ? HABILIDADES_MONSTROS[progresso.habilidadeMonstroEquipada] : null;
+  const habEq = obterHabilidadeMonstroEquipadaInfo();
   for (const sk of SKILLS_HUD) {
     const ehMonstro = sk.id === "monstro";
     const liberada = ehMonstro ? stats.eff.desbloqueiaRouboHab : Boolean(stats.eff[sk.reqEff]);
@@ -6129,22 +6472,45 @@ function desenharCenaFloresta() {
 
     if (ehMonstro) {
       if (habEq && liberada) {
-        const imgHabM = obterImgCaminho(`assets/skills/icons/${habEq.id}.png`);
-        if (imgHabM) {
+        if (habEq.fundida) {
+          const imgA = obterImgCaminho(`assets/skills/icons/${habEq.baseA}.png`);
+          const imgB = obterImgCaminho(`assets/skills/icons/${habEq.baseB}.png`);
           ctx.save();
           ctx.beginPath(); ctx.arc(sk.cx, sk.cy, sk.r - 4, 0, Math.PI * 2); ctx.clip();
           if (!pronta) ctx.filter = "grayscale(0.85) brightness(0.45)";
-          ctx.drawImage(imgHabM, sk.cx - sk.r + 3, sk.cy - sk.r + 3, (sk.r - 3) * 2, (sk.r - 3) * 2);
+          if (imgA) {
+            ctx.save();
+            ctx.beginPath(); ctx.rect(sk.cx - sk.r, sk.cy - sk.r, sk.r, sk.r * 2); ctx.clip();
+            ctx.drawImage(imgA, sk.cx - sk.r + 3, sk.cy - sk.r + 3, (sk.r - 3) * 2, (sk.r - 3) * 2);
+            ctx.restore();
+          }
+          if (imgB) {
+            ctx.save();
+            ctx.beginPath(); ctx.rect(sk.cx, sk.cy - sk.r, sk.r, sk.r * 2); ctx.clip();
+            ctx.drawImage(imgB, sk.cx - sk.r + 3, sk.cy - sk.r + 3, (sk.r - 3) * 2, (sk.r - 3) * 2);
+            ctx.restore();
+          }
+          ctx.strokeStyle = "#f2c14e"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(sk.cx, sk.cy - sk.r + 4); ctx.lineTo(sk.cx, sk.cy + sk.r - 4); ctx.stroke();
           ctx.restore();
         } else {
-          ctx.save();
-          ctx.beginPath(); ctx.arc(sk.cx, sk.cy, sk.r - 5, 0, Math.PI * 2);
-          ctx.fillStyle = pronta ? habEq.cor + "44" : "rgba(30,20,16,0.85)";
-          ctx.fill();
-          ctx.fillStyle = pronta ? habEq.cor : "#8f7e70";
-          ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(habEq.nome.slice(0, 4).toUpperCase(), sk.cx, sk.cy + 1);
-          ctx.restore();
+          const imgHabM = obterImgCaminho(`assets/skills/icons/${habEq.id}.png`);
+          if (imgHabM) {
+            ctx.save();
+            ctx.beginPath(); ctx.arc(sk.cx, sk.cy, sk.r - 4, 0, Math.PI * 2); ctx.clip();
+            if (!pronta) ctx.filter = "grayscale(0.85) brightness(0.45)";
+            ctx.drawImage(imgHabM, sk.cx - sk.r + 3, sk.cy - sk.r + 3, (sk.r - 3) * 2, (sk.r - 3) * 2);
+            ctx.restore();
+          } else {
+            ctx.save();
+            ctx.beginPath(); ctx.arc(sk.cx, sk.cy, sk.r - 5, 0, Math.PI * 2);
+            ctx.fillStyle = pronta ? habEq.cor + "44" : "rgba(30,20,16,0.85)";
+            ctx.fill();
+            ctx.fillStyle = pronta ? habEq.cor : "#8f7e70";
+            ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(habEq.nome.slice(0, 4).toUpperCase(), sk.cx, sk.cy + 1);
+            ctx.restore();
+          }
         }
       } else {
         ctx.fillStyle = liberada ? "#d9be8c" : "#8c7a6b";
@@ -6219,39 +6585,46 @@ function desenharModalBau() {
   ctx.fillStyle = "#6e4726"; ctx.font = "bold 13px sans-serif";
   ctx.fillText(`Ref:${progresso.pedrasRefino || 0}  Enc:${progresso.pergEncanto || 0}  Chv:${progresso.chavesTesouro || 0}`, 296, 110);
 
-  // 12 Abas (2 linhas simétricas: 6 + 6)
+  // 13 Abas (2 linhas simétricas: 7 + 6)
   for (let i = 0; i < ABAS_BAU.length; i++) {
     const a = ABAS_BAU[i];
-    const naLinha2 = i >= 6;
-    const col = naLinha2 ? i - 6 : i;
-    const row = naLinha2 ? 1 : 0;
-    const aw = 94;
-    const gap = 5;
-    const ax = 66 + col * (aw + gap), ay = 144 + row * 40, ah = 34;
+    const { ax, ay, aw, ah } = retanguloAbaBau(i);
     const ativo = abaBau === a.id;
     const ehRank = a.id === "rank";
     const ehAbismo = a.id === "abismo";
+    const ehFusao = a.id === "fusao";
     caixa(
       ax, ay, aw, ah, 10,
-      ativo ? "#4a2e1a" : (ehAbismo ? "#331018" : (ehRank ? "#3a223b" : "#d9be8c")),
-      ativo ? "#f2c14e" : (ehAbismo ? "#ff3b4e" : (ehRank ? obterRankAtual().cor : "#6e4726")),
+      ativo ? "#4a2e1a" : (ehAbismo ? "#331018" : (ehFusao ? "#321b42" : (ehRank ? "#3a223b" : "#d9be8c"))),
+      ativo ? "#f2c14e" : (ehAbismo ? "#ff3b4e" : (ehFusao ? "#d182e0" : (ehRank ? obterRankAtual().cor : "#6e4726"))),
       2
     );
     const imgTab = obterImgCaminho(`assets/ui/icons/tab_${a.id}.png`);
-    if (imgTab) ctx.drawImage(imgTab, ax + 5, ay + 6, 22, 22);
-    ctx.fillStyle = ativo ? "#f2c14e" : (ehAbismo ? "#ff8090" : (ehRank ? obterRankAtual().cor : "#41220f"));
+    if (imgTab) {
+      ctx.drawImage(imgTab, ax + 5, ay + 7, 20, 20);
+    } else if (ehFusao) {
+      ctx.save();
+      ctx.strokeStyle = ativo ? "#f2c14e" : "#d182e0";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(ax + 13, ay + 17, 6, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(ax + 20, ay + 17, 6, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.fillStyle = ativo ? "#f2c14e" : (ehAbismo ? "#ff8090" : (ehFusao ? "#f3d1ff" : (ehRank ? obterRankAtual().cor : "#41220f")));
     ctx.textAlign = "center"; ctx.font = "bold 11px sans-serif";
-    ctx.fillText(a.nome, imgTab ? ax + aw / 2 + 9 : ax + aw / 2, ay + ah / 2);
+    ctx.fillText(a.nome, (imgTab || ehFusao) ? ax + aw / 2 + 8 : ax + aw / 2, ay + ah / 2);
   }
 
-  if (["rank", "pets", "bestiario", "missoes", "loja", "conquistas", "altar", "abismo"].includes(abaBau)) {
+  if (["rank", "pets", "bestiario", "missoes", "loja", "conquistas", "altar", "abismo", "fusao"].includes(abaBau)) {
     desenharAbaExtra(ctx, abaBau, scrollBau, progresso, {
       caixa, circulo, formatarNum, calcularCristaisGanhoAsc, obterImgInimigo,
-      obterImgCaminho, obterImgMaterial,
+      obterImgCaminho, obterImgMaterial, obterImgReceita, formatarChanceHab,
       desenharEmblemaRank,
       obterArmaSubtipoEquipada,
       confirmandoRankUp,
       eff: obterEfeitos(),
+      itensEquipamentos: abaBau === "fusao" ? obterListaItensOrdenada() : [],
+      fusaoModo, fusaoItem1Uid, fusaoItem2Uid, fusaoHab1Id, fusaoHab2Id,
       desenharHeroiPreview: (px, py, esc, rk, armaSub) => {
         desenharHeroiCompleto(ctx, {
           x: px, y: py, dir: 1, escala: esc,
@@ -6314,6 +6687,16 @@ function desenharModalBau() {
     caixa(66, 468, 588, 152, 16, "#e3c58e", "#6e4726", 3);
     ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 18px sans-serif";
     ctx.fillText("Equipado agora:", 86, 496);
+    if (stats.conj?.ativos?.length > 0) {
+      const resumoConj = stats.conj.ativos
+        .map(a => `${a.conjunto.nome} (${a.qtd}p: ${a.bonus.desc})`)
+        .join(" · ");
+      ctx.textAlign = "right";
+      ctx.fillStyle = stats.conj.ativos[0].conjunto.cor || "#2d6a22";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText(`✦ Set: ${resumoConj.slice(0, 48)}`, 638, 496);
+      ctx.textAlign = "left";
+    }
     const slots = [["arma", "Arma"], ["armadura", "Armadura"], ["escudo", "Escudo"], ["acessorio", "Acessório"]];
     slots.forEach(([sk, nm], i) => {
       const sx = 86 + (i % 2) * 282, sy = 532 + Math.floor(i / 2) * 44;
@@ -6366,13 +6749,43 @@ function desenharModalBau() {
     ctx.fillText(`Dano bônus em skills roubadas: +${Math.round((stats.eff.danoSkillMonstro || 0) * 100)}%`, 84, 340);
 
     ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 15px sans-serif";
-    ctx.fillText("12 Habilidades de Monstros & Boss (clique para equipar no [4]):", 68, 376);
+    ctx.fillText("Habilidades de Monstros, Boss & Fundidas (clique p/ equipar no [4]):", 68, 376);
 
     ctx.save(); ctx.beginPath(); ctx.rect(56, 386, 608, 300); ctx.clip();
+    const listaFund = (progresso.habilidadesFundidas || []).map(f => ({ ...f, fundida: true }));
     const listaMon = Object.values(HABILIDADES_MONSTROS).filter(h => INIMIGOS_DATA[h.origemId]?.ativo);
-    listaMon.forEach((h, i) => {
+    const combinada = [...listaFund, ...listaMon];
+    combinada.forEach((h, i) => {
       const y = 392 + i * 68 - scrollBau;
       if (y + 58 < 386 || y > 688) return;
+      if (h.fundida) {
+        const eq = progresso.habilidadeMonstroEquipada === h.id;
+        caixa(66, y, 588, 58, 12, eq ? "#3b234d" : "#2f1b42", eq ? "#f2c14e" : "#d182e0", 3);
+        const imgA = obterImgCaminho(`assets/skills/icons/${h.baseA}.png`);
+        const imgB = obterImgCaminho(`assets/skills/icons/${h.baseB}.png`);
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect(74, y + 6, 46, 46, 8); ctx.clip();
+        if (imgA) {
+          ctx.save(); ctx.beginPath(); ctx.rect(74, y + 6, 23, 46); ctx.clip();
+          ctx.drawImage(imgA, 74, y + 6, 46, 46); ctx.restore();
+        }
+        if (imgB) {
+          ctx.save(); ctx.beginPath(); ctx.rect(97, y + 6, 23, 46); ctx.clip();
+          ctx.drawImage(imgB, 74, y + 6, 46, 46); ctx.restore();
+        }
+        ctx.strokeStyle = "#f2c14e"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(97, y + 6); ctx.lineTo(97, y + 52); ctx.stroke();
+        ctx.restore();
+        ctx.textAlign = "left";
+        ctx.fillStyle = eq ? "#f2c14e" : "#f3d1ff"; ctx.font = "bold 15px sans-serif";
+        ctx.fillText(`★ FUSÃO Nv.${h.nivel || 1}: ${h.nome}`, 128, y + 20);
+        ctx.fillStyle = "#e6cfa3"; ctx.font = "12px sans-serif";
+        ctx.fillText(`${h.nomeCompleto} (dispara ambas c/ sinergia!)`, 128, y + 42);
+        ctx.textAlign = "right"; ctx.font = "bold 12px sans-serif";
+        ctx.fillStyle = eq ? "#a6f08c" : "#f2c14e";
+        ctx.fillText(eq ? "EQUIPADA [4]" : "EQUIPAR", 638, y + 29);
+        return;
+      }
       const tem = progresso.habilidadesMonstros.includes(h.id);
       const eq = progresso.habilidadeMonstroEquipada === h.id;
       caixa(66, y, 588, 58, 12, eq ? "#4a2e1a" : (tem ? "#e3c58e" : "#cbb38a"), eq ? "#f2c14e" : (tem ? h.cor : "#7a6855"), 3);
@@ -6401,14 +6814,40 @@ function desenharModalBau() {
     });
     ctx.restore();
   } else if (abaBau === "equipamentos") {
-    const listaOrd = obterListaItensOrdenada();
+    // Barra de filtros + atalhos (Auto-Equipar Melhor & Vender Sobras)
+    FILTROS_BAU_ITENS.forEach(([fid, fnome], fi) => {
+      const fx = 66 + fi * 98;
+      const ativoF = filtroBauItens === fid;
+      caixa(fx, 228, 94, 28, 8, ativoF ? "#4a2e1a" : "#d9be8c", ativoF ? "#f2c14e" : "#6e4726", 2);
+      ctx.fillStyle = ativoF ? "#f2c14e" : "#41220f";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 11px sans-serif";
+      ctx.fillText(fnome, fx + 47, 242);
+    });
+
+    const prevSobras = obterSobrasParaVenda(progresso, RECEITA_POR_ID);
+    caixa(66, 260, 288, 28, 8, "#2d6a22", "#41220f", 2);
+    ctx.fillStyle = "#f6fff0"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
+    ctx.fillText("★ Auto-Equipar Melhor", 210, 274);
+
+    caixa(366, 260, 288, 28, 8, prevSobras.qtd > 0 ? "#a32e26" : "#8a7560", "#41220f", 2);
+    ctx.fillStyle = "#fff8e8"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
+    ctx.fillText(
+      prevSobras.qtd > 0 ? `Vender Sobras (${prevSobras.qtd} · +${prevSobras.ouroTotal}g)` : "Sem sobras p/ vender",
+      510, 274
+    );
+
+    const listaOrd = obterListaItensFiltrada();
+    ctx.save(); ctx.beginPath(); ctx.rect(56, 294, 608, 396); ctx.clip();
     if (listaOrd.length === 0) {
-      ctx.textAlign = "center"; ctx.fillStyle = "#6e4726"; ctx.font = "bold 20px sans-serif";
-      ctx.fillText("Nenhum item craftado ainda.", LARGURA / 2, 390);
-      ctx.font = "17px sans-serif"; ctx.fillText("Visite Ferreiro, Carpintaria ou Alquimia!", LARGURA / 2, 426);
+      ctx.textAlign = "center"; ctx.fillStyle = "#6e4726"; ctx.font = "bold 18px sans-serif";
+      ctx.fillText(
+        (progresso.itensCraftados?.length || 0) === 0 ? "Nenhum item craftado ainda." : "Nenhum item nessa categoria.",
+        LARGURA / 2, 430
+      );
+      ctx.font = "15px sans-serif"; ctx.fillText("Visite Ferreiro, Carpintaria ou Alquimia!", LARGURA / 2, 462);
     } else {
       const melhorPorSlot = {};
-      for (const item of listaOrd) {
+      for (const item of (progresso.itensCraftados || [])) {
         if (!item.slot || item.tipo === "consumivel") continue;
         const p = calcularPoderItem(item);
         if (!melhorPorSlot[item.slot] || p > melhorPorSlot[item.slot].poder) {
@@ -6422,11 +6861,13 @@ function desenharModalBau() {
       }
 
       listaOrd.forEach((it, i) => {
-        const y = 232 + i * 104 - scrollBau;
-        if (y + 94 < 224 || y > 692) return;
+        const y = 298 + i * 104 - scrollBau;
+        if (y + 94 < 294 || y > 692) return;
         const q = QUALIDADES[it.qualidade] || QUALIDADES.meia_boca;
         const equipado = it.slot && progresso.equipado[it.slot] === it.uid;
         const enc = it.encanto ? ENCANTAMENTO_POR_ID[it.encanto] : null;
+        const enc2 = it.encanto2 ? ENCANTAMENTO_POR_ID[it.encanto2] : null;
+        const conjIt = CONJUNTO_POR_RECEITA[it.receitaId] || null;
         const ehMaisForte = it.slot && melhorPorSlot[it.slot]?.uid === it.uid;
         caixa(66, y, 588, 94, 14, equipado ? "#4a2e1a" : "#e3c58e", equipado ? "#f2c14e" : (enc ? enc.cor : q.borda), 3);
         const rec = RECEITA_POR_ID[it.receitaId];
@@ -6437,11 +6878,13 @@ function desenharModalBau() {
         }
 
         ctx.textAlign = "left"; ctx.fillStyle = equipado ? "#f2c14e" : "#41220f"; ctx.font = "bold 15px sans-serif";
-        const nomeExib = `${it.nome}${it.refino ? ` +${it.refino}` : ""}${it.tipo === "consumivel" ? ` ×${it.qtd}` : ""}`;
+        const nomeExib = `${it.nome}${it.refino ? ` +${it.refino}` : ""}${it.fusao ? ` ★F${it.fusao}` : ""}${it.tipo === "consumivel" ? ` ×${it.qtd}` : ""}`;
         ctx.fillText(nomeExib, 132, y + 18);
 
+        const encTxt = enc && enc2 ? ` · [${enc.nome} + ${enc2.nome}]` : (enc ? ` · [${enc.nome}]` : "");
+        const setTxt = conjIt ? ` · Set ${conjIt.nome}` : "";
         ctx.fillStyle = enc ? enc.cor : q.cor; ctx.font = "bold 11px sans-serif";
-        ctx.fillText(`${q.nome}${enc ? ` · [${enc.nome}]` : ""}${ehMaisForte ? " · ★ MAIS FORTE" : ""}`, 132, y + 36);
+        ctx.fillText(`${q.nome}${encTxt}${setTxt}${ehMaisForte ? " · ★ MAIS FORTE" : ""}`.slice(0, 58), 132, y + 36);
 
         if (it.stats) {
           ctx.fillStyle = equipado ? "#d9ffca" : "#2d6a22"; ctx.font = "bold 12px sans-serif";
@@ -6474,6 +6917,7 @@ function desenharModalBau() {
         }
       });
     }
+    ctx.restore();
   } else {
     LISTA_MATERIAIS.forEach((m, i) => {
       const col = i % 2, row = Math.floor(i / 2);

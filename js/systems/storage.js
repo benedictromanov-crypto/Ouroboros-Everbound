@@ -44,7 +44,12 @@ export function criarProgressoPadrao() {
     pontosPorAbateTotal: 0,
     dificuldade: 0,
     habilidadesMonstros: [],
+    habilidadesFundidas: [],
     habilidadeMonstroEquipada: null,
+    fusoesItensTentativas: 0,
+    fusoesItensSucesso: 0,
+    fusoesHabilidadesTentativas: 0,
+    fusoesHabilidadesSucesso: 0,
     petsDesbloqueados: [],
     petEquipado: null,
     petNiveis: {},
@@ -102,9 +107,13 @@ export function carregarProgresso(arvorePorId) {
     const habs = Array.isArray(d.habilidadesMonstros)
       ? d.habilidadesMonstros.filter(x => typeof x === "string")
       : [];
-    const habEq = (typeof d.habilidadeMonstroEquipada === "string" && habs.includes(d.habilidadeMonstroEquipada))
+    const habsFundidas = Array.isArray(d.habilidadesFundidas)
+      ? d.habilidadesFundidas.filter(f => f && typeof f === "object" && typeof f.id === "string" && typeof f.baseA === "string" && typeof f.baseB === "string")
+      : [];
+    const ehHabValida = id => typeof id === "string" && (habs.includes(id) || habsFundidas.some(f => f.id === id));
+    const habEq = ehHabValida(d.habilidadeMonstroEquipada)
       ? d.habilidadeMonstroEquipada
-      : (habs[0] || null);
+      : (habsFundidas[0]?.id || habs[0] || null);
 
     const pets = Array.isArray(d.petsDesbloqueados)
       ? d.petsDesbloqueados.filter(x => typeof x === "string")
@@ -159,7 +168,12 @@ export function carregarProgresso(arvorePorId) {
       pontosPorAbateTotal: Number.isFinite(d.pontosPorAbateTotal) ? Math.max(0, Math.floor(d.pontosPorAbateTotal)) : 0,
       dificuldade: Number.isFinite(d.dificuldade) ? Math.max(0, Math.min(3, Math.floor(d.dificuldade))) : 0,
       habilidadesMonstros: habs,
+      habilidadesFundidas: habsFundidas,
       habilidadeMonstroEquipada: habEq,
+      fusoesItensTentativas: Number.isFinite(d.fusoesItensTentativas) ? Math.max(0, Math.floor(d.fusoesItensTentativas)) : 0,
+      fusoesItensSucesso: Number.isFinite(d.fusoesItensSucesso) ? Math.max(0, Math.floor(d.fusoesItensSucesso)) : 0,
+      fusoesHabilidadesTentativas: Number.isFinite(d.fusoesHabilidadesTentativas) ? Math.max(0, Math.floor(d.fusoesHabilidadesTentativas)) : 0,
+      fusoesHabilidadesSucesso: Number.isFinite(d.fusoesHabilidadesSucesso) ? Math.max(0, Math.floor(d.fusoesHabilidadesSucesso)) : 0,
       petsDesbloqueados: pets,
       petEquipado: petEq,
       petNiveis: (d.petNiveis && typeof d.petNiveis === "object") ? d.petNiveis : {},

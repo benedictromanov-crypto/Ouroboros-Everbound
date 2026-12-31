@@ -58,45 +58,65 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
       if (maravilha) {
         if (anel >= 11) {
           const pctDiv = ehDivino ? +(0.04 + (anel - 16) * 0.012).toFixed(2) : 0;
+          const habAdd = +(0.0005 * Math.pow(1.22, Math.min(20, anel - 11))).toFixed(6);
+          const fusHabAdd = anel >= 12 ? +(0.0035 * Math.pow(1.16, Math.min(18, anel - 12))).toFixed(5) : 0;
+          const fusHabMult = anel >= 12 ? 1.42 : 1;
           return {
             nome: `Sifão Ouroboros ${anel}`,
             efeito: {
               rouboMult: +(1 + 0.10 * mult * Math.min(3.5, 1 + anel * 0.05)).toFixed(3),
-              rouboHabMult: +(1 + 0.18 * mult).toFixed(3),
+              rouboHabAdd: habAdd,
+              rouboHabMult: +(1 + 0.25 * mult).toFixed(3),
               danoSkillMonstro: +(0.18 + anel * 0.02).toFixed(2),
+              ...(fusHabAdd > 0 ? { chanceFusaoHabAdd: fusHabAdd, fusaoHabMult: fusHabMult } : {}),
               ...(pctDiv > 0 ? { poderDivinoMult: +(1 + pctDiv).toFixed(3) } : {})
             },
-            desc: `Multiplica Roubo de Status e Roubar Habilidade em grande escala${pctDiv > 0 ? ` e concede ×${(1 + pctDiv).toFixed(2)} Poder Divino global!` : "."}`
+            desc: `Multiplica Roubo de Status e Roubar Habilidade (+${(habAdd * 100).toFixed(3).replace(".", ",")}% base, rumo a 100%)${fusHabAdd > 0 ? `, +${(fusHabAdd * 100).toFixed(2).replace(".", ",")}% Fusão de Hab.` : ""}${pctDiv > 0 ? ` e ×${(1 + pctDiv).toFixed(2)} Poder Divino!` : "."}`
           };
         }
         return {
           nome: `Sifão Ouroboros ${anel}`,
-          efeito: { rouboMult: +(1 + 0.09 * mult).toFixed(3), bonusEssencia: 0.14 },
-          desc: `Multiplica o Roubo de Status em +${(9 * mult).toFixed(0)}% e concede +14% Essência por abate.`
+          efeito: { rouboMult: +(1 + 0.09 * mult).toFixed(3), rouboHabMult: 1.35, bonusEssencia: 0.14 },
+          desc: `Multiplica o Roubo de Status em +${(9 * mult).toFixed(0)}%, ×1,35 Roubo de Hab. e +14% Essência.`
         };
       }
       if (grande) {
-        if (anel >= 11 && rng() < 0.65) {
-          const add = +(0.0000022 * Math.min(8.0, escalaAnel * 0.55)).toFixed(7);
+        if (anel >= 6 && rng() < 0.72) {
+          const add = anel >= 11
+            ? +(0.00018 * Math.pow(1.22, Math.min(20, anel - 11))).toFixed(6)
+            : +(0.000003 * Math.min(8.0, escalaAnel * 0.55)).toFixed(7);
+          const habMult = anel >= 11 ? 1.55 : 1.32;
+          const fusHabAdd = anel >= 12 && rng() < 0.55 ? +(0.0014 * Math.pow(1.15, Math.min(18, anel - 12))).toFixed(5) : 0;
+          const fusHabMult = fusHabAdd > 0 ? 1.22 : 1;
           return {
-            nome: `Mimetismo Sombrio ${anel}`,
-            efeito: { rouboHabAdd: add, rouboHabMult: 1.32 },
-            desc: `Chance base de Roubar Habilidade +${(add * 100).toFixed(5).replace(".", ",")}% e ×1,32 multiplicador de captura.`
+            nome: fusHabAdd > 0 ? `Síntese Sombria ${anel}` : `Mimetismo Sombrio ${anel}`,
+            efeito: {
+              rouboHabAdd: add,
+              rouboHabMult: habMult,
+              ...(fusHabAdd > 0 ? { chanceFusaoHabAdd: fusHabAdd, fusaoHabMult: fusHabMult } : {})
+            },
+            desc: `Roubar Habilidade +${(add * 100).toFixed(4).replace(".", ",")}% base e ×${habMult.toFixed(2).replace(".", ",")} captura${fusHabAdd > 0 ? ` · Fusão Hab. +${(fusHabAdd * 100).toFixed(2).replace(".", ",")}% (×1,22)` : "."}`
           };
         }
         return {
           nome: `Fome Profunda ${anel}`,
-          efeito: { ecoInimigoBonus: 0.05, bonusEssencia: 0.08 },
-          desc: "Ao morrer para um inimigo já enfrentado, rouba +5% extra e concede +8% Essência por abate."
+          efeito: { ecoInimigoBonus: 0.05, bonusEssencia: 0.08, ...(anel >= 11 ? { rouboHabMult: 1.25 } : {}) },
+          desc: `Ao morrer para um inimigo já enfrentado, rouba +5% extra e concede +8% Essência${anel >= 11 ? " (×1,25 Roubo Hab.)" : ""}.`
         };
       }
       const v = +(0.018 * mult * Math.min(6.0, escalaAnel * 0.60)).toFixed(3);
       if (anel >= 11) {
-        const habAdd = +(0.0000004 * Math.min(5.0, escalaAnel * 0.55)).toFixed(7);
+        const habAdd = +(0.00002 * Math.pow(1.22, Math.min(22, anel - 11))).toFixed(6);
+        const fusHabAdd = anel >= 12 && rng() < 0.40 ? +(0.00045 * Math.pow(1.15, Math.min(18, anel - 12))).toFixed(5) : 0;
         return {
-          nome: `Absorção Mimética`,
-          efeito: { rouboSomaPct: v, rouboHabAdd: habAdd },
-          desc: `+${(v * 100).toFixed(1)}% Roubo de Status e +${(habAdd * 100).toFixed(5).replace(".", ",")}% chance base de Roubar Habilidade.`
+          nome: fusHabAdd > 0 ? `Absorção Sintética` : `Absorção Mimética`,
+          efeito: {
+            rouboSomaPct: v,
+            rouboHabAdd: habAdd,
+            rouboHabMult: 1.18,
+            ...(fusHabAdd > 0 ? { chanceFusaoHabAdd: fusHabAdd } : {})
+          },
+          desc: `+${(v * 100).toFixed(1)}% Roubo de Status, +${(habAdd * 100).toFixed(4).replace(".", ",")}% Roubar Hab. (×1,18)${fusHabAdd > 0 ? ` e +${(fusHabAdd * 100).toFixed(2).replace(".", ",")}% Fusão de Hab.` : "."}`
         };
       }
       return {
@@ -141,34 +161,48 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
       };
     }
     case "forja": {
-      if (maravilha) return {
-        nome: `Mestre da Bigorna ${anel}`,
-        efeito: {
-          qteZonaForja: 0.07,
-          qteLentoForja: 0.04,
-          bonusCraftForja: +(0.08 + anel * 0.015).toFixed(3),
-          chancePerfeitoForja: +(0.08 + Math.min(0.14, anel * 0.008)).toFixed(3),
-          danoSkillMonstro: 0.12
-        },
-        desc: `Forja: +7% zona perfeita, +${((0.08 + anel * 0.015) * 100).toFixed(0)}% status forjados e grande chance de Perfeito!`
-      };
+      if (maravilha) {
+        const fusAdd = anel >= 7 ? +(0.004 * Math.pow(1.16, Math.min(18, anel - 7))).toFixed(5) : 0;
+        const fusMult = anel >= 7 ? 1.38 : 1;
+        return {
+          nome: `Mestre da Bigorna ${anel}`,
+          efeito: {
+            qteZonaForja: 0.07,
+            qteLentoForja: 0.04,
+            bonusCraftForja: +(0.08 + anel * 0.015).toFixed(3),
+            chancePerfeitoForja: +(0.08 + Math.min(0.14, anel * 0.008)).toFixed(3),
+            danoSkillMonstro: 0.12,
+            ...(fusAdd > 0 ? { chanceFusaoItemAdd: fusAdd, fusaoItemMult: fusMult, bonusFusaoItem: 0.06 } : {})
+          },
+          desc: `Forja: +7% zona perfeita, +${((0.08 + anel * 0.015) * 100).toFixed(0)}% status forjados${fusAdd > 0 ? `, +${(fusAdd * 100).toFixed(2).replace(".", ",")}% Fusão de Itens (×1,38)` : ""} e grande chance de Perfeito!`
+        };
+      }
       const roll = rng();
-      if (roll < 0.28) return {
+      if (roll < 0.24) return {
         nome: grande ? `Olho de Ferreiro` : `Foco na Bigorna`,
         efeito: { qteZonaForja: +(0.018 * mult).toFixed(3) },
         desc: `Forja: +${(1.8 * mult).toFixed(1)}% tamanho da zona de acerto no QTE.`
       };
-      if (roll < 0.54) return {
+      if (roll < 0.46) return {
         nome: grande ? `Martelo Leve` : `Ritmo de Forja`,
         efeito: { qteLentoForja: +(0.015 * mult).toFixed(3) },
         desc: `Forja: cursor do QTE ${(1.5 * mult).toFixed(1)}% mais lento e fácil.`
       };
-      if (roll < 0.78 && anel >= 4) {
+      if (roll < 0.68 && anel >= 4) {
         const ch = +(0.025 * mult).toFixed(3);
         return {
           nome: grande ? `Golpe Perfeito` : `Toque de Mestre`,
           efeito: { chancePerfeitoForja: ch },
           desc: `Forja: +${(ch * 100).toFixed(1)}% chance de elevar o item para Perfeito (100% no endgame!).`
+        };
+      }
+      if (roll < 0.88 && anel >= 7) {
+        const fusAdd = +((grande ? 0.0018 : 0.0006) * Math.pow(1.15, Math.min(18, anel - 7))).toFixed(5);
+        const fusMult = grande ? 1.24 : 1.08;
+        return {
+          nome: grande ? `Alquimia Metálica` : `Solda Arcana`,
+          efeito: { chanceFusaoItemAdd: fusAdd, fusaoItemMult: fusMult, bonusFusaoItem: grande ? 0.04 : 0.015 },
+          desc: `Fusão de Itens: +${(fusAdd * 100).toFixed(3).replace(".", ",")}% chance base, ×${fusMult.toFixed(2).replace(".", ",")} mult. e +${grande ? 4 : 1.5}% poder na fusão.`
         };
       }
       const bf = +(0.02 * mult * Math.min(4.0, 1 + anel * 0.06)).toFixed(3);
@@ -254,34 +288,47 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
       };
     }
     case "marcenaria": {
-      if (maravilha) return {
-        nome: `Mestre Carpinteiro ${anel}`,
-        efeito: {
-          qteZonaMarcenaria: 0.07,
-          qteLentoMarcenaria: 0.04,
-          bonusCraftMarcenaria: +(0.08 + anel * 0.015).toFixed(3),
-          chancePerfeitoMarcenaria: +(0.08 + Math.min(0.14, anel * 0.008)).toFixed(3),
-          bonusEssencia: 0.10
-        },
-        desc: `Marcenaria: +7% zona de corte, +${((0.08 + anel * 0.015) * 100).toFixed(0)}% status de madeira e grande chance de Perfeito!`
-      };
+      if (maravilha) {
+        const fusAdd = anel >= 7 ? +(0.003 * Math.pow(1.15, Math.min(18, anel - 7))).toFixed(5) : 0;
+        const fusMult = anel >= 7 ? 1.28 : 1;
+        return {
+          nome: `Mestre Carpinteiro ${anel}`,
+          efeito: {
+            qteZonaMarcenaria: 0.07,
+            qteLentoMarcenaria: 0.04,
+            bonusCraftMarcenaria: +(0.08 + anel * 0.015).toFixed(3),
+            chancePerfeitoMarcenaria: +(0.08 + Math.min(0.14, anel * 0.008)).toFixed(3),
+            bonusEssencia: 0.10,
+            ...(fusAdd > 0 ? { chanceFusaoItemAdd: fusAdd, fusaoItemMult: fusMult, bonusFusaoItem: 0.05 } : {})
+          },
+          desc: `Marcenaria: +7% zona de corte, +${((0.08 + anel * 0.015) * 100).toFixed(0)}% status de madeira${fusAdd > 0 ? `, +${(fusAdd * 100).toFixed(2).replace(".", ",")}% Fusão de Itens` : ""} e grande chance de Perfeito!`
+        };
+      }
       const roll = rng();
-      if (roll < 0.28) return {
+      if (roll < 0.25) return {
         nome: grande ? `Corte Exato` : `Lâmina Firme`,
         efeito: { qteZonaMarcenaria: +(0.018 * mult).toFixed(3) },
         desc: `Marcenaria: +${(1.8 * mult).toFixed(1)}% zona perfeita no QTE.`
       };
-      if (roll < 0.54) return {
+      if (roll < 0.48) return {
         nome: grande ? `Mão Serena` : `Talho Calmo`,
         efeito: { qteLentoMarcenaria: +(0.015 * mult).toFixed(3) },
         desc: `Marcenaria: anel de corte ${(1.5 * mult).toFixed(1)}% mais lento.`
       };
-      if (roll < 0.78 && anel >= 4) {
+      if (roll < 0.70 && anel >= 4) {
         const ch = +(0.025 * mult).toFixed(3);
         return {
           nome: grande ? `Entalhe Perfeito` : `Encaixe Puro`,
           efeito: { chancePerfeitoMarcenaria: ch },
           desc: `Marcenaria: +${(ch * 100).toFixed(1)}% chance de elevar o item para Perfeito!`
+        };
+      }
+      if (roll < 0.88 && anel >= 7) {
+        const fusAdd = +((grande ? 0.0014 : 0.0005) * Math.pow(1.15, Math.min(18, anel - 7))).toFixed(5);
+        return {
+          nome: grande ? `Enxerto Simbiótico` : `União Firme`,
+          efeito: { chanceFusaoItemAdd: fusAdd, ...(grande ? { fusaoItemMult: 1.18 } : {}), bonusFusaoItem: grande ? 0.03 : 0.01 },
+          desc: `Fusão de Itens: +${(fusAdd * 100).toFixed(3).replace(".", ",")}% chance base${grande ? " e ×1,18 multiplicador" : ""}.`
         };
       }
       const bm = +(0.02 * mult * Math.min(4.0, 1 + anel * 0.06)).toFixed(3);
@@ -300,25 +347,29 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
           chanceDobroAlquimia: 0.06,
           chancePerfeitoAlquimia: +(0.08 + Math.min(0.14, anel * 0.008)).toFixed(3)
         };
-        if (anel >= 8) baseEf.rouboHabMult = 1.22;
+        if (anel >= 8) baseEf.rouboHabMult = 1.32;
+        if (anel >= 12) {
+          baseEf.chanceFusaoHabAdd = +(0.0025 * Math.pow(1.16, Math.min(18, anel - 12))).toFixed(5);
+          baseEf.fusaoHabMult = 1.32;
+        }
         return {
           nome: `Elixir Primordial ${anel}`,
           efeito: baseEf,
-          desc: `Alquimia: +7% zona estável, +${(baseEf.potenciaPocao * 100).toFixed(0)}% potência de poções e grande chance de Perfeito!`
+          desc: `Alquimia: +7% zona estável, +${(baseEf.potenciaPocao * 100).toFixed(0)}% potência de poções${anel >= 12 ? `, +${(baseEf.chanceFusaoHabAdd * 100).toFixed(2).replace(".", ",")}% Fusão de Hab.` : ""} e grande chance de Perfeito!`
         };
       }
       const roll = rng();
-      if (roll < 0.26) return {
+      if (roll < 0.24) return {
         nome: grande ? `Chama Controlada` : `Fogo Brando`,
         efeito: { qteZonaAlquimia: +(0.018 * mult).toFixed(3) },
         desc: `Alquimia: +${(1.8 * mult).toFixed(1)}% zona estável no Caldeirão.`
       };
-      if (roll < 0.50) return {
+      if (roll < 0.46) return {
         nome: grande ? `Caldeirão Sereno` : `Brisa Térmica`,
         efeito: { qteLentoAlquimia: +(0.015 * mult).toFixed(3) },
         desc: `Alquimia: cursor térmico ${(1.5 * mult).toFixed(1)}% mais lento.`
       };
-      if (roll < 0.72 && anel >= 4) {
+      if (roll < 0.68 && anel >= 4) {
         const ch = +(0.025 * mult).toFixed(3);
         return {
           nome: grande ? `Alquimia Áurea` : `Essência Pura`,
@@ -326,7 +377,15 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
           desc: `Alquimia: +${(ch * 100).toFixed(1)}% chance de elevar a poção para Perfeito!`
         };
       }
-      if (roll < 0.88) return {
+      if (roll < 0.84 && anel >= 12) {
+        const fusHabAdd = +((grande ? 0.0012 : 0.0004) * Math.pow(1.15, Math.min(18, anel - 12))).toFixed(5);
+        return {
+          nome: grande ? `Transmutação Arcana` : `Catalisador Sutil`,
+          efeito: { chanceFusaoHabAdd: fusHabAdd, ...(grande ? { fusaoHabMult: 1.18 } : {}) },
+          desc: `Fusão de Habilidades: +${(fusHabAdd * 100).toFixed(3).replace(".", ",")}% chance base${grande ? " e ×1,18 multiplicador" : ""}.`
+        };
+      }
+      if (roll < 0.92) return {
         nome: grande ? `Infusão Densa` : `Mistura Clara`,
         efeito: { potenciaPocao: +(0.028 * mult).toFixed(3) },
         desc: `Alquimia: poções e buffs ${(2.8 * mult).toFixed(1)}% mais fortes.`
@@ -347,13 +406,14 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
           raioColeta: 16,
           bonusEssencia: 0.14,
           bonusXp: 0.14,
-          ...(anel >= 8 ? { rouboHabMult: 1.4 } : {}),
+          ...(anel >= 8 ? { rouboHabMult: 1.55, rouboHabAdd: +(0.0001 * Math.pow(1.18, Math.min(18, anel - 8))).toFixed(6) } : {}),
+          ...(anel >= 12 ? { chanceFusaoHabAdd: +(0.002 * Math.pow(1.15, Math.min(16, anel - 12))).toFixed(5), fusaoHabMult: 1.25 } : {}),
           ...(pctDiv > 0 ? { poderDivinoMult: +(1 + pctDiv).toFixed(3) } : {})
         };
         return {
           nome: `Pacto da Vila ${anel}`,
           efeito: ef,
-          desc: `Salva +6% ao morrer, +8% reembolso, +16 alcance, +14% Essência/XP${pctDiv > 0 ? ` e ×${(1 + pctDiv).toFixed(2)} Poder Divino!` : "."}`
+          desc: `Salva +6% ao morrer, +8% reembolso, +16 alcance, +14% Essência/XP${anel >= 8 ? ", +Roubo Hab." : ""}${pctDiv > 0 ? ` e ×${(1 + pctDiv).toFixed(2)} Poder Divino!` : "."}`
         };
       }
       const roll = rng();
@@ -368,11 +428,11 @@ function efeitoDoRamo(ramo, anel, tier, rng) {
         desc: `+${(4.5 * mult).toFixed(1).replace(".", ",")} de alcance para coleta automática.`
       };
       if (roll < 0.80 && anel >= 8) {
-        const add = +(0.0000005 * Math.min(5.0, escalaAnel * 0.55) * mult).toFixed(7);
+        const add = +(0.00003 * Math.pow(1.20, Math.min(20, anel - 8)) * mult).toFixed(6);
         return {
           nome: grande ? `Amuleto do Mimético` : `Estilhaço de Alma`,
-          efeito: { rouboHabAdd: add, bonusEssencia: +(0.04 * mult).toFixed(3), bonusXp: +(0.04 * mult).toFixed(3) },
-          desc: `+${(add * 100).toFixed(5).replace(".", ",")}% chance base de Roubar Habilidade, +${(4.0 * mult).toFixed(1)}% Essência e XP.`
+          efeito: { rouboHabAdd: add, rouboHabMult: grande ? 1.25 : 1.12, bonusEssencia: +(0.04 * mult).toFixed(3), bonusXp: +(0.04 * mult).toFixed(3) },
+          desc: `+${(add * 100).toFixed(4).replace(".", ",")}% chance base de Roubar Habilidade (×${grande ? "1,25" : "1,12"}), +${(4.0 * mult).toFixed(1)}% Essência e XP.`
         };
       }
       return {
@@ -485,6 +545,8 @@ export function gerarArvoreOuroboros() {
   let colocouPets = false;
   let colocouEncanto = false;
   let colocouAltar = false;
+  let colocouFusaoItens = false;
+  let colocouFusaoHabs = false;
 
   while (nos.length < TOTAL_NOS_ALVO) {
     const raio = r1 + (anel - 1) * espacoRadial;
@@ -683,6 +745,16 @@ export function gerarArvoreOuroboros() {
           efeito: { liberaAltar: true, bonusEssencia: 0.12 },
           desc: "Sistema Desbloqueado: libera realizar Ascensões Ouroboros no Altar e ganhar Cristais multiplicadores. +12% Essência."
         };
+      } else if (!colocouFusaoItens && anel === 7 && ramo === "forja") {
+        colocouFusaoItens = true;
+        id = "sistema_fusao_itens";
+        tier = "maravilha";
+        custo = 3;
+        info = {
+          nome: "Forja da Fusão",
+          efeito: { liberaFusaoItens: true, chanceFusaoItemAdd: 0.0005, bonusFusaoItem: 0.05 },
+          desc: "Sistema Desbloqueado: libera a Fusão de Itens na aba Fusão do Baú! Chance inicial baixíssima (0,10%) — treine Forja e Marcenaria na Árvore para chegar a 100%!"
+        };
       } else if (!colocouRouboHab && anel === 10 && i === 0) {
         colocouRouboHab = true;
         id = "roubar_habilidades";
@@ -695,7 +767,17 @@ export function gerarArvoreOuroboros() {
         info = {
           nome: "Roubar Habilidades",
           efeito: { desbloqueiaRouboHab: true, danoSkillMonstro: 0.18 },
-          desc: "10º Upgrade: ao abater qualquer monstro, dá chance de roubar a habilidade dele para usar no slot [4]. Requer 4 ramos distintos e 6 nós fora de Absorção!"
+          desc: "10º Upgrade: ao abater qualquer monstro, dá chance de roubar a habilidade dele para usar no slot [4]. Requer 4 ramos distintos e 6 nós fora de Absorção! Treine Absorção até atingir 100%!"
+        };
+      } else if (!colocouFusaoHabs && anel === 12 && ramo === "absorcao") {
+        colocouFusaoHabs = true;
+        id = "sistema_fusao_habilidades";
+        tier = "maravilha";
+        custo = 5;
+        info = {
+          nome: "Fusão de Habilidades",
+          efeito: { liberaFusaoHabilidades: true, chanceFusaoHabAdd: 0.0003, rouboHabMult: 1.5 },
+          desc: "Sistema Desbloqueado: libera fundir 2 Habilidades de Monstro roubadas na aba Fusão! Chance inicial baixíssima (0,05%) — treine Absorção/Alquimia na Árvore até 100%! (+50% mult. de Roubo Hab.)"
         };
       }
 
@@ -823,10 +905,17 @@ export function calcularEfeitosArvore(arvore, idsDesbloqueados) {
     liberaPets: false,
     liberaEncanto: false,
     liberaAltar: false,
+    liberaFusaoItens: false,
+    liberaFusaoHabilidades: false,
     rouboSomaPct: 0,
     rouboMult: 1,
     rouboHabAdd: 0,
     rouboHabMult: 1,
+    chanceFusaoItemAdd: 0,
+    fusaoItemMult: 1,
+    bonusFusaoItem: 0,
+    chanceFusaoHabAdd: 0,
+    fusaoHabMult: 1,
     bonusEssencia: 0,
     bonusXp: 0,
     danoSkillMonstro: 0,
@@ -882,10 +971,17 @@ export function calcularEfeitosArvore(arvore, idsDesbloqueados) {
     if (e.liberaPets) eff.liberaPets = true;
     if (e.liberaEncanto) eff.liberaEncanto = true;
     if (e.liberaAltar) eff.liberaAltar = true;
+    if (e.liberaFusaoItens) eff.liberaFusaoItens = true;
+    if (e.liberaFusaoHabilidades) eff.liberaFusaoHabilidades = true;
     if (e.rouboSomaPct) eff.rouboSomaPct += e.rouboSomaPct;
     if (e.rouboMult) eff.rouboMult *= e.rouboMult;
     if (e.rouboHabAdd) eff.rouboHabAdd += e.rouboHabAdd;
     if (e.rouboHabMult) eff.rouboHabMult *= e.rouboHabMult;
+    if (e.chanceFusaoItemAdd) eff.chanceFusaoItemAdd += e.chanceFusaoItemAdd;
+    if (e.fusaoItemMult) eff.fusaoItemMult *= e.fusaoItemMult;
+    if (e.bonusFusaoItem) eff.bonusFusaoItem += e.bonusFusaoItem;
+    if (e.chanceFusaoHabAdd) eff.chanceFusaoHabAdd += e.chanceFusaoHabAdd;
+    if (e.fusaoHabMult) eff.fusaoHabMult *= e.fusaoHabMult;
     if (e.bonusEssencia) eff.bonusEssencia += e.bonusEssencia;
     if (e.bonusXp) eff.bonusXp += e.bonusXp;
     if (e.danoSkillMonstro) eff.danoSkillMonstro += e.danoSkillMonstro;
@@ -974,8 +1070,8 @@ export function autoComprarArvore(arvore, progresso, ramoAlvo = "todos", maxComp
 
     // Prioridade: marcos de sistema/maravilha baratos primeiro, depois menor anel, depois menor custo
     escolhidos.sort((a, b) => {
-      const aSis = (a.efeito?.liberaPortalExpedicao || a.efeito?.liberaReliquias || a.efeito?.liberaPets || a.efeito?.liberaEncanto || a.efeito?.liberaAltar || a.efeito?.desbloqueiaRoubo || a.efeito?.desbloqueiaRouboHab || a.efeito?.liberaSkillCorte || a.efeito?.liberaSkillBola || a.efeito?.liberaSkillEscudo) ? 0 : 1;
-      const bSis = (b.efeito?.liberaPortalExpedicao || b.efeito?.liberaReliquias || b.efeito?.liberaPets || b.efeito?.liberaEncanto || b.efeito?.liberaAltar || b.efeito?.desbloqueiaRoubo || b.efeito?.desbloqueiaRouboHab || b.efeito?.liberaSkillCorte || b.efeito?.liberaSkillBola || b.efeito?.liberaSkillEscudo) ? 0 : 1;
+      const aSis = (a.efeito?.liberaPortalExpedicao || a.efeito?.liberaReliquias || a.efeito?.liberaPets || a.efeito?.liberaEncanto || a.efeito?.liberaAltar || a.efeito?.liberaFusaoItens || a.efeito?.liberaFusaoHabilidades || a.efeito?.desbloqueiaRoubo || a.efeito?.desbloqueiaRouboHab || a.efeito?.liberaSkillCorte || a.efeito?.liberaSkillBola || a.efeito?.liberaSkillEscudo) ? 0 : 1;
+      const bSis = (b.efeito?.liberaPortalExpedicao || b.efeito?.liberaReliquias || b.efeito?.liberaPets || b.efeito?.liberaEncanto || b.efeito?.liberaAltar || b.efeito?.liberaFusaoItens || b.efeito?.liberaFusaoHabilidades || b.efeito?.desbloqueiaRoubo || b.efeito?.desbloqueiaRouboHab || b.efeito?.liberaSkillCorte || b.efeito?.liberaSkillBola || b.efeito?.liberaSkillEscudo) ? 0 : 1;
       if (aSis !== bSis) return aSis - bSis;
       if (a.anel !== b.anel) return a.anel - b.anel;
       return a.custo - b.custo;

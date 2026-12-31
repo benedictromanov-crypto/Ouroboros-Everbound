@@ -182,6 +182,8 @@ export const CONQUISTAS = [
   { id: "loop_5",      nome: "Senhora do Tempo",   desc: "Complete 5 Loops Temporais.",        ouro: 45,   pts: 2, xp: 240,  check: p => (p.loops || 0) >= 5 },
   { id: "arvore_10",   nome: "Dez Caminhos",       desc: "Libere 10 nós na Árvore.",           ouro: 24,   pts: 2, xp: 250,  check: p => (p.nosDesbloqueados?.length || 0) >= 11 },
   { id: "hab_roubada", nome: "Milagre Cósmico",    desc: "Roube uma habilidade de monstro!",   ouro: 2400, pts: 15,xp: 2500, check: p => (p.habilidadesMonstros?.length || 0) >= 1 },
+  { id: "fusao_item_1",nome: "Forja Simbiótica",   desc: "Funda 1 equipamento com sucesso.",   ouro: 180,  pts: 3, xp: 450,  check: p => (p.fusoesItensSucesso || 0) >= 1 },
+  { id: "fusao_hab_1", nome: "Síntese Suprema",    desc: "Funda 2 habilidades de monstro!",    ouro: 3500, pts: 20,xp: 3500, check: p => (p.fusoesHabilidadesSucesso || 0) >= 1 },
   { id: "asc_1",       nome: "Renascida",          desc: "Faça 1 Ascensão Ouroboros.",         ouro: 1100, pts: 5, xp: 0,    check: p => (p.ascensoes || 0) >= 1 }
 ];
 
@@ -280,3 +282,74 @@ export function maestriaInimigo(abates = 0) {
   if (abates >= 3)  return { nome: "Bronze",    cor: "#d49a5a", danoMult: 0.06, habMult: 1.15 };
   return { nome: "Novato", cor: "#8a7a70", danoMult: 0, habMult: 1.0 };
 }
+
+export const CONJUNTOS_EQUIPAMENTO = [
+  {
+    id: "cobre",
+    nome: "Forja de Cobre",
+    cor: "#d9824c",
+    pecas: ["espada_cobre", "machado_cobre", "peitoral_cobre", "escudo_cobre"],
+    bonus: [
+      { req: 2, desc: "+12% ATQ · +10% DEF", e: { atkPct: 0.12, defPct: 0.10 } },
+      { req: 3, desc: "+22% ATQ · +20% DEF · +5% CRIT", e: { atkPct: 0.22, defPct: 0.20, critAdd: 0.05 } }
+    ]
+  },
+  {
+    id: "besouro",
+    nome: "Quitina Férrea",
+    cor: "#4dc9a8",
+    pecas: ["machado_besouro", "couraca_besouro"],
+    bonus: [
+      { req: 2, desc: "+18% DEF · +15% HP", e: { defPct: 0.18, hpPct: 0.15 } }
+    ]
+  },
+  {
+    id: "ferro",
+    nome: "Vanguarda de Ferro",
+    cor: "#9ab4cc",
+    pecas: ["espada_ferro", "armadura_ferro", "arco_ferro_vivo"],
+    bonus: [
+      { req: 2, desc: "+18% ATQ · +15% DEF · +14 VEL", e: { atkPct: 0.18, defPct: 0.15, velAdd: 14 } }
+    ]
+  },
+  {
+    id: "lobo",
+    nome: "Caçada Lupina",
+    cor: "#6ec94b",
+    pecas: ["adaga_presa", "manto_lobo", "arco_chifre", "tunica_leve", "broquel_madeira"],
+    bonus: [
+      { req: 2, desc: "+8% CRIT · +20 VEL · +12% Ouro", e: { critAdd: 0.08, velAdd: 20, ouroPct: 0.12 } },
+      { req: 3, desc: "+14% CRIT · +35 VEL · +20% ATQ", e: { atkPct: 0.20, critAdd: 0.14, velAdd: 35, ouroPct: 0.20 } }
+    ]
+  },
+  {
+    id: "sombrio",
+    nome: "Pacto Sombrio",
+    cor: "#b84eff",
+    pecas: ["espada_sombria", "armadura_sombria", "amuleto_cristal"],
+    bonus: [
+      { req: 2, desc: "+25% ATQ · +20% DEF · +4% Roubo Vida", e: { atkPct: 0.25, defPct: 0.20, lifesteal: 0.04 } },
+      { req: 3, desc: "+42% ATQ · +35% DEF · +8% CRIT · +6% Vida", e: { atkPct: 0.42, defPct: 0.35, critAdd: 0.08, lifesteal: 0.06 } }
+    ]
+  },
+  {
+    id: "floresta",
+    nome: "Guardião da Floresta",
+    cor: "#f2c14e",
+    pecas: ["lamina_floresta", "cajado_floresta", "escudo_treant", "anel_floresta", "cajado_esporo", "amuleto_madeira", "porrete_madeira", "arco_cipo", "adaga_pedra"],
+    bonus: [
+      { req: 2, desc: "+25% HP · +20% ATQ · +15% XP", e: { hpPct: 0.25, atkPct: 0.20, xpPct: 0.15 } },
+      { req: 3, desc: "+40% HP · +35% ATQ · +25% DEF · +10% CRIT", e: { hpPct: 0.40, atkPct: 0.35, defPct: 0.25, critAdd: 0.10, xpPct: 0.25 } },
+      { req: 4, desc: "+65% HP · +55% ATQ · +40% DEF · +15% CRIT · ×1,25 Hab.", e: { hpPct: 0.65, atkPct: 0.55, defPct: 0.40, critAdd: 0.15, xpPct: 0.35, habMult: 1.25 } }
+    ]
+  }
+];
+
+export const CONJUNTO_POR_RECEITA = (() => {
+  const m = {};
+  for (const c of CONJUNTOS_EQUIPAMENTO) {
+    for (const rid of c.pecas) m[rid] = c;
+  }
+  return m;
+})();
+

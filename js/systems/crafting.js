@@ -1,5 +1,6 @@
 // ===== SISTEMA DE CRAFT, BANCADAS, QTE ESCALÁVEL E COMPARAÇÃO DE PODER =====
 import { MATERIAIS, RARIDADES } from "../data/materials.js";
+import { CONJUNTO_POR_RECEITA } from "../data/worldData.js";
 
 export const QUALIDADES = {
   horrivel:  { id: "horrivel",  nome: "Horrível",  mult: 0.65, cor: "#9c8f86", borda: "#4a403a" },
@@ -270,7 +271,128 @@ export function calcularPoderItem(item) {
   const s = item.stats;
   let p = (s.atk || 0) * 4.5 + (s.hpMax || 0) * 0.65 + (s.def || 0) * 3.2 + (s.crit || 0) * 140 + (s.vel || 0) * 0.25;
   if (item.encanto) p += 8;
+  if (item.encanto2) p += 8;
+  if (item.fusao) p += item.fusao * 10;
   return Math.max(0, Math.round(p * 10) / 10);
+}
+
+export function chanceFusaoItem(eff = {}) {
+  return Math.min(1.0, (0.0005 + (eff?.chanceFusaoItemAdd || 0)) * (eff?.fusaoItemMult || 1));
+}
+
+export function chanceFusaoHabilidade(eff = {}) {
+  return Math.min(1.0, (0.0002 + (eff?.chanceFusaoHabAdd || 0)) * (eff?.fusaoHabMult || 1));
+}
+
+export function custoFusaoItem(item1, item2) {
+  const p = calcularPoderItem(item1) + calcularPoderItem(item2);
+  return Math.max(25, Math.min(400, Math.round(25 + p * 0.4)));
+}
+
+export function custoFusaoHabilidade(existente) {
+  return 80 * (1 + (existente?.nivel || 0));
+}
+
+export function tentarFundirItens(progresso, item1, item2, eff = {}) {
+  if (!eff?.liberaFusaoItens) return { ok: false, motivo: "Desbloqueie 'Forja da Fusão' na Árvore (Anel 7)!" };
+  if (!item1 || !item2 || item1.uid === item2.uid) return { ok: false, motivo: "Selecione 2 equipamentos diferentes!" };
+  if (item1.tipo === "consumivel" || item2.tipo === "consumivel") return { ok: false, motivo: "Apenas equipamentos podem ser fundidos!" };
+  if (!item1.slot || item1.slot !== item2.slot) return { ok: false, motivo: "Os dois itens precisam ser do mesmo tipo/slot!" };
+
+  const custo = custoFusaoItem(item1, item2);
+  if ((progresso.ouro || 0) < custo) return { ok: false, motivo: `Precisa de ${custo}g!` };
+
+  progresso.ouro -= custo;
+  progresso.fusoesItensTentativas = (progresso.fusoesItensTentativas || 0) + 1;
+
+  // Desequipa item2 caso estivesse equipado e consome o catalisador
+  if (progresso.equipado?.[item2.slot] === item2.uid) {
+    progresso.equipado[item2.slot] = null;
+  }
+  progresso.itensCraftados = (progresso.itensCraftados || []).filter(x => x.uid !== item2.uid);
+
+  const chance = chanceFusaoItem(eff);
+  if (Math.random() >= chance) {
+    return { ok: true, sucesso: false, chance, custo, itemBase: item1, itemConsumido: item2 };
+  }
+
+  // Sucesso: evolui o item base combinando poder dos dois itens!
+  if (item1.qualidade === "horrivel") item1.qualidade = "meia_boca";
+  else if (item1.qualidade === "meia_boca") item1.qualidade = "perfeito";
+
+  item1.fusao = (item1.fusao || 0) + 1;
+  const bonusFusao = 1 + (eff?.bonusFusaoItem || 0);
+  const keys = new Set([...Object.keys(item1.stats || {}), ...Object.keys(item2.stats || {})]);
+  const novosStats = {};
+  for (const k of keys) {
+    const v1 = item1.stats?.[k] || 0;
+    const v2 = item2.stats?.[k] || 0;
+    if (v1 < 0 && v2 >= 0) {
+      novosStats[k] = 0;
+    } else if (v1 < 0) {
+      novosStats[k] = v1;
+    } else {
+      const merged = (v1 * 1.25 + Math.max(0, v2) * 0.65) * bonusFusao;
+      novosStats[k] = k === "crit" ? +merged.toFixed(4) : +merged.toFixed(2);
+    }
+  }
+  item1.stats = novosStats;
+  item1.refino = Math.min(15, Math.max(item1.refino || 0, item2.refino || 0) + 1);
+  progresso.maiorRefino = Math.max(progresso.maiorRefino || 0, item1.refino);
+
+  if (!item1.encanto && item2.encanto) {
+    item1.encanto = item2.encanto;
+  } else if (item1.encanto && item2.encanto && item1.encanto !== item2.encanto && !item1.encanto2) {
+    item1.encanto2 = item2.encanto;
+  }
+
+  progresso.fusoesItensSucesso = (progresso.fusoesItensSucesso || 0) + 1;
+  return { ok: true, sucesso: true, chance, custo, item: item1, itemConsumido: item2 };
+}
+
+export function tentarFundirHabilidades(progresso, habA, habB, eff = {}) {
+  if (!eff?.liberaFusaoHabilidades) return { ok: false, motivo: "Desbloqueie 'Fusão de Habilidades' na Árvore (Anel 12)!" };
+  if (!habA || !habB || habA.id === habB.id) return { ok: false, motivo: "Selecione 2 habilidades diferentes!" };
+  const possuidas = progresso.habilidadesMonstros || [];
+  if (!possuidas.includes(habA.id) || !possuidas.includes(habB.id)) {
+    return { ok: false, motivo: "Você precisa ter roubado as 2 habilidades!" };
+  }
+
+  const [a, b] = [habA.id, habB.id].sort();
+  const fusaoId = `fusao_${a}__${b}`;
+  if (!Array.isArray(progresso.habilidadesFundidas)) progresso.habilidadesFundidas = [];
+  const existente = progresso.habilidadesFundidas.find(f => f.id === fusaoId);
+  const custo = custoFusaoHabilidade(existente);
+  if ((progresso.ouro || 0) < custo) return { ok: false, motivo: `Precisa de ${custo}g!` };
+
+  progresso.ouro -= custo;
+  progresso.fusoesHabilidadesTentativas = (progresso.fusoesHabilidadesTentativas || 0) + 1;
+
+  const chance = chanceFusaoHabilidade(eff);
+  if (Math.random() >= chance) {
+    return { ok: true, sucesso: false, chance, custo };
+  }
+
+  progresso.fusoesHabilidadesSucesso = (progresso.fusoesHabilidadesSucesso || 0) + 1;
+  if (existente) {
+    existente.nivel = (existente.nivel || 1) + 1;
+    return { ok: true, sucesso: true, chance, custo, fusao: existente, evoluiu: true };
+  }
+
+  const nomeCurtoA = (habA.nome || "").split(" ")[0];
+  const nomeCurtoB = (habB.nome || "").split(" ")[0];
+  const nova = {
+    id: fusaoId,
+    baseA: a,
+    baseB: b,
+    nome: `${nomeCurtoA} + ${nomeCurtoB}`,
+    nomeCompleto: `${habA.nome} × ${habB.nome}`,
+    cor: habA.cor || "#f2c14e",
+    cor2: habB.cor || "#d182e0",
+    nivel: 1
+  };
+  progresso.habilidadesFundidas.push(nova);
+  return { ok: true, sucesso: true, chance, custo, fusao: nova, evoluiu: false };
 }
 
 export function formatarStatsCurto(stats) {
@@ -307,3 +429,180 @@ export function compararStatsComEquipado(statsNovo, statsEquipado) {
   }
   return diffs;
 }
+
+export function calcularBonusConjuntos(progresso) {
+  const out = {
+    atkPct: 0, hpPct: 0, defPct: 0, critAdd: 0, velAdd: 0,
+    ouroPct: 0, xpPct: 0, habMult: 1, lifesteal: 0,
+    ativos: []
+  };
+  const contagem = new Map();
+  for (const slot of ["arma", "armadura", "escudo", "acessorio"]) {
+    const uid = progresso.equipado?.[slot];
+    if (!uid) continue;
+    const it = (progresso.itensCraftados || []).find(x => x.uid === uid);
+    if (!it) continue;
+    const conj = CONJUNTO_POR_RECEITA[it.receitaId];
+    if (!conj) continue;
+    const prev = contagem.get(conj.id) || { conjunto: conj, qtd: 0 };
+    prev.qtd += 1;
+    contagem.set(conj.id, prev);
+  }
+  for (const { conjunto, qtd } of contagem.values()) {
+    let melhorBonus = null;
+    for (const b of conjunto.bonus) {
+      if (qtd >= b.req) melhorBonus = b;
+    }
+    if (!melhorBonus) continue;
+    const e = melhorBonus.e;
+    if (e.atkPct) out.atkPct += e.atkPct;
+    if (e.hpPct) out.hpPct += e.hpPct;
+    if (e.defPct) out.defPct += e.defPct;
+    if (e.critAdd) out.critAdd += e.critAdd;
+    if (e.velAdd) out.velAdd += e.velAdd;
+    if (e.ouroPct) out.ouroPct += e.ouroPct;
+    if (e.xpPct) out.xpPct += e.xpPct;
+    if (e.habMult) out.habMult *= e.habMult;
+    if (e.lifesteal) out.lifesteal += e.lifesteal;
+    out.ativos.push({ conjunto, qtd, bonus: melhorBonus });
+  }
+  return out;
+}
+
+export function autoEquiparMelhor(progresso) {
+  if (!progresso.equipado) progresso.equipado = { arma: null, armadura: null, escudo: null, acessorio: null };
+  const lista = progresso.itensCraftados || [];
+  const trocados = [];
+  for (const slot of ["arma", "armadura", "escudo", "acessorio"]) {
+    const atualUid = progresso.equipado[slot];
+    const atual = atualUid ? lista.find(x => x.uid === atualUid) : null;
+    let melhor = atual;
+    let melhorPoder = atual ? calcularPoderItem(atual) : -1;
+    for (const it of lista) {
+      if (it.tipo === "consumivel" || it.slot !== slot) continue;
+      const p = calcularPoderItem(it);
+      if (p > melhorPoder + 0.05) {
+        melhor = it;
+        melhorPoder = p;
+      }
+    }
+    if (melhor && melhor.uid !== atualUid) {
+      progresso.equipado[slot] = melhor.uid;
+      trocados.push({ slot, item: melhor });
+    }
+  }
+  return { trocados, qtd: trocados.length };
+}
+
+export function valorVendaItem(it, receitaPorId = {}) {
+  if (!it) return 0;
+  const rarValor = { comum: 2, incomum: 6, raro: 18, epico: 50, lendario: 140 };
+  const rec = receitaPorId[it.receitaId];
+  const base = rarValor[rec?.raridade || "comum"] || 2;
+  const qualMult = it.qualidade === "perfeito" ? 1.5 : (it.qualidade === "horrivel" ? 0.65 : 1.0);
+  return Math.round(base * qualMult * (1 + (it.refino || 0) * 0.35) * (1 + (it.fusao || 0) * 0.5) * (it.tipo === "consumivel" ? (it.qtd || 1) : 1));
+}
+
+export function obterSobrasParaVenda(progresso, receitaPorId = {}) {
+  const lista = progresso.itensCraftados || [];
+  const equipadosSet = new Set(Object.values(progresso.equipado || {}).filter(Boolean));
+  const melhorPorSlot = {};
+  for (const slot of ["arma", "armadura", "escudo", "acessorio"]) {
+    const uid = progresso.equipado?.[slot];
+    const eq = uid ? lista.find(x => x.uid === uid) : null;
+    if (eq) melhorPorSlot[slot] = calcularPoderItem(eq);
+    else {
+      for (const it of lista) {
+        if (it.tipo !== "consumivel" && it.slot === slot) {
+          melhorPorSlot[slot] = Math.max(melhorPorSlot[slot] || 0, calcularPoderItem(it));
+        }
+      }
+    }
+  }
+  const sobras = [];
+  let ouroTotal = 0;
+  for (const it of lista) {
+    if (it.tipo === "consumivel" || !it.slot) continue;
+    if (equipadosSet.has(it.uid)) continue;
+    if (it.fusao || it.encanto || it.encanto2) continue;
+    const p = calcularPoderItem(it);
+    const pRef = melhorPorSlot[it.slot] || 0;
+    if (it.qualidade === "horrivel" || (pRef > 0 && p < pRef - 0.05)) {
+      sobras.push(it);
+      ouroTotal += valorVendaItem(it, receitaPorId);
+    }
+  }
+  return { sobras, qtd: sobras.length, ouroTotal };
+}
+
+export function venderEmMassaSobras(progresso, receitaPorId = {}) {
+  const { sobras, qtd, ouroTotal } = obterSobrasParaVenda(progresso, receitaPorId);
+  if (qtd === 0) return { qtd: 0, ouroTotal: 0 };
+  const remover = new Set(sobras.map(s => s.uid));
+  progresso.itensCraftados = (progresso.itensCraftados || []).filter(it => !remover.has(it.uid));
+  return { qtd, ouroTotal };
+}
+
+export function encontrarParAutoFusaoItem(progresso, preferredBaseUid = null) {
+  const equips = (progresso.itensCraftados || []).filter(it => it.tipo !== "consumivel" && it.slot);
+  const equipadosSet = new Set(Object.values(progresso.equipado || {}).filter(Boolean));
+
+  const buscarCatalisador = (base) => {
+    const cands = equips.filter(it =>
+      it.uid !== base.uid &&
+      it.slot === base.slot &&
+      !equipadosSet.has(it.uid) &&
+      !it.fusao &&
+      !it.encanto &&
+      !it.encanto2
+    );
+    if (cands.length === 0) return null;
+    cands.sort((a, b) => calcularPoderItem(a) - calcularPoderItem(b));
+    return cands[0];
+  };
+
+  if (preferredBaseUid) {
+    const basePref = equips.find(it => it.uid === preferredBaseUid);
+    if (basePref) {
+      const cat = buscarCatalisador(basePref);
+      if (cat) return { item1: basePref, item2: cat };
+    }
+  }
+
+  // Caso contrário, prioriza o item equipado (ou mais forte) do slot que tenha catalisador seguro disponível
+  const candidatosBase = [...equips].sort((a, b) => {
+    const aEq = equipadosSet.has(a.uid) ? 1 : 0;
+    const bEq = equipadosSet.has(b.uid) ? 1 : 0;
+    if (aEq !== bEq) return bEq - aEq;
+    return calcularPoderItem(b) - calcularPoderItem(a);
+  });
+  for (const base of candidatosBase) {
+    const cat = buscarCatalisador(base);
+    if (cat) return { item1: base, item2: cat };
+  }
+  return null;
+}
+
+export function encontrarParAutoFusaoHabilidade(progresso, habilidadesMap) {
+  const possuidas = progresso.habilidadesMonstros || [];
+  if (possuidas.length < 2) return null;
+  const fundidasMap = new Map((progresso.habilidadesFundidas || []).map(f => [f.id, f]));
+  let melhorPar = null;
+  let melhorNivel = Infinity;
+  for (let i = 0; i < possuidas.length; i++) {
+    for (let j = i + 1; j < possuidas.length; j++) {
+      const hA = habilidadesMap[possuidas[i]];
+      const hB = habilidadesMap[possuidas[j]];
+      if (!hA || !hB) continue;
+      const [a, b] = [hA.id, hB.id].sort();
+      const ex = fundidasMap.get(`fusao_${a}__${b}`);
+      if (!ex) return { habA: hA, habB: hB };
+      if ((ex.nivel || 1) < melhorNivel) {
+        melhorNivel = ex.nivel || 1;
+        melhorPar = { habA: hA, habB: hB };
+      }
+    }
+  }
+  return melhorPar;
+}
+
