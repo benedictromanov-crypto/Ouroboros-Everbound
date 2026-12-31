@@ -619,7 +619,7 @@
 <div id="settings-modal" class="overlay-modal oculto">
   <div id="cfg-card" class="cfg-card">
     <div class="cfg-top">
-      <div class="exp-title">OPÇÕES · ÁUDIO, TELA & EXPEDIÇÃO</div>
+      <div class="exp-title">OPÇÕES · ÁUDIO & TELA</div>
       <button id="cfg-close-btn" class="cfg-close" type="button" aria-label="Fechar">✕</button>
     </div>
     <div class="cfg-top-grid">
@@ -641,7 +641,7 @@
         </div>
       </div>
     </div>
-    <div class="cfg-cols">
+    <div class="cfg-cols" style="display:none">
       <div>
         <div class="cfg-sec-head">
           <div class="exp-sec-titulo">Portais da Expedição</div>
@@ -659,7 +659,7 @@
         <div id="cfg-mod-list" class="mod-grid"></div>
       </div>
     </div>
-    <div class="cfg-nota">A tela de expedição segue exatamente o que estiver ligado aqui. No sorteio aleatório da estrada, se cair algo desligado, apenas continua sem nada (instantâneo).</div>
+    <div class="cfg-nota" style="display:none"></div>
     <button id="cfg-done-btn" class="btn-prim" style="width:100%" type="button">Concluir</button>
   </div>
 </div>
@@ -689,7 +689,7 @@
   <div id="quebra-sofra" class="quebra-sofra">SOFRA</div>
 </div>
 <script type="module">
-import { MATERIAIS, LISTA_MATERIAIS, RARIDADES, sortearLootEstrada } from "./js/data/materials.js";
+import { MATERIAIS, LISTA_MATERIAIS, RARIDADES, sortearLootEstrada, itemLiberadoNaFase } from "./js/data/materials.js";
 import { RECEITAS, RECEITA_POR_ID, obterSpriteReceita, receitasPorBancada } from "./js/data/recipes.js";
 import { INIMIGOS_DATA, DIFICULDADES, HABILIDADES_MONSTROS } from "./js/data/enemies.js";
 import { RAMOS_INFO, gerarArvoreOuroboros, calcularEfeitosArvore, requisitosExtrasNo, autoComprarArvore } from "./js/data/skillTreeData.js";
@@ -2138,7 +2138,15 @@ function obterPortaisPermitidos() {
   return obterPortaisElegiveis().filter(p => ativos.has(p.id));
 }
 
+const SISTEMA_EXPEDICAO_ATIVO = false;
+
+function faseLootAtual() {
+  const mg = progresso.missaoGuilda;
+  return Math.max(1, Number(mg?.fase || progresso.missaoGuildaFase || 1));
+}
+
 function sortearPortalOuVazio() {
+  if (!SISTEMA_EXPEDICAO_ATIVO) return null;
   const elegiveis = obterPortaisElegiveis();
   if (elegiveis.length === 0) return null;
   garantirConfigPortais();
@@ -2147,6 +2155,7 @@ function sortearPortalOuVazio() {
 }
 
 function sincronizarEventosAtivosNoMapa() {
+  if (!SISTEMA_EXPEDICAO_ATIVO) { eventosMapa = []; return; }
   garantirConfigPortais();
   const ativos = new Set(progresso.portaisAtivos);
   eventosMapa = eventosMapa.filter(ev => !ev.usado && ativos.has(ev.tipo));
@@ -2285,6 +2294,10 @@ function renderizarPortalExpedicao() {
 }
 
 function abrirPortalExpedicao() {
+  if (!SISTEMA_EXPEDICAO_ATIVO) {
+    if (podeEntrarNaExploracao()) iniciarExpedicao();
+    return;
+  }
   if (cena !== "vila" || modalVila || quebraIntroAtiva || !progresso.criacaoConcluida) return;
   if (!podeEntrarNaExploracao()) return;
   if (settingsModalAberto) fecharMenuConfig();
@@ -2493,8 +2506,7 @@ function renderizarGuilda() {
       btnGo.textContent = "Ir Caçar";
       btnGo.addEventListener("click", () => {
         fecharGuilda();
-        if (obterEfeitos().liberaPortalExpedicao) abrirPortalExpedicao();
-        else iniciarExpedicao();
+        iniciarExpedicao();
       });
       acts.appendChild(btnGo);
       const btnAb = document.createElement("button");
@@ -2612,7 +2624,7 @@ function iniciarExpedicao() {
   }
   const qd = Boolean(progresso.quebraDimensional);
   const eff = obterEfeitos();
-  const modsAtivos = eff.liberaPortalExpedicao
+  const modsAtivos = SISTEMA_EXPEDICAO_ATIVO && eff.liberaPortalExpedicao
     ? (progresso.modificadoresAtivos || []).filter(id => {
         const m = MODIFICADOR_POR_ID[id];
         return m && (!m.exclusivoQD || qd);
@@ -2717,17 +2729,16 @@ function iniciarExpedicao() {
   ultimoEventoDir = 100;
   ultimoEventoEsq = -100;
 
-  coletaveis.push(criarColetavel(145, "gosma_verde"));
-  coletaveis.push(criarColetavel(240, "minerio_cobre"));
-  coletaveis.push(criarColetavel(480, "erva_floresta"));
-  coletaveis.push(criarColetavel(590, "graveto_antigo"));
+  // Introdução equilibrada de itens: poucos itens e apenas os úteis na fase atual
+  if (inimigosRestantesMissao() > 0) {
+    const fIni = faseLootAtual();
+    coletaveis.push(criarColetavel(220, sortearLootEstrada(fIni)));
+    if (fIni >= 2) coletaveis.push(criarColetavel(520, sortearLootEstrada(fIni)));
+  }
 
-  const p1 = sortearPortalOuVazio();
-  const p2 = sortearPortalOuVazio();
-  if (p1) eventosMapa.push(criarEventoMapa(360, p1.id));
-  if (p2) eventosMapa.push(criarEventoMapa(680, p2.id));
+  eventosMapa = [];
   ultimoEventoDir = 680;
-  ultimoLootDir = 590;
+  ultimoLootDir = 520;
   ultimoLootEsq = 0;
 
   if (obterBencaoNivel("bencao_colecionador_proibido") >= 1) {
@@ -3056,6 +3067,7 @@ function criarEventoMapa(x, tipo) {
 }
 
 function ativarEventoMapa(ev) {
+  if (!SISTEMA_EXPEDICAO_ATIVO) return;
   if (ev.usado) return;
   ev.usado = true;
   garantirConfigPortais();
@@ -3133,6 +3145,10 @@ function ativarEventoMapa(ev) {
 }
 
 function gerenciarEventosMapa() {
+  if (!SISTEMA_EXPEDICAO_ATIVO) {
+    if (eventosMapa.length) eventosMapa = [];
+    return;
+  }
   eventosMapa = eventosMapa.filter(ev => !ev.usado && Math.abs(ev.x - heroiX) <= 1700);
   if (eventosMapa.length >= 6) return;
   const bd = heroiX + (LARGURA - HEROI.telaX);
@@ -3268,8 +3284,7 @@ function interacaoProximaNaVila() {
 function executarInteracaoVila(inter) {
   if (inter.tipo === "floresta") {
     if (!podeEntrarNaExploracao()) return;
-    if (obterEfeitos().liberaPortalExpedicao) abrirPortalExpedicao();
-    else iniciarExpedicao();
+    iniciarExpedicao();
   }
   else if (inter.tipo === "guilda") abrirGuilda();
   else if (inter.tipo === "arvore") abrirArvore();
@@ -3471,8 +3486,7 @@ canvas.addEventListener("pointerdown", e => {
     if (dentroDoRet(p, BTN_VILA_BIOMA)) { alternarBioma(); return; }
     if (dentroDoRet(p, BTN_VILA_FLORESTA)) {
       if (!podeEntrarNaExploracao()) return;
-      if (obterEfeitos().liberaPortalExpedicao) abrirPortalExpedicao();
-      else iniciarExpedicao();
+      iniciarExpedicao();
       return;
     }
     if (dentroDoRet(p, BTN_VILA_ARVORE)) { abrirArvore(); return; }
@@ -4035,6 +4049,8 @@ function registrarAbateInimigo(s) {
   if (mg && mg.progresso < mg.meta && s.tipo === mg.alvoId) {
     mg.progresso += 1;
     if (mg.progresso >= mg.meta) {
+      // Remove imediatamente todos os itens do chão ao matar todos os monstros da missão
+      coletaveis = [];
       tocarSom("conquista");
       adicionarToast(`MISSÃO FASE ${mg.fase} CONCLUÍDA! Volte à Vila!`, "#a6f08c");
     } else {
@@ -4259,19 +4275,29 @@ function aplicarDanoNoInimigo(s, multAtk, dirEmpurro, alcanceExtra = 0, corBase 
       tipo: "morte", x: s.x, y: HEROI.peY - 64,
       dir: 1, cor: s.elite ? s.elite.cor : "#f2c14e", vida: 0.36, vidaMax: 0.36, raio: data.boss ? 110 : 62
     });
-    let dropou = false;
-    const clima = obterClimaAtual();
-    // Drops permanecem estritamente 1x mesmo na Quebra Dimensional
-    const multLoot = (s.elite ? 1.6 : 1) * (data.boss ? 2.5 : 1) * clima.multLoot * (stats.modEff.lootMult || 1);
-    for (const d of (data.drops || [])) {
-      if (Math.random() < Math.min(1, d.chance * multLoot) && MATERIAIS[d.item]) {
-        const espalhar = (Math.random() - 0.5) * 68;
-        coletaveis.push(criarColetavel(s.x + espalhar, d.item));
-        dropou = true;
+    const fDrop = faseLootAtual();
+    const missaoVaiConcluir = Boolean(
+      progresso.missaoGuilda &&
+      s.tipo === progresso.missaoGuilda.alvoId &&
+      progresso.missaoGuilda.progresso + 1 >= progresso.missaoGuilda.meta
+    );
+    if (!missaoVaiConcluir) {
+      let dropou = false;
+      const clima = obterClimaAtual();
+      // Drops equilibrados por fase (sem itens fora de etapa e sem excesso)
+      const multLoot = (s.elite ? 1.35 : 1) * (data.boss ? 2.0 : 1) * clima.multLoot * (stats.modEff.lootMult || 1);
+      const dropsFase = (data.drops || []).filter(d => MATERIAIS[d.item] && itemLiberadoNaFase(d.item, fDrop));
+      for (const d of dropsFase) {
+        if (Math.random() < Math.min(0.85, d.chance * multLoot)) {
+          const espalhar = (Math.random() - 0.5) * 56;
+          coletaveis.push(criarColetavel(s.x + espalhar, d.item));
+          dropou = true;
+          if (!data.boss && !s.ehMiniboss) break; // evita poluir o chão com vários drops por inimigo comum
+        }
       }
-    }
-    if (!dropou && data.drops?.length) {
-      coletaveis.push(criarColetavel(s.x, data.drops[0].item));
+      if (!dropou && dropsFase.length && Math.random() < 0.65) {
+        coletaveis.push(criarColetavel(s.x, dropsFase[0].item));
+      }
     }
     criarTextoFlutuante(`${s.elite ? s.elite.nome + " " : ""}${data.nome}!`, s.x, HEROI.peY - 120, "#a6f08c");
     registrarAbateInimigo(s);
@@ -4723,9 +4749,12 @@ function ativarSalaEspecial() {
     const bioma = obterBiomaAtual();
     const bonusOuro = Math.max(8, Math.round(14 * bioma.multOuro * dif.multPontos * (progresso.quebraDimensional ? 3 : 1)));
     ganharOuro(bonusOuro);
-    const qtdMat = 3 + (Math.random() < 0.5 ? 1 : 0);
-    for (let k = 0; k < qtdMat; k++) {
-      coletaveis.push(criarColetavel(heroiX + (k - 1.2) * 58 + direcao * 80, sortearLootEstrada()));
+    if (inimigosRestantesMissao() > 0) {
+      const fTes = faseLootAtual();
+      const qtdMat = 1 + (Math.random() < 0.45 ? 1 : 0);
+      for (let k = 0; k < qtdMat; k++) {
+        coletaveis.push(criarColetavel(heroiX + (k - 0.5) * 64 + direcao * 80, sortearLootEstrada(fTes)));
+      }
     }
     if (Math.random() < 0.35) {
       progresso.pedrasRefino = (progresso.pedrasRefino || 0) + 1;
@@ -4741,16 +4770,23 @@ function ativarSalaEspecial() {
 }
 
 function gerenciarSpawnLoot(stats) {
+  const mg = progresso.missaoGuilda;
+  if (!mg || mg.progresso >= mg.meta) {
+    if (coletaveis.length) coletaveis = [];
+    return;
+  }
   coletaveis = coletaveis.filter(c => Math.abs(c.x - heroiX) <= SLIME.distDespawn);
-  if (coletaveis.length >= 16) return;
+  if (coletaveis.length >= 4) return;
+  const fLoot = faseLootAtual();
+  const passoLoot = Math.max(stats.intervaloLoot || 320, 420);
   const bd = heroiX + (LARGURA - HEROI.telaX);
-  if (bd - ultimoLootDir >= stats.intervaloLoot) {
-    coletaveis.push(criarColetavel(bd + 60 + Math.random() * 140, sortearLootEstrada()));
+  if (bd - ultimoLootDir >= passoLoot) {
+    coletaveis.push(criarColetavel(bd + 80 + Math.random() * 140, sortearLootEstrada(fLoot)));
     ultimoLootDir = bd;
   }
   const be = heroiX - HEROI.telaX;
-  if (ultimoLootEsq - be >= stats.intervaloLoot) {
-    coletaveis.push(criarColetavel(be - 60 - Math.random() * 140, sortearLootEstrada()));
+  if (ultimoLootEsq - be >= passoLoot) {
+    coletaveis.push(criarColetavel(be - 80 - Math.random() * 140, sortearLootEstrada(fLoot)));
     ultimoLootEsq = be;
   }
 }
@@ -6605,12 +6641,10 @@ function desenharCenaVila() {
   ctx.fillStyle = podeUp ? "#a6f08c" : "#e6cfa3"; ctx.font = "bold 13px sans-serif"; ctx.fillText(podeUp ? "1 pt!" : `${progresso.pontosLoop} pts`, BTN_VILA_ARVORE.x + 60, BTN_VILA_ARVORE.y + 49);
 
   caixa(BTN_VILA_FLORESTA.x, BTN_VILA_FLORESTA.y, BTN_VILA_FLORESTA.w, BTN_VILA_FLORESTA.h, 16, "#c93a32", biomaAtual.cor, 4);
-  const imgPort = stats.eff.liberaPortalExpedicao ? obterImgCaminho("assets/ui/icons/portal_expedicao.png") : null;
-  if (imgPort) ctx.drawImage(imgPort, BTN_VILA_FLORESTA.x + 8, BTN_VILA_FLORESTA.y + 16, 36, 36);
   ctx.fillStyle = "#fff"; ctx.font = "bold 14px sans-serif";
-  ctx.fillText(biomaAtual.id === "arena_boss" ? "BOSS!" : biomaAtual.nome.split(" ")[0], BTN_VILA_FLORESTA.x + (imgPort ? 76 : 59), BTN_VILA_FLORESTA.y + 24);
+  ctx.fillText(biomaAtual.id === "arena_boss" ? "BOSS!" : biomaAtual.nome.split(" ")[0], BTN_VILA_FLORESTA.x + 59, BTN_VILA_FLORESTA.y + 24);
   ctx.font = "bold 12px sans-serif";
-  ctx.fillText(stats.eff.liberaPortalExpedicao ? "Portal →" : "Caçar →", BTN_VILA_FLORESTA.x + (imgPort ? 76 : 59), BTN_VILA_FLORESTA.y + 49);
+  ctx.fillText("Caçar →", BTN_VILA_FLORESTA.x + 59, BTN_VILA_FLORESTA.y + 49);
 
   if (inter && !modalVila) {
     caixa(BTN_VILA_ACAO.x, BTN_VILA_ACAO.y, BTN_VILA_ACAO.w, BTN_VILA_ACAO.h, 16, inter.cor, "#f2c14e", 4);

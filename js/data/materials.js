@@ -218,32 +218,107 @@ export const MATERIAIS = {
 export const LISTA_MATERIAIS = Object.values(MATERIAIS);
 export const IDS_MATERIAIS = Object.keys(MATERIAIS);
 
-// Materiais que aparecem na estrada inicial da Floresta para testar coleta + craft imediatamente
-export const LOOT_ESTRADA_INICIAL = [
-  { id: "gosma_verde",       peso: 24 },
-  { id: "erva_floresta",     peso: 22 },
-  { id: "graveto_antigo",    peso: 20 },
-  { id: "fibra_cipo",        peso: 16 },
-  { id: "pedra_bruta",       peso: 16 },
-  { id: "cogumelo_vermelho", peso: 15 },
-  { id: "resina_pinho",      peso: 14 },
-  { id: "argila_rio",        peso: 14 },
-  { id: "minerio_cobre",     peso: 13 },
-  { id: "madeira_carvalho",  peso: 13 },
-  { id: "raiz_amarga",       peso: 11 },
-  { id: "minerio_estanho",   peso: 8  },
-  { id: "carvao_brasa",      peso: 7  },
-  { id: "minerio_ferro",     peso: 6  },
-  { id: "poeira_estelar",    peso: 5  },
-  { id: "nucleo_gelatinoso", peso: 4  }
+// Progressão equilibrada de materiais por fase da Guilda (sem poluir o inventário cedo).
+// Cada fase introduz apenas os itens úteis naquela etapa e remove gradualmente os obsoletos.
+export const LOOT_POR_FASE = [
+  // Fase 1 — Slime Verde: kits iniciais (poção menor, túnica leve, arco de cipó, adaga lascada)
+  { maxFase: 1, itens: [
+    { id: "gosma_verde",    peso: 32 },
+    { id: "erva_floresta",  peso: 28 },
+    { id: "graveto_antigo", peso: 22 },
+    { id: "fibra_cipo",     peso: 18 },
+    { id: "pedra_bruta",    peso: 14 }
+  ]},
+  // Fase 2 — Coelho Chifrudo: libera cobre, carvalho e raiz (primeiras armas/escudos/tônico)
+  { maxFase: 2, itens: [
+    { id: "minerio_cobre",    peso: 24 },
+    { id: "madeira_carvalho", peso: 22 },
+    { id: "erva_floresta",    peso: 20 },
+    { id: "raiz_amarga",      peso: 16 },
+    { id: "fibra_cipo",       peso: 14 },
+    { id: "chifre_pequeno",   peso: 10 }
+  ]},
+  // Fase 3 — Cogumelo Andarilho: fungos e resina
+  { maxFase: 3, itens: [
+    { id: "cogumelo_vermelho", peso: 24 },
+    { id: "esporo_cogumelo",   peso: 18 },
+    { id: "erva_floresta",     peso: 18 },
+    { id: "minerio_cobre",     peso: 16 },
+    { id: "madeira_carvalho",  peso: 16 },
+    { id: "nucleo_gelatinoso", peso: 10 }
+  ]},
+  // Fase 4 — Besouro da Floresta: estanho e poeira estelar
+  { maxFase: 4, itens: [
+    { id: "minerio_estanho",  peso: 22 },
+    { id: "carapaca_besouro", peso: 20 },
+    { id: "minerio_cobre",    peso: 16 },
+    { id: "madeira_carvalho", peso: 16 },
+    { id: "poeira_estelar",   peso: 12 },
+    { id: "resina_pinho",     peso: 10 }
+  ]},
+  // Fase 5 — Goblin Batedor: ferro e carvão de brasa
+  { maxFase: 5, itens: [
+    { id: "minerio_ferro",   peso: 24 },
+    { id: "carvao_brasa",    peso: 20 },
+    { id: "tecido_goblin",   peso: 16 },
+    { id: "minerio_estanho", peso: 14 },
+    { id: "poeira_estelar",  peso: 12 }
+  ]},
+  // Fase 6 — Lobo da Floresta: couro e presa sombria
+  { maxFase: 6, itens: [
+    { id: "couro_lobo",      peso: 24 },
+    { id: "minerio_ferro",   peso: 22 },
+    { id: "carvao_brasa",    peso: 18 },
+    { id: "presa_sombria",   peso: 12 },
+    { id: "poeira_estelar",  peso: 12 }
+  ]},
+  // Fase 7 — Broto de Treant: madeira-ferro e âmbar
+  { maxFase: 7, itens: [
+    { id: "madeira_ferro",   peso: 24 },
+    { id: "ambar_floresta",  peso: 16 },
+    { id: "minerio_ferro",   peso: 18 },
+    { id: "minerio_estanho", peso: 14 },
+    { id: "casca_ancestral", peso: 10 }
+  ]},
+  // Fase 8+ — Xamã, Caverna, Ruínas e Chefe: materiais arcanos/endgame
+  { maxFase: 999, itens: [
+    { id: "flor_lunar",      peso: 20 },
+    { id: "cristal_arcano",  peso: 18 },
+    { id: "ambar_floresta",  peso: 18 },
+    { id: "minerio_ferro",   peso: 16 },
+    { id: "carvao_brasa",    peso: 14 },
+    { id: "poeira_estelar",  peso: 14 }
+  ]}
 ];
 
-export function sortearLootEstrada() {
-  const soma = LOOT_ESTRADA_INICIAL.reduce((a, b) => a + b.peso, 0);
+// Fase mínima para que cada material apareça como drop (evita itens inúteis no início).
+export const FASE_MIN_MATERIAL = {
+  gosma_verde: 1, erva_floresta: 1, graveto_antigo: 1, fibra_cipo: 1, pedra_bruta: 1,
+  chifre_pequeno: 2, madeira_carvalho: 2, raiz_amarga: 2, minerio_cobre: 2, nucleo_gelatinoso: 2,
+  cogumelo_vermelho: 3, esporo_cogumelo: 3, resina_pinho: 3, argila_rio: 3,
+  carapaca_besouro: 4, minerio_estanho: 4, poeira_estelar: 4,
+  tecido_goblin: 5, minerio_ferro: 5, carvao_brasa: 5,
+  couro_lobo: 6, presa_sombria: 6,
+  madeira_ferro: 7, ambar_floresta: 7, casca_ancestral: 7, nucleo_treant: 7, nectar_dourado: 7,
+  flor_lunar: 8, cristal_arcano: 8, seiva_ancia: 8, coracao_floresta: 8, pluma_coruja: 9
+};
+
+export function itemLiberadoNaFase(itemId, fase = 1) {
+  const f = Math.max(1, Number(fase) || 1);
+  return f >= (FASE_MIN_MATERIAL[itemId] || 1);
+}
+
+export const LOOT_ESTRADA_INICIAL = LOOT_POR_FASE[0].itens;
+
+export function sortearLootEstrada(fase = 1) {
+  const f = Math.max(1, Number(fase) || 1);
+  const faixa = LOOT_POR_FASE.find(x => f <= x.maxFase) || LOOT_POR_FASE[LOOT_POR_FASE.length - 1];
+  const pool = faixa.itens;
+  const soma = pool.reduce((a, b) => a + b.peso, 0);
   let r = Math.random() * soma;
-  for (const e of LOOT_ESTRADA_INICIAL) {
+  for (const e of pool) {
     r -= e.peso;
     if (r <= 0) return e.id;
   }
-  return "gosma_verde";
+  return pool[0]?.id || "gosma_verde";
 }
