@@ -26,7 +26,7 @@ export const RANK_TIERS = [
     velBase: 0, velStep: 2,
     reqNivelBase: 4, reqNivelStep: 2,
     reqAbatesBase: 8, reqAbatesStep: 6,
-    reqOuroBase: 120, reqOuroStep: 110,
+    reqOuroBase: 60, reqOuroStep: 50,
     reqBossBase: 0,
     subRanks: ["-", "", "+"]
   },
@@ -40,7 +40,7 @@ export const RANK_TIERS = [
     velBase: 6, velStep: 2,
     reqNivelBase: 8, reqNivelStep: 2,
     reqAbatesBase: 24, reqAbatesStep: 10,
-    reqOuroBase: 400, reqOuroStep: 220,
+    reqOuroBase: 180, reqOuroStep: 100,
     reqBossBase: 0,
     subRanks: ["-", "", "+"]
   },
@@ -54,7 +54,7 @@ export const RANK_TIERS = [
     velBase: 12, velStep: 3,
     reqNivelBase: 12, reqNivelStep: 2,
     reqAbatesBase: 48, reqAbatesStep: 16,
-    reqOuroBase: 950, reqOuroStep: 420,
+    reqOuroBase: 420, reqOuroStep: 180,
     reqBossBase: 0,
     subRanks: ["-", "", "+"]
   },
@@ -68,7 +68,7 @@ export const RANK_TIERS = [
     velBase: 18, velStep: 3,
     reqNivelBase: 16, reqNivelStep: 2,
     reqAbatesBase: 85, reqAbatesStep: 25,
-    reqOuroBase: 2100, reqOuroStep: 750,
+    reqOuroBase: 900, reqOuroStep: 320,
     reqBossBase: 1,
     subRanks: ["-", "", "+"]
   },
@@ -82,7 +82,7 @@ export const RANK_TIERS = [
     velBase: 24, velStep: 4,
     reqNivelBase: 20, reqNivelStep: 3,
     reqAbatesBase: 140, reqAbatesStep: 40,
-    reqOuroBase: 4200, reqOuroStep: 1400,
+    reqOuroBase: 1800, reqOuroStep: 580,
     reqBossBase: 1,
     subRanks: ["-", "", "+"]
   },
@@ -96,7 +96,7 @@ export const RANK_TIERS = [
     velBase: 32, velStep: 4,
     reqNivelBase: 26, reqNivelStep: 3,
     reqAbatesBase: 220, reqAbatesStep: 55,
-    reqOuroBase: 8000, reqOuroStep: 2600,
+    reqOuroBase: 3400, reqOuroStep: 1000,
     reqBossBase: 1,
     subRanks: ["-", "", "+"]
   },
@@ -110,7 +110,7 @@ export const RANK_TIERS = [
     velBase: 40, velStep: 5,
     reqNivelBase: 32, reqNivelStep: 3,
     reqAbatesBase: 320, reqAbatesStep: 70,
-    reqOuroBase: 14500, reqOuroStep: 4200,
+    reqOuroBase: 6200, reqOuroStep: 1800,
     reqBossBase: 2,
     subRanks: ["-", "", "+"]
   },
@@ -124,7 +124,7 @@ export const RANK_TIERS = [
     velBase: 50, velStep: 6,
     reqNivelBase: 38, reqNivelStep: 4,
     reqAbatesBase: 440, reqAbatesStep: 90,
-    reqOuroBase: 25000, reqOuroStep: 7000,
+    reqOuroBase: 11000, reqOuroStep: 3000,
     reqBossBase: 2,
     subRanks: ["-", "", "+"]
   },
@@ -138,7 +138,7 @@ export const RANK_TIERS = [
     velBase: 62, velStep: 7,
     reqNivelBase: 46, reqNivelStep: 5,
     reqAbatesBase: 600, reqAbatesStep: 120,
-    reqOuroBase: 42000, reqOuroStep: 12000,
+    reqOuroBase: 19000, reqOuroStep: 5000,
     reqBossBase: 3,
     subRanks: ["-", "", "+"]
   },
@@ -225,17 +225,18 @@ export function obterBuffsRank(rank, quebraDimensional = false) {
     };
   }
   const i = r.index;
-  const qdMult = Number((1 + Math.pow(r.atkMult, 1.85) * 1.8 + i * 1.5).toFixed(2));
-  const qdDef = Number((1 + (qdMult - 1) * 0.9).toFixed(2));
+  const qdBase = Math.max(1 + (r.atkMult - 1) * 3, 1 + Math.pow(r.atkMult, 1.85) * 1.8 + i * 1.5);
+  const qdMult = Number(qdBase.toFixed(2));
+  const qdDef = Number(Math.max(1 + (r.defMult - 1) * 3, 1 + (qdMult - 1) * 0.9).toFixed(2));
   return {
     hpMult: qdMult,
     atkMult: qdMult,
     defMult: qdDef,
-    xpMult: Number((r.xpMult * (1 + i * 0.35)).toFixed(2)),
-    ouroMult: Number((r.ouroMult * (1 + i * 0.35)).toFixed(2)),
-    habMult: Number((r.habMult * (1 + i * 0.5)).toFixed(2)),
-    critAdd: Math.min(0.65, Number((r.critAdd * 1.8 + i * 0.01).toFixed(3))),
-    velAdd: Math.round(r.velAdd * 4 + i * 20)
+    xpMult: Number(Math.max(1 + (r.xpMult - 1) * 3, r.xpMult * (1 + i * 0.35)).toFixed(2)),
+    ouroMult: Number(Math.max(1 + (r.ouroMult - 1) * 3, r.ouroMult * (1 + i * 0.35)).toFixed(2)),
+    habMult: Number(Math.max(1 + (r.habMult - 1) * 3, r.habMult * (1 + i * 0.5)).toFixed(2)),
+    critAdd: Math.min(0.75, Number((r.critAdd * 3 + i * 0.01).toFixed(3))),
+    velAdd: Math.round(r.velAdd * 3 + i * 18)
   };
 }
 

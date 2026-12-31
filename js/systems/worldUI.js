@@ -2,7 +2,7 @@
 import { INIMIGOS_DATA, LISTA_INIMIGOS } from "../data/enemies.js";
 import {
   PETS, TITULOS, ITENS_LOJA, CONQUISTAS,
-  maestriaInimigo, ENCANTAMENTO_POR_ID
+  maestriaInimigo, ENCANTAMENTO_POR_ID, BIOMA_POR_ID
 } from "../data/worldData.js";
 import {
   RANKS, obterRankPorIndex, checarRequisitosRankUp, obterBuffsRank, NOMES_ARMA_VISUAL
@@ -30,7 +30,7 @@ export function maxScrollAbaExtra(aba, progresso) {
   if (aba === "rank") return Math.max(0, RANKS.length * 44 - 165);
   if (aba === "pets") return Math.max(0, PETS.length * 88 - 370);
   if (aba === "bestiario") return Math.max(0, LISTA_INIMIGOS.length * 76 - 410);
-  if (aba === "missoes") return Math.max(0, (progresso.contratos?.length || 0) * 110 - 300);
+  if (aba === "missoes") return Math.max(0, (progresso.contratos?.length || 0) * 102 - 220);
   if (aba === "loja") return Math.max(0, ITENS_LOJA.length * 72 - 400);
   if (aba === "conquistas") return Math.max(0, CONQUISTAS.length * 64 - 410);
   if (aba === "altar") return Math.max(0, TITULOS.length * 56 - 200);
@@ -148,6 +148,19 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
   }
 
   if (aba === "pets") {
+    const libPets = Boolean(helpers.eff?.liberaPets);
+    if (!libPets) {
+      caixa(66, 234, 588, 128, 14, "#3b234d", "#d182e0", 4);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#f2c14e"; ctx.font = "bold 20px sans-serif";
+      ctx.fillText("SISTEMA DE MASCOTES BLOQUEADO", 360, 272);
+      ctx.fillStyle = "#f3d1ff"; ctx.font = "bold 13px sans-serif";
+      ctx.fillText("Desbloqueie o nó 'Companhia Fiel (Pets)' na Árvore (Anel 2 - Relíquias)!", 360, 306);
+      ctx.fillStyle = "#e6cfa3"; ctx.font = "12px sans-serif";
+      ctx.fillText("Sistemas secundários avançam progressivamente via Árvore de Habilidades.", 360, 334);
+      return;
+    }
+
     caixa(66, 232, 588, 48, 12, "#e3c58e", "#6e4726", 3);
     ctx.fillStyle = "#41220f"; ctx.textAlign = "left"; ctx.font = "bold 16px sans-serif";
     ctx.fillText(`Ouro: ${progresso.ouro || 0}g · Pets: ${(progresso.petsDesbloqueados || []).length}/${PETS.length}`, 84, 256);
@@ -161,7 +174,7 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
       const tem = (progresso.petsDesbloqueados || []).includes(pet.id);
       const eq = progresso.petEquipado === pet.id;
       const nv = progresso.petNiveis?.[pet.id] || 1;
-      const custoUp = Math.round(90 * Math.pow(1.42, nv - 1));
+      const custoUp = Math.round(55 * Math.pow(1.40, nv - 1));
       caixa(66, y, 588, 76, 14, eq ? "#4a2e1a" : (tem ? "#e3c58e" : "#cbb38a"), eq ? "#f2c14e" : pet.cor, 3);
       circulo(102, y + 38, 22, pet.cor, "#2b190e", 3);
       ctx.fillStyle = "#2b190e"; ctx.textAlign = "center"; ctx.font = "bold 18px sans-serif";
@@ -223,35 +236,73 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
   }
 
   if (aba === "missoes") {
-    caixa(66, 232, 588, 48, 12, "#e3c58e", "#6e4726", 3);
-    ctx.fillStyle = "#41220f"; ctx.textAlign = "left"; ctx.font = "bold 15px sans-serif";
-    ctx.fillText(`Contratos da Guilda · Feitos: ${progresso.contratosCompletos || 0}`, 84, 256);
-    caixa(492, 238, 150, 36, 10, "#8a5a2b", "#2b190e", 2);
-    ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
-    ctx.fillText("Novos (80g)", 567, 256);
+    const mg = progresso.missaoGuilda;
+    const mgDone = mg && mg.progresso >= mg.meta;
+    const biomaInfo = mg ? BIOMA_POR_ID[mg.bioma] : null;
+    const qd = Boolean(progresso.quebraDimensional);
 
+    // Painel Principal: Missão da Guilda por Fase (alvo específico!)
+    caixa(66, 228, 588, 134, 14, mgDone ? "#214b24" : "#3a2216", mgDone ? "#6ec94b" : "#f2c14e", 4);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#f2c14e"; ctx.font = "900 16px sans-serif";
+    ctx.fillText(`MISSÃO DA GUILDA — FASE ${mg?.fase || 1}`, 84, 250);
+    ctx.fillStyle = "#f6e6c4"; ctx.font = "bold 14px sans-serif";
+    ctx.fillText(
+      mg ? `Elimine ${mg.meta}× ${mg.alvoNome} (${Math.min(mg.progresso, mg.meta)}/${mg.meta})` : "Sem missão ativa",
+      84, 274
+    );
+    ctx.fillStyle = "#e6cfa3"; ctx.font = "12px sans-serif";
+    const multRecomp = qd ? 3 : 1;
+    ctx.fillText(
+      mg ? `Bioma: ${biomaInfo?.nome || "Floresta"} · Recomp: +${mg.ouro * multRecomp}g · +${mg.xp * multRecomp} XP · +${mg.pts * multRecomp} pt${qd ? " (3× QD!)" : ""}` : "",
+      84, 296
+    );
+
+    const fracMg = mg ? Math.max(0, Math.min(1, mg.progresso / Math.max(1, mg.meta))) : 0;
+    caixa(84, 316, 384, 22, 8, "#22120a", "#f2c14e", 2);
+    if (fracMg > 0) {
+      ctx.save(); ctx.beginPath(); ctx.roundRect(84, 316, 384, 22, 8); ctx.clip();
+      ctx.fillStyle = mgDone ? "#6ec94b" : "#f2c14e";
+      ctx.fillRect(84, 316, 384 * fracMg, 22); ctx.restore();
+    }
+
+    caixa(482, 304, 156, 42, 10, mgDone ? "#2d6a22" : "#3b6ea5", "#f2c14e", 3);
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
+    ctx.fillText(mgDone ? "COMPLETAR!" : "SELEC. BIOMA", 560, 325);
+
+    // Cabeçalho dos Contratos Extras
+    caixa(66, 372, 588, 42, 10, "#e3c58e", "#6e4726", 2);
+    ctx.fillStyle = "#41220f"; ctx.textAlign = "left"; ctx.font = "bold 14px sans-serif";
+    ctx.fillText(`Contratos Extras · Concluídos: ${progresso.contratosCompletos || 0}`, 84, 393);
+    caixa(496, 377, 146, 32, 8, "#8a5a2b", "#2b190e", 2);
+    ctx.fillStyle = "#f6e6c4"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
+    ctx.fillText("Novos (30g)", 569, 393);
+
+    ctx.save(); ctx.beginPath(); ctx.rect(56, 420, 608, 266); ctx.clip();
     (progresso.contratos || []).forEach((q, i) => {
-      const y = 294 + i * 124;
+      const y = 426 + i * 96 - scrollBau;
+      if (y + 88 < 420 || y > 690) return;
       const done = q.progresso >= q.meta;
-      caixa(66, y, 588, 108, 14, q.resgatada ? "#cbb38a" : (done ? "#d4edc2" : "#e3c58e"), done ? "#2d6a22" : "#6e4726", 3);
+      caixa(66, y, 588, 88, 12, q.resgatada ? "#cbb38a" : (done ? "#d4edc2" : "#e3c58e"), done ? "#2d6a22" : "#6e4726", 3);
       ctx.textAlign = "left";
-      ctx.fillStyle = "#41220f"; ctx.font = "bold 18px sans-serif";
-      ctx.fillText(`${q.nome} (${Math.min(q.progresso, q.meta)}/${q.meta})`, 84, y + 26);
-      ctx.fillStyle = "#5e493b"; ctx.font = "13px sans-serif";
-      ctx.fillText(`${q.desc} · Recomp: ${q.ouro}g, ${q.xp} XP${q.pts ? `, +${q.pts} pt` : ""}`, 84, y + 54);
+      ctx.fillStyle = "#41220f"; ctx.font = "bold 15px sans-serif";
+      ctx.fillText(`${q.nome} (${Math.min(q.progresso, q.meta)}/${q.meta})`, 84, y + 20);
+      ctx.fillStyle = "#5e493b"; ctx.font = "12px sans-serif";
+      ctx.fillText(`${q.desc} · ${q.ouro * multRecomp}g, ${q.xp * multRecomp} XP${q.pts ? `, +${q.pts * multRecomp} pt` : ""}`, 84, y + 43);
 
       const frac = Math.max(0, Math.min(1, q.progresso / Math.max(1, q.meta)));
-      caixa(84, y + 72, 390, 18, 8, "#4a2518", "#2b190e", 2);
+      caixa(84, y + 58, 390, 16, 7, "#4a2518", "#2b190e", 2);
       if (frac > 0) {
-        ctx.save(); ctx.beginPath(); ctx.roundRect(84, y + 72, 390, 18, 8); ctx.clip();
+        ctx.save(); ctx.beginPath(); ctx.roundRect(84, y + 58, 390, 16, 7); ctx.clip();
         ctx.fillStyle = done ? "#6ec94b" : "#f2c14e";
-        ctx.fillRect(84, y + 72, 390 * frac, 18); ctx.restore();
+        ctx.fillRect(84, y + 58, 390 * frac, 16); ctx.restore();
       }
 
-      caixa(494, y + 56, 144, 38, 10, q.resgatada ? "#7a6855" : (done ? "#2d6a22" : "#8a5a2b"), "#2b190e", 2);
-      ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "bold 13px sans-serif";
-      ctx.fillText(q.resgatada ? "RESGATADO" : (done ? "RESGATAR!" : "EM CURSO"), 566, y + 75);
+      caixa(494, y + 44, 144, 34, 9, q.resgatada ? "#7a6855" : (done ? "#2d6a22" : "#8a5a2b"), "#2b190e", 2);
+      ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
+      ctx.fillText(q.resgatada ? "RESGATADO" : (done ? "RESGATAR!" : "EM CURSO"), 566, y + 61);
     });
+    ctx.restore();
     return;
   }
 
@@ -306,8 +357,9 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
   }
 
   if (aba === "altar") {
+    const libAltar = Boolean(helpers.eff?.liberaAltar);
     const ganho = calcularCristaisGanhoAsc();
-    const podeAsc = (progresso.nivel || 1) >= 15 || (progresso.bossesDerrotados || 0) >= 1;
+    const podeAsc = libAltar && ((progresso.nivel || 1) >= 15 || (progresso.bossesDerrotados || 0) >= 1);
     const multAsc = 1 + (progresso.cristaisAsc || 0) * 0.25;
 
     caixa(66, 234, 588, 174, 16, "#3b234d", "#d182e0", 4);
@@ -317,11 +369,16 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
     ctx.fillStyle = "#f3d1ff"; ctx.font = "bold 14px sans-serif";
     ctx.fillText(`Ascensões: ${progresso.ascensoes || 0} · Cristais: ${progresso.cristaisAsc || 0} (Bônus global: ×${multAsc.toFixed(2)})`, 360, 294);
     ctx.fillStyle = "#e6cfa3"; ctx.font = "12px sans-serif";
-    ctx.fillText("Requer Nv.15+ ou derrotar o Boss. Reinicia Nv/XP/Ouro mantendo Árvore, Pets,", 360, 322);
-    ctx.fillText("Habilidades Roubadas, Itens, Bestiário e Conquistas — e multiplica tudo!", 360, 340);
+    if (!libAltar) {
+      ctx.fillText("Ascensão Ouroboros requer o nó 'Altar da Ascensão' na Árvore (Anel 4 - Relíquias).", 360, 324);
+      ctx.fillText("Você ainda pode equipar Títulos desbloqueados abaixo.", 360, 342);
+    } else {
+      ctx.fillText("Requer Nv.15+ ou derrotar o Boss. Reinicia Nv/XP/Ouro mantendo Árvore, Pets,", 360, 322);
+      ctx.fillText("Habilidades Roubadas, Itens, Bestiário e Conquistas — e multiplica tudo!", 360, 340);
+    }
     caixa(200, 356, 320, 40, 12, podeAsc ? "#9c3fd9" : "#6e5a78", "#f2c14e", 3);
     ctx.fillStyle = "#fff"; ctx.font = "bold 14px sans-serif";
-    ctx.fillText(podeAsc ? `Ascender (+${ganho} Cristais)` : "Alcance Nv.15 ou vença o Boss", 360, 376);
+    ctx.fillText(!libAltar ? "Bloqueado na Árvore (Anel 4)" : (podeAsc ? `Ascender (+${ganho} Cristais)` : "Alcance Nv.15 ou vença o Boss"), 360, 376);
 
     ctx.textAlign = "left"; ctx.fillStyle = "#41220f"; ctx.font = "bold 16px sans-serif";
     ctx.fillText("Títulos (clique para equipar):", 68, 430);

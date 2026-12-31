@@ -1,5 +1,5 @@
 // ===== PERSISTÊNCIA LOCAL (localStorage v3, com migração automática da v1/v2) =====
-import { gerarContratos } from "../data/worldData.js";
+import { gerarContratos, gerarMissaoGuildaFase, PORTAIS_ESTRADA } from "../data/worldData.js";
 
 export const SAVE_KEY_V3 = "ouroboros_everbound_save_v3";
 export const SAVE_KEY_V2 = "ouroboros_everbound_save_v2";
@@ -19,8 +19,8 @@ export function criarProgressoPadrao() {
     loops: 0,
     nivel: 1,
     xp: 0,
-    ouro: 60,
-    ouroGanhoTotal: 60,
+    ouro: 25,
+    ouroGanhoTotal: 25,
     pedrasRefino: 2,
     pergEncanto: 0,
     chavesTesouro: 1,
@@ -52,6 +52,11 @@ export function criarProgressoPadrao() {
     conquistas: [],
     contratos: gerarContratos(101, 1),
     contratosCompletos: 0,
+    missaoGuildaFase: 1,
+    missaoGuilda: gerarMissaoGuildaFase(1),
+    missoesGuildaCompletas: 0,
+    portaisAtivos: PORTAIS_ESTRADA.map(p => p.id),
+    autoUpRamo: "todos",
     ascensoes: 0,
     cristaisAsc: 0,
     rankIndex: 0,
@@ -161,6 +166,13 @@ export function carregarProgresso(arvorePorId) {
       conquistas: Array.isArray(d.conquistas) ? d.conquistas.filter(x => typeof x === "string") : [],
       contratos: Array.isArray(d.contratos) && d.contratos.length > 0 ? d.contratos : gerarContratos(101, nivel),
       contratosCompletos: Number.isFinite(d.contratosCompletos) ? Math.max(0, Math.floor(d.contratosCompletos)) : 0,
+      missaoGuildaFase: Number.isFinite(d.missaoGuildaFase) ? Math.max(1, Math.floor(d.missaoGuildaFase)) : 1,
+      missaoGuilda: (d.missaoGuilda && typeof d.missaoGuilda === "object" && d.missaoGuilda.alvoId)
+        ? d.missaoGuilda
+        : gerarMissaoGuildaFase(Number.isFinite(d.missaoGuildaFase) ? Math.max(1, Math.floor(d.missaoGuildaFase)) : 1),
+      missoesGuildaCompletas: Number.isFinite(d.missoesGuildaCompletas) ? Math.max(0, Math.floor(d.missoesGuildaCompletas)) : 0,
+      portaisAtivos: Array.isArray(d.portaisAtivos) ? d.portaisAtivos.filter(x => typeof x === "string") : PORTAIS_ESTRADA.map(p => p.id),
+      autoUpRamo: typeof d.autoUpRamo === "string" ? d.autoUpRamo : "todos",
       ascensoes: Number.isFinite(d.ascensoes) ? Math.max(0, Math.floor(d.ascensoes)) : 0,
       cristaisAsc: Number.isFinite(d.cristaisAsc) ? Math.max(0, Math.floor(d.cristaisAsc)) : 0,
       rankIndex: Number.isFinite(d.rankIndex) ? Math.max(0, Math.min(27, Math.floor(d.rankIndex))) : 0,

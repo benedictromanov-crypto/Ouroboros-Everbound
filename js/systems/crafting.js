@@ -1,12 +1,4 @@
-// ===== SISTEMA DE CRAFT, BANCADAS E QUICK-TIME EVENTS (QTE) =====
-// 3 estados de qualidade:
-//   - horrivel   (0.65×)
-//   - meia_boca  (1.00×)
-//   - perfeito   (1.45×)
-//
-// Cada bancada tem um QTE próprio cuja dificuldade varia pela raridade e pelos materiais da receita,
-// e é suavizado diretamente pelos nós liberados na Árvore do Ouroboros!
-
+// ===== SISTEMA DE CRAFT, BANCADAS, QTE ESCALÁVEL E COMPARAÇÃO DE PODER =====
 import { MATERIAIS, RARIDADES } from "../data/materials.js";
 
 export const QUALIDADES = {
@@ -28,9 +20,17 @@ export function consumirIngredientes(bau, receita) {
   }
 }
 
+export function obterChancePerfeitoBancada(bancada, eff = {}) {
+  if (bancada === "ferreiro") return eff.chancePerfeitoForja || 0;
+  if (bancada === "carpintaria" || bancada === "marcenaria") return eff.chancePerfeitoMarcenaria || 0;
+  if (bancada === "alquimia") return eff.chancePerfeitoAlquimia || 0;
+  return 0;
+}
+
 export function criarSessaoQTE(receita, eff, opts = {}) {
   const rar = RARIDADES[receita.raridade] || RARIDADES.comum;
   const qd = Boolean(opts?.quebraDimensional);
+  const difId = Math.max(0, Math.min(3, Number(opts?.dificuldade || 0)));
 
   // Calcula modificador médio dos materiais usados na receita
   let velMat = 0, zonaMat = 0, n = 0;
@@ -57,31 +57,60 @@ export function criarSessaoQTE(receita, eff, opts = {}) {
     bonusLento = eff.qteLentoAlquimia || 0;
   }
 
-  let vel = Math.max(0.70, rar.qteVel * 1.18 * velMat * Math.max(0.48, 1 - bonusLento));
-  let zonaBase = Math.min(0.38, Math.max(0.09, 0.20 * rar.qteZona * zonaMat * (1 + bonusZona)));
-  let zonaPerf = Math.min(0.20, Math.max(0.04, zonaBase * 0.38));
+  const chancePerf = obterChancePerfeitoBancada(receita.bancada, eff);
+  const autoPerfeito = chancePerf >= 1.0;
+
+  // Escalonamento real por raridade + dificuldade do jogo:
+  // Comum inicial é bem amigável e intuitivo; Raro/Épico/Lendário exigem muito mais precisão sem árvore!
+  const rarVelMult = receita.raridade === "comum" ? 0.78
+    : receita.raridade === "incomum" ? 1.02
+    : receita.raridade === "raro" ? 1.24
+    : receita.raridade === "epico" ? 1.46
+    : 1.68;
+  const rarZonaMult = receita.raridade === "comum" ? 1.32
+    : receita.raridade === "incomum" ? 1.04
+    : receita.raridade === "raro" ? 0.84
+    : receita.raridade === "epico" ? 0.70
+    : 0.58;
+
+  const difVelMult = 1 + difId * 0.14;
+  const difZonaMult = 1 - difId * 0.08;
+  const fatorLento = Math.max(0.28, 1 - Math.min(0.72, bonusLento));
+
+  let vel = Math.max(0.45, rarVelMult * velMat * difVelMult * fatorLento);
+  let zonaBase = Math.min(0.68, Math.max(0.08, 0.23 * rarZonaMult * zonaMat * difZonaMult * (1 + bonusZona)));
+  let zonaPerf = Math.min(zonaBase * 0.85, Math.max(0.045, zonaBase * (0.40 + Math.min(0.45, chancePerf * 0.45))));
 
   if (qd) {
-    vel *= 1.68;
-    zonaBase = Math.max(0.055, zonaBase * 0.50);
-    zonaPerf = Math.max(0.022, zonaBase * 0.32);
+    vel *= 1.28;
+    zonaBase = Math.max(0.065, zonaBase * 0.74);
+    zonaPerf = Math.max(0.032, zonaBase * 0.36);
+  }
+
+  if (autoPerfeito) {
+    zonaBase = 1.0;
+    zonaPerf = 1.0;
+    vel *= 0.55;
   }
 
   return {
     receita,
     quebraDimensional: qd,
+    dificuldadeId: difId,
+    autoPerfeito,
+    chancePerfeito: Math.min(1, chancePerf),
     bancada: receita.bancada, // ferreiro | carpintaria | alquimia
     rodada: 0,
-    totalRodadas: rar.rodadas,
+    totalRodadas: autoPerfeito ? 1 : rar.rodadas,
     notas: [],                // 0 = horrivel, 1 = meia_boca, 2 = perfeito
-    pos: 0,                   // cursor 0..1 (barra ou anel)
+    pos: 0,
     dir: 1,
     vel: vel * (receita.bancada === "alquimia" ? 0.88 : 1.0),
-    alvoCentro: 0.35 + Math.random() * 0.38,
+    alvoCentro: autoPerfeito ? 0.5 : (0.34 + Math.random() * 0.36),
     zonaMeia: zonaBase,
     zonaPerfeita: zonaPerf,
     feedbackTempo: 0,
-    ultimoAcerto: null        // "horrivel" | "meia_boca" | "perfeito"
+    ultimoAcerto: null
   };
 }
 
@@ -93,13 +122,11 @@ export function atualizarQTE(qte, dt) {
   if (qte.rodada >= qte.totalRodadas) return;
 
   if (qte.bancada === "carpintaria") {
-    // Anel contraindo: começa em 0 e cresce até 1 (passar de 1 reinicia como erro suave)
     qte.pos += qte.vel * 0.72 * dt;
     if (qte.pos >= 1.0) {
-      registrarAcertoQTE(qte, 0);
+      registrarAcertoQTE(qte, qte.autoPerfeito ? 2 : 0);
     }
   } else {
-    // Ferreiro (bigorna) e Alquimia (caldeirão): cursor vai e volta na barra térmica
     qte.pos += qte.dir * qte.vel * 0.92 * dt;
     if (qte.pos >= 1) { qte.pos = 1; qte.dir = -1; }
     if (qte.pos <= 0) { qte.pos = 0; qte.dir = 1; }
@@ -110,10 +137,14 @@ export function registrarAcertoQTE(qte, notaForcada) {
   if (!qte || qte.rodada >= qte.totalRodadas) return null;
   let nota = notaForcada;
   if (nota === undefined) {
-    const dist = Math.abs(qte.pos - qte.alvoCentro);
-    if (dist <= qte.zonaPerfeita / 2) nota = 2;
-    else if (dist <= qte.zonaMeia / 2) nota = 1;
-    else nota = 0;
+    if (qte.autoPerfeito) {
+      nota = 2;
+    } else {
+      const dist = Math.abs(qte.pos - qte.alvoCentro);
+      if (dist <= qte.zonaPerfeita / 2) nota = 2;
+      else if (dist <= qte.zonaMeia / 2) nota = 1;
+      else nota = 0;
+    }
   }
 
   qte.notas.push(nota);
@@ -121,10 +152,9 @@ export function registrarAcertoQTE(qte, notaForcada) {
   qte.feedbackTempo = 0.55;
   qte.rodada += 1;
 
-  // Nova posição alvo para a próxima rodada
   qte.pos = qte.bancada === "carpintaria" ? 0 : Math.random() * 0.25;
   qte.dir = 1;
-  qte.alvoCentro = 0.30 + Math.random() * 0.44;
+  qte.alvoCentro = qte.autoPerfeito ? 0.5 : (0.30 + Math.random() * 0.44);
   return qte.ultimoAcerto;
 }
 
@@ -138,18 +168,19 @@ export function finalizarCraft(progresso, qte, eff) {
 
   const receita = qte.receita;
 
-  // Bônus da Árvore: chance de elevar Meia-Boca -> Perfeito
-  if (qualidadeId === "meia_boca") {
-    let chUp = 0;
-    if (receita.bancada === "ferreiro") chUp = eff.chancePerfeitoForja || 0;
-    else if (receita.bancada === "carpintaria" || receita.bancada === "marcenaria") chUp = eff.chancePerfeitoMarcenaria || 0;
-    if (chUp > 0 && Math.random() < chUp) qualidadeId = "perfeito";
+  // Bônus da Árvore: no endgame chega a 100% Perfeito garantido!
+  const chUp = obterChancePerfeitoBancada(receita.bancada, eff);
+  if (chUp >= 1.0) {
+    qualidadeId = "perfeito";
+  } else if (qualidadeId === "meia_boca" && chUp > 0 && Math.random() < chUp) {
+    qualidadeId = "perfeito";
+  } else if (qualidadeId === "horrivel" && chUp >= 0.5 && Math.random() < (chUp - 0.5)) {
+    qualidadeId = "meia_boca";
   }
 
   const qInfo = QUALIDADES[qualidadeId];
   progresso.craftsTotais[qualidadeId] = (progresso.craftsTotais[qualidadeId] || 0) + 1;
 
-  // Multiplicador de status vindo da bancada na Árvore
   let multBancada = 1;
   if (receita.bancada === "ferreiro") multBancada += eff.bonusCraftForja || 0;
   else if (receita.bancada === "carpintaria") multBancada += eff.bonusCraftMarcenaria || 0;
@@ -157,7 +188,6 @@ export function finalizarCraft(progresso, qte, eff) {
 
   const multTotal = qInfo.mult * multBancada;
 
-  // Reembolso parcial em craft Horrível (passiva de Relíquias)
   let reembolsado = null;
   if (qualidadeId === "horrivel" && eff.chanceReembolsoCraft > 0 && Math.random() < eff.chanceReembolsoCraft) {
     const keys = Object.keys(receita.ingredientes);
@@ -168,7 +198,6 @@ export function finalizarCraft(progresso, qte, eff) {
     }
   }
 
-  // Quantidade produzida (chance de craft duplo na Alquimia!)
   let qtd = 1;
   if (receita.tipo === "consumivel" && eff.chanceDobroAlquimia > 0 && Math.random() < eff.chanceDobroAlquimia) {
     qtd = 2;
@@ -201,7 +230,6 @@ export function finalizarCraft(progresso, qte, eff) {
     };
   }
 
-  // Empilha consumíveis de mesma receita + qualidade; mantém equipamentos únicos
   if (receita.tipo === "consumivel") {
     const existente = progresso.itensCraftados.find(
       it => it.receitaId === itemCriado.receitaId && it.qualidade === itemCriado.qualidade
@@ -235,4 +263,47 @@ export function somarStatsEquipados(progresso) {
     }
   }
   return out;
+}
+
+export function calcularPoderItem(item) {
+  if (!item || item.tipo === "consumivel" || !item.stats) return 0;
+  const s = item.stats;
+  let p = (s.atk || 0) * 4.5 + (s.hpMax || 0) * 0.65 + (s.def || 0) * 3.2 + (s.crit || 0) * 140 + (s.vel || 0) * 0.25;
+  if (item.encanto) p += 8;
+  return Math.max(0, Math.round(p * 10) / 10);
+}
+
+export function formatarStatsCurto(stats) {
+  if (!stats) return "";
+  const map = { atk: "ATQ", hpMax: "HP", def: "DEF", crit: "CRIT", vel: "VEL" };
+  return Object.entries(stats)
+    .filter(([, v]) => v !== 0)
+    .map(([k, v]) => {
+      if (k === "crit") return `CRIT ${v > 0 ? "+" : ""}${(v * 100).toFixed(1).replace(".", ",")}%`;
+      const valStr = Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1).replace(".", ",");
+      return `${map[k] || k.toUpperCase()} ${v > 0 ? "+" : ""}${valStr}`;
+    })
+    .join(" · ");
+}
+
+export function compararStatsComEquipado(statsNovo, statsEquipado) {
+  const keys = new Set([...Object.keys(statsNovo || {}), ...Object.keys(statsEquipado || {})]);
+  const diffs = [];
+  const map = { atk: "ATQ", hpMax: "HP", def: "DEF", crit: "CRIT", vel: "VEL" };
+  for (const k of keys) {
+    const a = statsNovo?.[k] || 0;
+    const b = statsEquipado?.[k] || 0;
+    const d = a - b;
+    if (Math.abs(d) < 0.004) continue;
+    const sinal = d > 0 ? "▲+" : "▼";
+    if (k === "crit") {
+      diffs.push({ k, d, txt: `${sinal}${(Math.abs(d) * 100).toFixed(1).replace(".", ",")}% ${map[k] || k}` });
+    } else {
+      const nStr = Math.abs(d) >= 10 || Math.abs(d - Math.round(d)) < 0.05
+        ? String(Math.round(Math.abs(d)))
+        : Math.abs(d).toFixed(1).replace(".", ",");
+      diffs.push({ k, d, txt: `${sinal}${nStr} ${map[k] || k.toUpperCase()}` });
+    }
+  }
+  return diffs;
 }
