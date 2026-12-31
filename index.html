@@ -434,6 +434,131 @@
   body.horizontal .cfg-card .portal-grid {
     grid-template-columns: 1fr;
   }
+
+  /* ===== GUILDA DOS AVENTUREIROS (SELEÇÃO DE MISSÕES POR FASE) ===== */
+  .guild-card {
+    width: 100%; max-width: 560px;
+    background: linear-gradient(180deg, #f3dca8 0%, #dfc082 100%);
+    border: 4px solid #41220f;
+    box-shadow: 0 0 0 3px #f2c14e, 0 24px 60px rgba(0, 0, 0, 0.88);
+    border-radius: 20px;
+    padding: 18px 16px;
+    color: #2b190e;
+    max-height: 94vh;
+    overflow-y: auto;
+  }
+  .guild-card.qd {
+    background:
+      linear-gradient(180deg, rgba(46, 10, 18, 0.96) 0%, rgba(16, 3, 7, 0.99) 100%),
+      url("assets/ui/fundo_quebra_dimensional.png") center/cover no-repeat;
+    border-color: #ff2438;
+    box-shadow: 0 0 0 2px #4a0b15, 0 24px 64px rgba(0, 0, 0, 0.94);
+    color: #ffe8eb;
+  }
+  .guild-head {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+  }
+  .guild-npc {
+    width: 58px; height: 58px; border-radius: 14px; object-fit: cover;
+    border: 3px solid #f2c14e; background: #2b190e; flex-shrink: 0;
+  }
+  .guild-head-info { flex: 1; min-width: 0; }
+  .guild-head-info .exp-title { font-size: 20px; text-align: left; }
+  .guild-card.qd .exp-title { color: #ff5c6c; }
+  .guild-head-info .exp-sub { text-align: left; margin-top: 2px; font-size: 12px; }
+  .guild-active-box {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; margin-bottom: 12px;
+    border-radius: 14px; border: 3px solid #f2c14e;
+    background: rgba(58, 34, 22, 0.92); color: #fff8e8;
+  }
+  .guild-active-box.concluida {
+    border-color: #a6f08c; background: rgba(32, 74, 30, 0.94);
+  }
+  .guild-active-box.vazia {
+    border-color: #8a5a2b; background: rgba(65, 34, 15, 0.14); color: #41220f;
+  }
+  .guild-card.qd .guild-active-box.vazia {
+    color: #ffd4da; background: rgba(42, 14, 22, 0.72); border-color: #7d3b46;
+  }
+  .guild-active-img {
+    width: 60px; height: 60px; object-fit: contain; border-radius: 10px;
+    background: rgba(0, 0, 0, 0.28); padding: 4px; flex-shrink: 0;
+  }
+  .guild-active-info { flex: 1; min-width: 0; font-size: 12px; line-height: 1.35; }
+  .guild-active-info strong { font-size: 14px; color: #f2c14e; display: block; }
+  .guild-active-box.concluida .guild-active-info strong { color: #a6f08c; }
+  .guild-active-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+  .guild-btn-sm {
+    padding: 7px 12px; border-radius: 10px; border: 2px solid #41220f;
+    font-size: 12px; font-weight: 900; cursor: pointer; color: #fff8e8;
+    background: #2d6a22; white-space: nowrap;
+  }
+  .guild-btn-sm.sec { background: #8a5a2b; }
+  .guild-btn-sm.warn { background: #a3251e; }
+  .guild-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;
+  }
+  body.horizontal .guild-card { max-width: 920px; }
+  body.horizontal .guild-grid { grid-template-columns: repeat(3, 1fr); }
+  .guild-mission-card {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 10px 8px; border-radius: 14px;
+    border: 3px solid #6e4726; background: #ebd09b; color: #2b190e;
+    gap: 5px; position: relative;
+  }
+  .guild-card.qd .guild-mission-card {
+    background: rgba(42, 18, 26, 0.90); border-color: #7d3b46; color: #f6e6c4;
+  }
+  .guild-mission-card.liberada {
+    border-color: #f2c14e; background: #fff0c8;
+    box-shadow: 0 0 0 2px rgba(242, 193, 78, 0.45);
+  }
+  .guild-card.qd .guild-mission-card.liberada {
+    border-color: #ff3b4e; background: rgba(74, 16, 28, 0.95);
+  }
+  .guild-mission-card.ativa {
+    border-color: #2f855a; background: #dff5d8;
+  }
+  .guild-card.qd .guild-mission-card.ativa {
+    border-color: #78ffe0; background: rgba(20, 62, 54, 0.92);
+  }
+  .guild-mission-card.concluida {
+    border-color: #4f7d44; opacity: 0.85;
+  }
+  .guild-mission-card.bloqueada {
+    opacity: 0.56;
+  }
+  .guild-phase-badge {
+    font-size: 11px; font-weight: 900; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 8px;
+    background: #41220f; color: #f2c14e;
+  }
+  .guild-mission-card.concluida .guild-phase-badge { background: #2d6a22; color: #d9ffca; }
+  .guild-mission-card.ativa .guild-phase-badge { background: #1e6045; color: #9ff5c8; }
+  .guild-monster-img {
+    width: 72px; height: 72px; object-fit: contain;
+    background: rgba(27, 18, 12, 0.14); border-radius: 12px; padding: 4px;
+  }
+  .guild-mission-card.bloqueada .guild-monster-img {
+    filter: grayscale(1) brightness(0.65);
+  }
+  .guild-monster-name { font-size: 13px; font-weight: 900; line-height: 1.15; }
+  .guild-monster-meta { font-size: 11px; font-weight: 700; opacity: 0.9; line-height: 1.25; }
+  .guild-mission-btn {
+    width: 100%; min-height: 36px; margin-top: 3px;
+    border-radius: 9px; border: 2px solid #41220f;
+    font-size: 12px; font-weight: 900; cursor: pointer;
+    background: #2d6a22; color: #fff8e8;
+  }
+  .guild-mission-btn.claim { background: linear-gradient(180deg, #43a047 0%, #2e7d32 100%); }
+  .guild-mission-btn.locked,
+  .guild-mission-btn:disabled {
+    background: #6e5a47; color: #e6d8c3; cursor: not-allowed;
+  }
+  .guild-footer {
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px;
+  }
 </style>
 </head>
 <body>
@@ -539,6 +664,25 @@
   </div>
 </div>
 
+<div id="guild-modal" class="overlay-modal oculto">
+  <div id="guild-card" class="guild-card">
+    <div class="guild-head">
+      <img class="guild-npc" src="assets/characters/npcs/guild_receptionist/portrait.png" alt="Guilda">
+      <div class="guild-head-info">
+        <div class="exp-title">GUILDA DOS AVENTUREIROS</div>
+        <div id="guild-subtitle" class="exp-sub">Pegue 1 missão por vez, fase por fase</div>
+      </div>
+      <button id="guild-close-btn" class="cfg-close" type="button" aria-label="Fechar">✕</button>
+    </div>
+    <div id="guild-active-wrap"></div>
+    <div id="guild-mission-grid" class="guild-grid"></div>
+    <div class="guild-footer">
+      <button id="guild-tree-btn" class="btn-sec" type="button">Abrir Árvore de Habilidades</button>
+      <button id="guild-back-btn" class="btn-prim" type="button">Voltar à Vila</button>
+    </div>
+  </div>
+</div>
+
 <div id="quebra-intro-overlay" class="quebra-overlay oculto">
   <div id="quebra-msg" class="quebra-titulo">BEM VINDO A QUEBRA DIMENSIONAL, SEU SOFRIMENTO É MINHA FELICIDADE</div>
   <div id="quebra-countdown" class="quebra-contador">5</div>
@@ -559,7 +703,7 @@ import { desenharIconeMaterial, desenharIconeReceita } from "./js/ui/icons.js";
 import {
   BIOMAS, BIOMA_POR_ID, PERIODOS_DIA, CLIMAS, ELITE_AFIXOS,
   ENCANTAMENTOS, ENCANTAMENTO_POR_ID, PETS, PET_POR_ID,
-  TITULOS, TITULO_POR_ID, ITENS_LOJA, CONQUISTAS, PORTAIS_ESTRADA,
+  TITULOS, TITULO_POR_ID, ITENS_LOJA, CONQUISTAS, PORTAIS_ESTRADA, MISSOES_GUILDA_FASES,
   gerarContratos, gerarMissaoGuildaFase, obterRankCombo, maestriaInimigo
 } from "./js/data/worldData.js";
 import { tocarSom, alternarMudo, somEstaMudo, obterVolume, definirVolume, ajustarVolume } from "./js/systems/audio.js";
@@ -764,7 +908,7 @@ const VILA_SETORES = [
   { id: "alquimia",    img: "vilaAlquimia",    nome: "Alquimia",                acaoX: 1840, acao: "alquimia",    rotulo: "Bancada de Alquimia" },
   { id: "ferreiro",    img: "vilaFerreiro",    nome: "Ferreiro",                acaoX: 3160, acao: "ferreiro",    rotulo: "Forja do Ferreiro" },
   { id: "carpintaria", img: "vilaCarpintaria", nome: "Carpintaria",             acaoX: 4820, acao: "carpintaria", rotulo: "Bancada de Marcenaria" },
-  { id: "guilda",      img: "vilaGuilda",      nome: "Guilda dos Aventureiros", acaoX: 5720, acao: "arvore",      rotulo: "Árvore (10.000 nós)" }
+  { id: "guilda",      img: "vilaGuilda",      nome: "Guilda dos Aventureiros", acaoX: 5720, acao: "guilda",      rotulo: "Guilda (Missões)" }
 ];
 const VILA_LARGURA_TOTAL = VILA_SETORES.length * VILA_PAINEL_W;
 const VILA_PLACA_FLORESTA_X = 6310;
@@ -818,11 +962,11 @@ const BTN_ARVORE_MAIS      = { x: 644, y: 132, w: 54, h: 54 };
 const BTN_ARVORE_MENOS     = { x: 644, y: 198, w: 54, h: 54 };
 const BTN_ARVORE_CENTRAR   = { x: 644, y: 264, w: 54, h: 54 };
 const BTN_ARVORE_DECIMO    = { x: 644, y: 330, w: 54, h: 54 };
-const BTN_ARVORE_RAMO      = { x: 18,  y: 122, w: 204, h: 42 };
-const BTN_ARVORE_AUTO_10   = { x: 230, y: 122, w: 112, h: 42 };
-const BTN_ARVORE_AUTO_TUDO = { x: 350, y: 122, w: 124, h: 42 };
-const BTN_ARVORE_COMPRAR   = { x: 56, y: 1170, w: 608, h: 72 };
-const BTN_VILA_MISSAO      = { x: 16, y: 84, w: 268, h: 52 };
+const BTN_ARVORE_RAMO        = { x: 18,  y: 122, w: 204, h: 42 };
+const BTN_ARVORE_AUTO_TOGGLE = { x: 230, y: 122, w: 128, h: 42 };
+const BTN_ARVORE_AUTO_TUDO   = { x: 366, y: 122, w: 112, h: 42 };
+const BTN_ARVORE_COMPRAR     = { x: 56, y: 1170, w: 608, h: 72 };
+const BTN_VILA_MISSAO        = { x: 16, y: 84, w: 268, h: 52 };
 
 // ===== GERAÇÃO DA ÁRVORE (10.000 NÓS) =====
 const ARVORE = gerarArvoreOuroboros();
@@ -1025,6 +1169,9 @@ let avisoVilaTempo = 0;
 let quebraIntroAtiva = false;
 let expeditionModalAberto = false;
 let settingsModalAberto = false;
+let guildModalAberto = false;
+let executandoAutoArvore = false;
+let autoArvoreTimer = 0;
 let hitstopTempo = 0;
 let shakeTempo = 0;
 let shakeMag = 0;
@@ -1333,7 +1480,33 @@ function verificarConquistas() {
       nova = true;
     }
   }
-  if (nova) salvarProgresso(progresso);
+  if (nova) {
+    executarAutoArvoreSeAtivo();
+    salvarProgresso(progresso);
+  }
+}
+
+function executarAutoArvoreSeAtivo() {
+  if (executandoAutoArvore || !progresso.autoUpAtivo || (progresso.pontosLoop || 0) <= 0) return 0;
+  executandoAutoArvore = true;
+  let qtd = 0;
+  try {
+    const ramo = progresso.autoUpRamo || "todos";
+    const res = autoComprarArvore(ARVORE, progresso, ramo, 999);
+    if (res.comprados.length > 0) {
+      qtd = res.comprados.length;
+      if (cena === "arvore" && res.ultimoNo) noSelecionadoId = res.ultimoNo.id;
+      verificarConquistas();
+      salvarProgresso(progresso);
+      adicionarToast(`Auto-Árvore: +${qtd} nó${qtd > 1 ? "s" : ""} (${res.pontosGastos} pt)!`, "#a6f08c");
+      if (cena === "floresta") {
+        criarTextoFlutuante(`AUTO +${qtd} nó${qtd > 1 ? "s" : ""}`, heroiX, HEROI.peY - 235, "#a6f08c", 0.9);
+      }
+    }
+  } finally {
+    executandoAutoArvore = false;
+  }
+  return qtd;
 }
 
 function calcularCristaisGanhoAsc() {
@@ -1360,6 +1533,7 @@ function realizarAscensao() {
   progresso.ouro = 15 * progresso.ascensoes * qdMult;
   progresso.pontosLoop += ganho * 2 * qdMult;
   progresso.biomaAtual = "floresta";
+  executarAutoArvoreSeAtivo();
   verificarConquistas();
   salvarProgresso(progresso);
   tocarSom("levelup");
@@ -1409,7 +1583,7 @@ function realizarRankUp() {
   progresso.abatesNoRank = 0;
   progresso.bossesNoRank = 0;
   progresso.missaoGuildaFase = 1;
-  progresso.missaoGuilda = gerarMissaoGuildaFase(1);
+  progresso.missaoGuilda = null;
   progresso.contratos = gerarContratos(Date.now(), 1);
   bolsaTemporaria = {};
   buffsAtivos = [];
@@ -2077,6 +2251,7 @@ function renderizarPortalExpedicao() {
 
 function abrirPortalExpedicao() {
   if (cena !== "vila" || modalVila || quebraIntroAtiva || !progresso.criacaoConcluida) return;
+  if (!podeEntrarNaExploracao()) return;
   if (settingsModalAberto) fecharMenuConfig();
   joyPointer = null;
   joyDX = 0;
@@ -2148,6 +2323,242 @@ function concederReliquiaAutomatica(garantirProibida = false, motivo = "Relíqui
   return rel;
 }
 
+const elGuildModal = document.getElementById("guild-modal");
+const elGuildCard = document.getElementById("guild-card");
+const elGuildSub = document.getElementById("guild-subtitle");
+const elGuildActiveWrap = document.getElementById("guild-active-wrap");
+const elGuildGrid = document.getElementById("guild-mission-grid");
+const elGuildCloseBtn = document.getElementById("guild-close-btn");
+const elGuildBackBtn = document.getElementById("guild-back-btn");
+const elGuildTreeBtn = document.getElementById("guild-tree-btn");
+
+function inimigosRestantesMissao() {
+  const mg = progresso.missaoGuilda;
+  if (!mg) return 0;
+  const faltam = Math.max(0, mg.meta - mg.progresso);
+  const vivosAlvo = inimigos.filter(e => e.tipo === mg.alvoId).length;
+  return Math.max(0, faltam - vivosAlvo);
+}
+
+function podeEntrarNaExploracao() {
+  const mg = progresso.missaoGuilda;
+  if (!mg) {
+    tocarSom("erro");
+    adicionarToast("Pegue uma missão na Guilda primeiro!", "#ff7b6b");
+    abrirGuilda();
+    return false;
+  }
+  if (mg.progresso >= mg.meta) {
+    tocarSom("conquista");
+    adicionarToast("Missão concluída! Resgate na Guilda antes de sair.", "#a6f08c");
+    abrirGuilda();
+    return false;
+  }
+  return true;
+}
+
+function aceitarMissaoGuilda(fase) {
+  const faseAtual = progresso.missaoGuildaFase || 1;
+  if (progresso.missaoGuilda) {
+    tocarSom("erro");
+    adicionarToast("Você já tem 1 missão ativa! Conclua ou abandone.", "#ff7b6b");
+    return;
+  }
+  if (fase !== faseAtual) {
+    tocarSom("erro");
+    adicionarToast(`Conclua a Fase ${faseAtual} primeiro!`, "#ff7b6b");
+    return;
+  }
+  const nova = gerarMissaoGuildaFase(fase);
+  progresso.missaoGuilda = nova;
+  if (BIOMA_POR_ID[nova.bioma]) {
+    progresso.biomaAtual = nova.bioma;
+  }
+  tocarSom("conquista");
+  adicionarToast(`Missão aceita: ${nova.meta}× ${nova.alvoNome}!`, "#a6f08c");
+  salvarProgresso(progresso);
+  renderizarGuilda();
+}
+
+function resgatarMissaoGuilda() {
+  const mg = progresso.missaoGuilda;
+  if (!mg || mg.progresso < mg.meta) {
+    tocarSom("erro");
+    return;
+  }
+  const qdMult = progresso.quebraDimensional ? 3 : 1;
+  const ouroG = (mg.ouro || 0) * qdMult;
+  const xpG = (mg.xp || 0) * qdMult;
+  const ptsG = (mg.pts || 0) * qdMult;
+  ganharOuro(ouroG);
+  progresso.xp = (progresso.xp || 0) + xpG;
+  progresso.pontosLoop += ptsG;
+  progresso.missoesGuildaCompletas = (progresso.missoesGuildaCompletas || 0) + 1;
+  while (progresso.xp >= metaXpNivel(progresso.nivel || 1)) {
+    progresso.xp -= metaXpNivel(progresso.nivel || 1);
+    progresso.nivel = (progresso.nivel || 1) + 1;
+    progresso.pontosLoop += 1 * qdMult;
+  }
+  const faseNova = (progresso.missaoGuildaFase || mg.fase || 1) + 1;
+  progresso.missaoGuildaFase = faseNova;
+  progresso.missaoGuilda = null;
+  executarAutoArvoreSeAtivo();
+  tocarSom("conquista");
+  adicionarToast(`Fase ${mg.fase} concluída! +${ouroG}g +${xpG}XP +${ptsG}pt`, "#a6f08c");
+  verificarConquistas();
+  salvarProgresso(progresso);
+  renderizarGuilda();
+}
+
+function abandonarMissaoGuilda() {
+  if (!progresso.missaoGuilda) return;
+  progresso.missaoGuilda = null;
+  tocarSom("clique");
+  adicionarToast("Missão abandonada. Escolha a fase atual.", "#f2c14e");
+  salvarProgresso(progresso);
+  renderizarGuilda();
+}
+
+function renderizarGuilda() {
+  const qd = Boolean(progresso.quebraDimensional);
+  const multR = qd ? 3 : 1;
+  const faseAtual = progresso.missaoGuildaFase || 1;
+  const mg = progresso.missaoGuilda;
+  elGuildCard.classList.toggle("qd", qd);
+  elGuildSub.textContent = `Fase atual: ${faseAtual} · Concluídas: ${progresso.missoesGuildaCompletas || 0} · 1 missão por vez${qd ? " (3× QD)" : ""}`;
+
+  elGuildActiveWrap.innerHTML = "";
+  if (mg) {
+    const concl = mg.progresso >= mg.meta;
+    const dataAlvo = INIMIGOS_DATA[mg.alvoId];
+    const bioma = BIOMA_POR_ID[mg.bioma];
+    const box = document.createElement("div");
+    box.className = "guild-active-box" + (concl ? " concluida" : "");
+    box.innerHTML = `
+      <img class="guild-active-img" src="${dataAlvo?.sprites?.idle || "assets/enemies/forest/slime_green/green_forest_slime_idle.png"}" alt="${mg.alvoNome}">
+      <div class="guild-active-info">
+        <strong>FASE ${mg.fase}: ${mg.alvoNome} (${Math.min(mg.progresso, mg.meta)}/${mg.meta})</strong>
+        <div>Bioma: ${bioma?.nome || "Floresta"} · Restam ${Math.max(0, mg.meta - mg.progresso)} inimigos na exploração</div>
+        <div>Recompensa: +${mg.ouro * multR}g · +${mg.xp * multR} XP · +${mg.pts * multR} pt</div>
+      </div>
+      <div class="guild-active-actions"></div>
+    `;
+    const acts = box.querySelector(".guild-active-actions");
+    if (concl) {
+      const btnClaim = document.createElement("button");
+      btnClaim.type = "button";
+      btnClaim.className = "guild-btn-sm";
+      btnClaim.textContent = "Resgatar!";
+      btnClaim.addEventListener("click", resgatarMissaoGuilda);
+      acts.appendChild(btnClaim);
+    } else {
+      const btnGo = document.createElement("button");
+      btnGo.type = "button";
+      btnGo.className = "guild-btn-sm";
+      btnGo.textContent = "Ir Caçar";
+      btnGo.addEventListener("click", () => {
+        fecharGuilda();
+        if (obterEfeitos().liberaPortalExpedicao) abrirPortalExpedicao();
+        else iniciarExpedicao();
+      });
+      acts.appendChild(btnGo);
+      const btnAb = document.createElement("button");
+      btnAb.type = "button";
+      btnAb.className = "guild-btn-sm warn";
+      btnAb.textContent = "Abandonar";
+      btnAb.addEventListener("click", abandonarMissaoGuilda);
+      acts.appendChild(btnAb);
+    }
+    elGuildActiveWrap.appendChild(box);
+  } else {
+    const box = document.createElement("div");
+    box.className = "guild-active-box vazia";
+    box.innerHTML = `<div class="guild-active-info"><strong>Nenhuma missão ativa</strong><div>Aceite a <b>Fase ${faseAtual}</b> abaixo para liberar a exploração com a quantidade exata de monstros da missão.</div></div>`;
+    elGuildActiveWrap.appendChild(box);
+  }
+
+  // Lista fase por fase (1..12 ou ciclo atual se passou de 12)
+  const listaFases = MISSOES_GUILDA_FASES.map(m => ({ ...m }));
+  if (faseAtual > MISSOES_GUILDA_FASES.length) {
+    listaFases.push(gerarMissaoGuildaFase(faseAtual));
+  }
+  elGuildGrid.innerHTML = "";
+  for (const m of listaFases) {
+    const dataM = INIMIGOS_DATA[m.alvoId];
+    const biomaM = BIOMA_POR_ID[m.bioma];
+    const ehAtiva = mg && mg.fase === m.fase;
+    const ehConcluida = m.fase < faseAtual;
+    const ehLiberada = !mg && m.fase === faseAtual;
+    const ehBloqueada = m.fase > faseAtual;
+
+    const card = document.createElement("div");
+    let cls = "guild-mission-card";
+    if (ehAtiva) cls += " ativa";
+    else if (ehConcluida) cls += " concluida";
+    else if (ehLiberada) cls += " liberada";
+    else if (ehBloqueada) cls += " bloqueada";
+    card.className = cls;
+
+    const progTxt = ehAtiva ? `${Math.min(mg.progresso, mg.meta)}/${mg.meta}` : `${m.meta}×`;
+    card.innerHTML = `
+      <span class="guild-phase-badge">Fase ${m.fase}${ehConcluida ? " ✓" : ""}</span>
+      <img class="guild-monster-img" src="${dataM?.sprites?.idle || "assets/enemies/forest/slime_green/green_forest_slime_idle.png"}" alt="${m.alvoNome}">
+      <div class="guild-monster-name">${m.alvoNome}</div>
+      <div class="guild-monster-meta">${progTxt} · ${biomaM?.nome || "Floresta"}</div>
+      <div class="guild-monster-meta">+${m.ouro * multR}g · +${m.xp * multR} XP · +${m.pts * multR} pt</div>
+    `;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    if (ehAtiva && mg.progresso >= mg.meta) {
+      btn.className = "guild-mission-btn claim";
+      btn.textContent = "Resgatar";
+      btn.addEventListener("click", resgatarMissaoGuilda);
+    } else if (ehAtiva) {
+      btn.className = "guild-mission-btn locked";
+      btn.disabled = true;
+      btn.textContent = `Ativa (${mg.progresso}/${mg.meta})`;
+    } else if (ehLiberada) {
+      btn.className = "guild-mission-btn";
+      btn.textContent = "Aceitar Missão";
+      btn.addEventListener("click", () => aceitarMissaoGuilda(m.fase));
+    } else if (ehConcluida) {
+      btn.className = "guild-mission-btn locked";
+      btn.disabled = true;
+      btn.textContent = "Concluída";
+    } else {
+      btn.className = "guild-mission-btn locked";
+      btn.disabled = true;
+      btn.textContent = "Bloqueada";
+    }
+    card.appendChild(btn);
+    elGuildGrid.appendChild(card);
+  }
+}
+
+function abrirGuilda() {
+  if (quebraIntroAtiva || !progresso.criacaoConcluida) return;
+  if (expeditionModalAberto) fecharPortalExpedicao();
+  if (settingsModalAberto) fecharMenuConfig();
+  modalVila = null;
+  joyPointer = null;
+  joyDX = 0;
+  teclas.clear();
+  guildModalAberto = true;
+  renderizarGuilda();
+  elGuildModal.classList.remove("oculto");
+  tocarSom("clique");
+}
+
+function fecharGuilda() {
+  guildModalAberto = false;
+  elGuildModal.classList.add("oculto");
+}
+
+elGuildCloseBtn.addEventListener("click", () => { tocarSom("clique"); fecharGuilda(); });
+elGuildBackBtn.addEventListener("click", () => { tocarSom("clique"); fecharGuilda(); });
+elGuildTreeBtn.addEventListener("click", () => { tocarSom("clique"); fecharGuilda(); abrirArvore(); });
+
 elExpCancelBtn.addEventListener("click", () => {
   tocarSom("clique");
   fecharPortalExpedicao();
@@ -2159,6 +2570,11 @@ elExpStartBtn.addEventListener("click", () => {
 
 // ===== TRANSIÇÕES DE CENA =====
 function iniciarExpedicao() {
+  if (!podeEntrarNaExploracao()) return;
+  const mgInit = progresso.missaoGuilda;
+  if (mgInit && BIOMA_POR_ID[mgInit.bioma]) {
+    progresso.biomaAtual = mgInit.bioma;
+  }
   const qd = Boolean(progresso.quebraDimensional);
   const eff = obterEfeitos();
   const modsAtivos = eff.liberaPortalExpedicao
@@ -2223,17 +2639,28 @@ function iniciarExpedicao() {
 
   const bioma = obterBiomaAtual();
   const mg = progresso.missaoGuilda;
-  if (bioma.boss) {
-    inimigos.push(criarInimigo(bioma.boss, 440, false));
-    bossSpawnadoNaExp = true;
-    tocarSom("boss");
-    adicionarToast(`CHEFE: ${INIMIGOS_DATA[bioma.boss].nome}!`, "#f2c14e");
-    ultimoSpawnDir = 520;
-  } else {
-    const primeiroTipo = (mg && mg.bioma === bioma.id && INIMIGOS_DATA[mg.alvoId]?.ativo) ? mg.alvoId : bioma.inimigos[0];
-    inimigos.push(criarInimigo(primeiroTipo, 320));
-    inimigos.push(criarInimigo(bioma.inimigos[Math.min(1, bioma.inimigos.length - 1)], 660));
-    ultimoSpawnDir = 660;
+  if (mg && INIMIGOS_DATA[mg.alvoId]?.ativo) {
+    const faltam = Math.max(0, mg.meta - mg.progresso);
+    const dataAlvo = INIMIGOS_DATA[mg.alvoId];
+    if (dataAlvo.boss) {
+      if (faltam > 0) {
+        inimigos.push(criarInimigo(mg.alvoId, 440, false));
+        bossSpawnadoNaExp = true;
+        tocarSom("boss");
+        adicionarToast(`CHEFE: ${dataAlvo.nome}!`, "#f2c14e");
+        ultimoSpawnDir = 520;
+      }
+    } else {
+      const qtdIni = Math.min(2, faltam);
+      if (qtdIni >= 1) {
+        inimigos.push(criarInimigo(mg.alvoId, 320));
+        ultimoSpawnDir = 320;
+      }
+      if (qtdIni >= 2) {
+        inimigos.push(criarInimigo(mg.alvoId, 660));
+        ultimoSpawnDir = 660;
+      }
+    }
   }
   ultimoSpawnEsq = 0;
   ultimoEventoDir = 100;
@@ -2355,6 +2782,7 @@ function ativarLoopTemporal(tipoInimigo) {
   if (bonusExtra) pontosGanhos += 1;
   pontosGanhos = Math.max(1, Math.round(pontosGanhos * stats.relEff.pontosLoopMult * stats.modEff.pontosLoopMult) * qdLoop);
   progresso.pontosLoop += pontosGanhos;
+  executarAutoArvoreSeAtivo();
 
   const multEco = mortesAntes >= 1 ? (1 + stats.eff.ecoInimigoBonus) : 1;
   const taxaEfetiva = stats.taxaRoubo * multEco * (1 + ((stats.relEff.rouboStatusRunMult || 1) - 1) * qdLoop);
@@ -2567,12 +2995,15 @@ function ativarEventoMapa(ev) {
     progresso.fragmentosProibidos = (progresso.fragmentosProibidos || 0) + ganhoF;
     runAtiva.fragmentos += ganhoF;
     criarTextoFlutuante(`FENDA PROIBIDA! +${ganhoF} Frag.!`, ev.x, HEROI.peY - 180, "#ff3b4e");
-    const bioma = obterBiomaAtual();
-    const pool = bioma.inimigos.filter(id => INIMIGOS_DATA[id]?.ativo);
-    const tipoSpawn = pool[Math.floor(Math.random() * pool.length)] || "slime_green";
-    const eliteFenda = criarInimigo(tipoSpawn, ev.x + (direcao >= 0 ? 180 : -180), true);
-    if (!eliteFenda.elite) eliteFenda.elite = ELITE_AFIXOS[0];
-    inimigos.push(eliteFenda);
+    // Respeita a contagem exata de inimigos da missão quando há missão ativa
+    if (!progresso.missaoGuilda) {
+      const bioma = obterBiomaAtual();
+      const pool = bioma.inimigos.filter(id => INIMIGOS_DATA[id]?.ativo);
+      const tipoSpawn = pool[Math.floor(Math.random() * pool.length)] || "slime_green";
+      const eliteFenda = criarInimigo(tipoSpawn, ev.x + (direcao >= 0 ? 180 : -180), true);
+      if (!eliteFenda.elite) eliteFenda.elite = ELITE_AFIXOS[0];
+      inimigos.push(eliteFenda);
+    }
     salvarProgresso(progresso);
     concederReliquiaAutomatica(true, "Fenda Proibida");
   }
@@ -2713,9 +3144,11 @@ function interacaoProximaNaVila() {
 
 function executarInteracaoVila(inter) {
   if (inter.tipo === "floresta") {
+    if (!podeEntrarNaExploracao()) return;
     if (obterEfeitos().liberaPortalExpedicao) abrirPortalExpedicao();
     else iniciarExpedicao();
   }
+  else if (inter.tipo === "guilda") abrirGuilda();
   else if (inter.tipo === "arvore") abrirArvore();
   else if (inter.tipo === "bau") { modalVila = "bau"; abaBau = "status"; scrollBau = 0; confirmandoReset = false; }
   else abrirBancada(inter.tipo);
@@ -2763,7 +3196,7 @@ function teleportarEstacaoVila(dest) {
 }
 
 canvas.addEventListener("pointerdown", e => {
-  if (!progresso.criacaoConcluida || quebraIntroAtiva || expeditionModalAberto || settingsModalAberto) return;
+  if (!progresso.criacaoConcluida || quebraIntroAtiva || expeditionModalAberto || settingsModalAberto || guildModalAberto) return;
   const p = posicaoNoJogo(e);
 
   if (cena === "qte") {
@@ -2855,42 +3288,10 @@ canvas.addEventListener("pointerdown", e => {
         }
       }
       if (abaBau === "missoes") {
-        // Botão da Missão da Guilda por Fase (x: 482..638, y: 304..346)
-        const mg = progresso.missaoGuilda;
-        const qdMult = progresso.quebraDimensional ? 3 : 1;
-        if (mg && p.x >= 482 && p.x <= 638 && p.y >= 304 && p.y <= 346) {
-          if (mg.progresso >= mg.meta) {
-            const ouroG = (mg.ouro || 0) * qdMult;
-            const xpG = (mg.xp || 0) * qdMult;
-            const ptsG = (mg.pts || 0) * qdMult;
-            ganharOuro(ouroG);
-            progresso.xp = (progresso.xp || 0) + xpG;
-            progresso.pontosLoop += ptsG;
-            progresso.missoesGuildaCompletas = (progresso.missoesGuildaCompletas || 0) + 1;
-            while (progresso.xp >= metaXpNivel(progresso.nivel || 1)) {
-              progresso.xp -= metaXpNivel(progresso.nivel || 1);
-              progresso.nivel = (progresso.nivel || 1) + 1;
-              progresso.pontosLoop += 1 * qdMult;
-            }
-            const faseNova = (progresso.missaoGuildaFase || mg.fase || 1) + 1;
-            progresso.missaoGuildaFase = faseNova;
-            progresso.missaoGuilda = gerarMissaoGuildaFase(faseNova);
-            tocarSom("conquista");
-            adicionarToast(`Fase ${mg.fase} concluída! +${ouroG}g +${xpG}XP +${ptsG}pt`, "#a6f08c");
-            verificarConquistas();
-            salvarProgresso(progresso);
-          } else {
-            const bAlvo = BIOMA_POR_ID[mg.bioma];
-            if (bAlvo && biomaDesbloqueado(bAlvo)) {
-              progresso.biomaAtual = bAlvo.id;
-              salvarProgresso(progresso);
-              tocarSom("clique");
-              adicionarToast(`Bioma selecionado: ${bAlvo.nome}`, bAlvo.cor);
-            } else {
-              tocarSom("erro");
-              adicionarToast(`Libere ${bAlvo?.nome || "o bioma"} com ${bAlvo?.reqAbates || 0} abates!`, "#ff7b6b");
-            }
-          }
+        // Botão da Missão da Guilda -> abre tela dedicada da Guilda (1 missão por vez, fase por fase)
+        if (p.x >= 482 && p.x <= 638 && p.y >= 304 && p.y <= 346) {
+          modalVila = null;
+          abrirGuilda();
           return;
         }
         // Reroll Contratos Extras (x: 496..642, y: 377..409)
@@ -2940,13 +3341,13 @@ canvas.addEventListener("pointerdown", e => {
       if (melhorD <= 46) { teleportarEstacaoVila(maisPerto); return; }
     }
     if (dentroDoRet(p, BTN_VILA_MISSAO)) {
-      modalVila = "bau"; abaBau = "missoes"; scrollBau = 0; confirmandoReset = false;
-      tocarSom("clique");
+      abrirGuilda();
       return;
     }
     if (dentroDoRet(p, BTN_VILA_DIF)) { alternarDificuldade(); return; }
     if (dentroDoRet(p, BTN_VILA_BIOMA)) { alternarBioma(); return; }
     if (dentroDoRet(p, BTN_VILA_FLORESTA)) {
+      if (!podeEntrarNaExploracao()) return;
       if (obterEfeitos().liberaPortalExpedicao) abrirPortalExpedicao();
       else iniciarExpedicao();
       return;
@@ -2998,14 +3399,27 @@ canvas.addEventListener("pointerdown", e => {
       const ramos = ["todos", "combate", "corpo", "tempo", "forja", "marcenaria", "alquimia", "reliquia", "absorcao"];
       const idx = ramos.indexOf(progresso.autoUpRamo || "todos");
       progresso.autoUpRamo = ramos[(idx + 1) % ramos.length];
+      executarAutoArvoreSeAtivo();
       salvarProgresso(progresso);
       tocarSom("clique");
       return;
     }
-    if (dentroDoRet(p, BTN_ARVORE_AUTO_10) || dentroDoRet(p, BTN_ARVORE_AUTO_TUDO)) {
-      const maxC = dentroDoRet(p, BTN_ARVORE_AUTO_10) ? 10 : 999;
+    if (dentroDoRet(p, BTN_ARVORE_AUTO_TOGGLE)) {
+      progresso.autoUpAtivo = !progresso.autoUpAtivo;
+      salvarProgresso(progresso);
+      if (progresso.autoUpAtivo) {
+        tocarSom("conquista");
+        adicionarToast("Auto-Árvore LIGADO! Pontos serão gastos sozinhos.", "#a6f08c");
+        executarAutoArvoreSeAtivo();
+      } else {
+        tocarSom("clique");
+        adicionarToast("Auto-Árvore DESLIGADO.", "#f2c14e");
+      }
+      return;
+    }
+    if (dentroDoRet(p, BTN_ARVORE_AUTO_TUDO)) {
       const ramo = progresso.autoUpRamo || "todos";
-      const res = autoComprarArvore(ARVORE, progresso, ramo, maxC);
+      const res = autoComprarArvore(ARVORE, progresso, ramo, 999);
       if (res.comprados.length > 0) {
         if (res.ultimoNo) noSelecionadoId = res.ultimoNo.id;
         tocarSom("conquista");
@@ -3166,6 +3580,7 @@ function encerrarPointer(e) {
             }
             tocarSom("conquista");
             adicionarToast(`Contrato resgatado! +${ouroC}g +${xpC}XP`, "#a6f08c");
+            executarAutoArvoreSeAtivo();
             verificarConquistas();
             salvarProgresso(progresso);
             break;
@@ -3256,6 +3671,7 @@ function encerrarPointer(e) {
             } else if (it.tipo === "ponto_arvore") progresso.pontosLoop += it.valor;
             tocarSom("compra");
             adicionarToast(`Comprou: ${it.nome}!`, "#a6f08c");
+            executarAutoArvoreSeAtivo();
             verificarConquistas();
             salvarProgresso(progresso);
             break;
@@ -3333,7 +3749,7 @@ canvas.addEventListener("pointercancel", encerrarPointer);
 canvas.addEventListener("contextmenu", e => e.preventDefault());
 
 canvas.addEventListener("wheel", e => {
-  if (!progresso.criacaoConcluida || quebraIntroAtiva || expeditionModalAberto || settingsModalAberto) return;
+  if (!progresso.criacaoConcluida || quebraIntroAtiva || expeditionModalAberto || settingsModalAberto || guildModalAberto) return;
   if (cena === "arvore") {
     e.preventDefault();
     arvoreZoom = Math.max(0.22, Math.min(1.5, arvoreZoom + (e.deltaY < 0 ? 0.1 : -0.1)));
@@ -3352,6 +3768,10 @@ addEventListener("keydown", e => {
   if (!progresso.criacaoConcluida || quebraIntroAtiva) return;
   if (settingsModalAberto) {
     if (e.code === "Escape" || e.code === "KeyO") fecharMenuConfig();
+    return;
+  }
+  if (guildModalAberto) {
+    if (e.code === "Escape") fecharGuilda();
     return;
   }
   if (expeditionModalAberto) {
@@ -3542,6 +3962,9 @@ function registrarAbateInimigo(s) {
       dir: 1, cor: "#f2c14e", vida: 0.60, vidaMax: 0.60, raio: 120
     });
     criarTextoFlutuante(`LEVEL UP! Nv.${progresso.nivel} (+${subiuNivel} pt${subiuNivel > 1 ? "s" : ""})`, heroiX, HEROI.peY - 210, "#ffe066");
+  }
+  if (pontosGanhos > 0 || subiuNivel > 0) {
+    executarAutoArvoreSeAtivo();
   }
 
   for (const d of DIFICULDADES) {
@@ -3975,18 +4398,21 @@ function criarColetavel(x, itemId) {
 
 function gerenciarSpawnInimigos() {
   inimigos = inimigos.filter(s => Math.abs(s.x - heroiX) <= SLIME.distDespawn);
+  const mg = progresso.missaoGuilda;
+  if (!mg || !INIMIGOS_DATA[mg.alvoId]?.ativo) return;
+  if (inimigosRestantesMissao() <= 0) return;
   if (inimigos.length >= SLIME.maxAtivos) return;
   const pode = x => inimigos.every(s => Math.abs(s.x - x) >= SLIME.espacoMinimo);
 
   const bd = heroiX + (LARGURA - HEROI.telaX);
-  if (bd - ultimoSpawnDir >= SLIME.spawnIntervalo) {
+  if (bd - ultimoSpawnDir >= SLIME.spawnIntervalo && inimigosRestantesMissao() > 0) {
     const x = bd + 90 + Math.random() * 170;
-    if (pode(x)) { inimigos.push(criarInimigo(sortearInimigoFloresta(Math.abs(x)), x)); ultimoSpawnDir = x; } else ultimoSpawnDir = bd;
+    if (pode(x)) { inimigos.push(criarInimigo(mg.alvoId, x)); ultimoSpawnDir = x; } else ultimoSpawnDir = bd;
   }
   const be = heroiX - HEROI.telaX;
-  if (ultimoSpawnEsq - be >= SLIME.spawnIntervalo) {
+  if (ultimoSpawnEsq - be >= SLIME.spawnIntervalo && inimigosRestantesMissao() > 0) {
     const x = be - 90 - Math.random() * 170;
-    if (pode(x)) { inimigos.push(criarInimigo(sortearInimigoFloresta(Math.abs(x)), x)); ultimoSpawnEsq = x; } else ultimoSpawnEsq = be;
+    if (pode(x)) { inimigos.push(criarInimigo(mg.alvoId, x)); ultimoSpawnEsq = x; } else ultimoSpawnEsq = be;
   }
 }
 
@@ -4186,9 +4612,18 @@ function atualizarInimigo(s, dt) {
 
 // ===== LÓGICA =====
 function atualizar(dt) {
-  if (!progresso.criacaoConcluida || quebraIntroAtiva || expeditionModalAberto || settingsModalAberto) return;
+  if (!progresso.criacaoConcluida || quebraIntroAtiva || expeditionModalAberto || settingsModalAberto || guildModalAberto) return;
   if (avisoVilaTempo > 0) avisoVilaTempo = Math.max(0, avisoVilaTempo - dt);
   if (shakeTempo > 0) shakeTempo = Math.max(0, shakeTempo - dt);
+  if (progresso.autoUpAtivo && (progresso.pontosLoop || 0) > 0) {
+    autoArvoreTimer += dt;
+    if (autoArvoreTimer >= 0.4) {
+      autoArvoreTimer = 0;
+      executarAutoArvoreSeAtivo();
+    }
+  } else {
+    autoArvoreTimer = 0;
+  }
   for (let i = toasts.length - 1; i >= 0; i--) {
     toasts[i].vida -= dt;
     if (toasts[i].vida <= 0) toasts.splice(i, 1);
@@ -4953,11 +5388,12 @@ function desenharCenaFloresta() {
   const mgHud = progresso.missaoGuilda;
   if (mgHud) {
     const concl = mgHud.progresso >= mgHud.meta;
+    const faltam = Math.max(0, mgHud.meta - mgHud.progresso);
     caixa(474, 104, 228, 44, 10, concl ? "rgba(32,74,30,0.88)" : "rgba(27,18,12,0.80)", concl ? "#a6f08c" : "#f2c14e", 2);
     ctx.fillStyle = concl ? "#a6f08c" : "#f2c14e"; ctx.textAlign = "center"; ctx.font = "bold 11px sans-serif";
     ctx.fillText(`Missão Fase ${mgHud.fase}: ${mgHud.alvoNome.slice(0, 16)}`, 588, 119);
     ctx.fillStyle = concl ? "#f6fff0" : "#f6e6c4"; ctx.font = "bold 12px sans-serif";
-    ctx.fillText(concl ? "✓ Concluída! Volte à Vila" : `${mgHud.progresso} / ${mgHud.meta}`, 588, 136);
+    ctx.fillText(concl ? "✓ Concluída! Volte à Guilda" : `${mgHud.progresso}/${mgHud.meta} (restam ${faltam})`, 588, 136);
   }
 
   // Combo Rank
@@ -5529,7 +5965,13 @@ function desenharCenaVila() {
     ctx.textAlign = "left"; ctx.fillStyle = concl ? "#a6f08c" : "#f2c14e"; ctx.font = "bold 12px sans-serif";
     ctx.fillText(`Missão Fase ${mgVila.fase} · ${mgVila.alvoNome.slice(0, 15)}`, BTN_VILA_MISSAO.x + 14, BTN_VILA_MISSAO.y + 17);
     ctx.fillStyle = concl ? "#f6fff0" : "#e6cfa3"; ctx.font = "bold 12px sans-serif";
-    ctx.fillText(concl ? "✓ Pronta! Toque para resgatar" : `${mgVila.progresso}/${mgVila.meta} · Toque p/ detalhes`, BTN_VILA_MISSAO.x + 14, BTN_VILA_MISSAO.y + 36);
+    ctx.fillText(concl ? "✓ Pronta! Toque p/ resgatar na Guilda" : `${mgVila.progresso}/${mgVila.meta} · Toque p/ abrir Guilda`, BTN_VILA_MISSAO.x + 14, BTN_VILA_MISSAO.y + 36);
+  } else {
+    caixa(BTN_VILA_MISSAO.x, BTN_VILA_MISSAO.y, BTN_VILA_MISSAO.w, BTN_VILA_MISSAO.h, 14, "rgba(74,42,16,0.92)", "#f2c14e", 3);
+    ctx.textAlign = "left"; ctx.fillStyle = "#ffe066"; ctx.font = "bold 12px sans-serif";
+    ctx.fillText(`Guilda · Fase ${progresso.missaoGuildaFase || 1} disponível`, BTN_VILA_MISSAO.x + 14, BTN_VILA_MISSAO.y + 17);
+    ctx.fillStyle = "#f6e6c4"; ctx.font = "bold 12px sans-serif";
+    ctx.fillText("Sem missão · Toque p/ escolher", BTN_VILA_MISSAO.x + 14, BTN_VILA_MISSAO.y + 36);
   }
 
   // Botão Mute
@@ -6021,14 +6463,15 @@ function desenharCenaArvore() {
   ctx.fillStyle = RAMOS_INFO[ramoFoco]?.cor || "#f2c14e"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 13px sans-serif";
   ctx.fillText(`Foco: ${nomeFoco} ▾`, BTN_ARVORE_RAMO.x + BTN_ARVORE_RAMO.w / 2, BTN_ARVORE_RAMO.y + 21);
 
-  const temPtsAuto = (progresso.pontosLoop || 0) > 0;
-  caixa(BTN_ARVORE_AUTO_10.x, BTN_ARVORE_AUTO_10.y, BTN_ARVORE_AUTO_10.w, BTN_ARVORE_AUTO_10.h, 10, temPtsAuto ? "#2d6a22" : "rgba(43,25,14,0.8)", temPtsAuto ? "#a6f08c" : "#6e5a47", 3);
-  ctx.fillStyle = temPtsAuto ? "#f6fff0" : "#9c8f86"; ctx.font = "bold 13px sans-serif";
-  ctx.fillText("Auto +10", BTN_ARVORE_AUTO_10.x + BTN_ARVORE_AUTO_10.w / 2, BTN_ARVORE_AUTO_10.y + 21);
+  const autoOn = Boolean(progresso.autoUpAtivo);
+  caixa(BTN_ARVORE_AUTO_TOGGLE.x, BTN_ARVORE_AUTO_TOGGLE.y, BTN_ARVORE_AUTO_TOGGLE.w, BTN_ARVORE_AUTO_TOGGLE.h, 10, autoOn ? "#2d6a22" : "rgba(43,25,14,0.88)", autoOn ? "#a6f08c" : "#9c8f86", 3);
+  ctx.fillStyle = autoOn ? "#f6fff0" : "#d6c8b6"; ctx.font = "bold 13px sans-serif";
+  ctx.fillText(autoOn ? "AUTO: ON" : "AUTO: OFF", BTN_ARVORE_AUTO_TOGGLE.x + BTN_ARVORE_AUTO_TOGGLE.w / 2, BTN_ARVORE_AUTO_TOGGLE.y + 21);
 
+  const temPtsAuto = (progresso.pontosLoop || 0) > 0;
   caixa(BTN_ARVORE_AUTO_TUDO.x, BTN_ARVORE_AUTO_TUDO.y, BTN_ARVORE_AUTO_TUDO.w, BTN_ARVORE_AUTO_TUDO.h, 10, temPtsAuto ? "#b83a2e" : "rgba(43,25,14,0.8)", temPtsAuto ? "#f2c14e" : "#6e5a47", 3);
   ctx.fillStyle = temPtsAuto ? "#fff8e8" : "#9c8f86"; ctx.font = "bold 13px sans-serif";
-  ctx.fillText("Upar Tudo", BTN_ARVORE_AUTO_TUDO.x + BTN_ARVORE_AUTO_TUDO.w / 2, BTN_ARVORE_AUTO_TUDO.y + 21);
+  ctx.fillText("Upar Agora", BTN_ARVORE_AUTO_TUDO.x + BTN_ARVORE_AUTO_TUDO.w / 2, BTN_ARVORE_AUTO_TUDO.y + 21);
 
   // Barra superior
   ctx.fillStyle = "#2b190e"; ctx.fillRect(0, 0, LARGURA, ARVORE_TOP_H);

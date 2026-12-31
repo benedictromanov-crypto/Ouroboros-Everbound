@@ -282,16 +282,16 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
     const gx = 84;
     ctx.textAlign = "left";
     ctx.fillStyle = "#f2c14e"; ctx.font = "900 16px sans-serif";
-    ctx.fillText(`MISSÃO DA GUILDA — FASE ${mg?.fase || 1}`, gx, 250);
+    ctx.fillText(`MISSÃO DA GUILDA — FASE ${mg?.fase || (progresso.missaoGuildaFase || 1)}`, gx, 250);
     ctx.fillStyle = "#f6e6c4"; ctx.font = "bold 14px sans-serif";
     ctx.fillText(
-      mg ? `Elimine ${mg.meta}× ${mg.alvoNome} (${Math.min(mg.progresso, mg.meta)}/${mg.meta})` : "Sem missão ativa",
+      mg ? `Elimine ${mg.meta}× ${mg.alvoNome} (${Math.min(mg.progresso, mg.meta)}/${mg.meta})` : "Nenhuma missão ativa — pegue na Guilda!",
       gx, 274
     );
     ctx.fillStyle = "#e6cfa3"; ctx.font = "12px sans-serif";
     const multRecomp = qd ? 3 : 1;
     ctx.fillText(
-      mg ? `Bioma: ${biomaInfo?.nome || "Floresta"} · +${mg.ouro * multRecomp}g · +${mg.xp * multRecomp} XP · +${mg.pts * multRecomp} pt${qd ? " (3× QD!)" : ""}` : "",
+      mg ? `Bioma: ${biomaInfo?.nome || "Floresta"} · +${mg.ouro * multRecomp}g · +${mg.xp * multRecomp} XP · +${mg.pts * multRecomp} pt${qd ? " (3× QD!)" : ""}` : "Aceite 1 missão por vez (fase por fase) na Guilda.",
       gx, 296
     );
 
@@ -305,7 +305,7 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
 
     caixa(482, 304, 156, 42, 10, mgDone ? "#2d6a22" : "#3b6ea5", "#f2c14e", 3);
     ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "bold 12px sans-serif";
-    ctx.fillText(mgDone ? "COMPLETAR!" : "SELEC. BIOMA", 560, 325);
+    ctx.fillText(mgDone ? "IR RESGATAR" : (mg ? "ABRIR GUILDA" : "PEGAR NA GUILDA"), 560, 325);
 
     // Cabeçalho dos Contratos Extras
     caixa(66, 372, 588, 42, 10, "#e3c58e", "#6e4726", 2);
