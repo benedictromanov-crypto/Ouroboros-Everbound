@@ -279,12 +279,7 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
 
     // Painel Principal: Missão da Guilda por Fase (alvo específico!)
     caixa(66, 228, 588, 134, 14, mgDone ? "#214b24" : "#3a2216", mgDone ? "#6ec94b" : "#f2c14e", 4);
-    const imgGuilda = imgDe("assets/characters/npcs/guild_receptionist/portrait.png");
-    const gx = imgGuilda ? 162 : 84;
-    if (imgGuilda) {
-      desenharImgCover(imgGuilda, 78, 240, 72, 72, 12);
-      ctx.strokeStyle = "#f2c14e"; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(78, 240, 72, 72, 12); ctx.stroke();
-    }
+    const gx = 84;
     ctx.textAlign = "left";
     ctx.fillStyle = "#f2c14e"; ctx.font = "900 16px sans-serif";
     ctx.fillText(`MISSÃO DA GUILDA — FASE ${mg?.fase || 1}`, gx, 250);
@@ -350,15 +345,10 @@ export function desenharAbaExtra(ctx, aba, scrollBau, progresso, helpers) {
 
   if (aba === "loja") {
     caixa(66, 232, 588, 44, 12, "#4a2e1a", "#f2c14e", 3);
-    const imgMerc = imgDe("assets/characters/npcs/merchant/portrait.png");
     const imgOuroL = imgDe("assets/ui/icons/ouro.png");
-    if (imgMerc) {
-      desenharImgCover(imgMerc, 74, 236, 36, 36, 8);
-    } else if (imgOuroL) {
-      ctx.drawImage(imgOuroL, 78, 242, 24, 24);
-    }
+    if (imgOuroL) ctx.drawImage(imgOuroL, 78, 242, 24, 24);
     ctx.fillStyle = "#f2c14e"; ctx.textAlign = "left"; ctx.font = "bold 16px sans-serif";
-    ctx.fillText(`Ouro: ${progresso.ouro || 0}g`, (imgMerc || imgOuroL) ? 118 : 84, 254);
+    ctx.fillText(`Ouro: ${progresso.ouro || 0}g`, imgOuroL ? 110 : 84, 254);
     ctx.fillStyle = "#e6cfa3"; ctx.textAlign = "right"; ctx.font = "bold 12px sans-serif";
     ctx.fillText(`Refino: ${progresso.pedrasRefino || 0} · Encantos: ${progresso.pergEncanto || 0} · Chaves: ${progresso.chavesTesouro || 0}`, 638, 254);
 
